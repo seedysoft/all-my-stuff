@@ -5,7 +5,9 @@ public sealed class Photo
 {
     public long PhotoId { get; set; }
 
-    public required string FilePath { get; set; }
+    public int Year { get; set; }
+
+    public required string FileName { get; set; }
 
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
@@ -24,13 +26,7 @@ public sealed class Photo
         }
     }
 
-    public int Year { get; set; }
-
-    //public required Guid PhotoGuid { get; set; }
-
-    //public DateTimeOffset? UpdatedAtDateTimeOffset { get; set; }
-
     public ICollection<Tag> Tags { get; set; } = [];
 
-    private string GetDebuggerDisplay() => $"{FilePath}";
+    private string GetDebuggerDisplay() => $"Photos from {Year}/{FileName}";
 }

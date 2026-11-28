@@ -8,7 +8,7 @@ using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Photo.Lib.Dependencies;
 
-public sealed class Configurator : Libs.Core.Dependencies.ConfiguratorBase
+public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBase
 {
     protected override void AddJsonFiles(IHostApplicationBuilder hostApplicationBuilder)
     {
@@ -22,10 +22,9 @@ public sealed class Configurator : Libs.Core.Dependencies.ConfiguratorBase
 
     protected override void AddDbContexts(IHostApplicationBuilder hostApplicationBuilder)
     {
-#if DEBUG
         if (System.Diagnostics.Debugger.IsAttached)
             System.Diagnostics.Debugger.Break();
-#endif
+
         string PhotoCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.PhotoCtx>(dbContextOptionsBuilder =>
         {
@@ -38,7 +37,7 @@ public sealed class Configurator : Libs.Core.Dependencies.ConfiguratorBase
                 .UseSeeding((context, _) =>
                 {
                     Entities.Tag? NoGeoLocationTag = context.Set<Entities.Tag>().FirstOrDefault(x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
-                    if (NoGeoLocationTag == null)
+                    if (NoGeoLocationTag is null)
                     {
                         context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
                         context.SaveChanges();
@@ -47,7 +46,7 @@ public sealed class Configurator : Libs.Core.Dependencies.ConfiguratorBase
                 .UseAsyncSeeding(async (context, _, cancellationToken) =>
                 {
                     Entities.Tag? NoGeoLocationTag = context.Set<Entities.Tag>().FirstOrDefault(x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
-                    if (NoGeoLocationTag == null)
+                    if (NoGeoLocationTag is null)
                     {
                         context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
                         await context.SaveChangesAsync(cancellationToken);

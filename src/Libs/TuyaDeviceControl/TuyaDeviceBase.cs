@@ -35,7 +35,7 @@ public class TuyaDeviceBase
         set
         {
             field = value;
-            if (Socket != null && !value)
+            if (Socket is not null && !value)
             {
                 Socket.Close();
                 Socket = null;
@@ -131,7 +131,7 @@ public class TuyaDeviceBase
 
         object? data = SendReceive(payload, getResponse: !noWait);
         Debug.WriteLine($"{nameof(GetStatus)} received data={System.Text.Json.JsonSerializer.Serialize(data)}");
-        if (!noWait && data != null && data is Dictionary<string, object> errorJson && errorJson.TryGetValue("err", out object? value))
+        if (!noWait && data is not null && data is Dictionary<string, object> errorJson && errorJson.TryGetValue("err", out object? value))
         {
             if (value.ToString() == nameof(ErrorCode.ERR_DEVTYPE))
             {
@@ -155,7 +155,7 @@ public class TuyaDeviceBase
 
     private void CheckSocketClose(bool force = false)
     {
-        if ((force || !IsSocketPersistent) && Socket != null)
+        if ((force || !IsSocketPersistent) && Socket is not null)
         {
             Socket.Close();
             Socket = null;
@@ -241,11 +241,11 @@ public class TuyaDeviceBase
         MessagePayload messagePayload = new((uint)TuyaCommandTypes.SESS_KEY_NEG_START, LocalNonce);
 
         TuyaMessage? rkey = SendReceiveQuick(payload: messagePayload, recvRetries: 2);
-        if (rkey == null)
+        if (rkey is null)
             return false;
 
         MessagePayload? step3 = NegotiateSessionKeyGenerateStep3(rkey);
-        if (step3 == null)
+        if (step3 is null)
             return false;
 
         _ = SendReceiveQuick(step3, 0);
@@ -256,7 +256,7 @@ public class TuyaDeviceBase
     }
     private MessagePayload? NegotiateSessionKeyGenerateStep3(MessagePayload rkey)
     {
-        if (rkey == null || rkey is not MessagePayload mp || mp.Payload.Length < 48)
+        if (rkey is null || rkey is not MessagePayload mp || mp.Payload.Length < 48)
         {
             Debug.WriteLine($"session key negotiation failed on step 1");
             return null;
@@ -366,7 +366,7 @@ public class TuyaDeviceBase
                 msg = null;
             }
 
-            if (msg != null && msg.Payload != null && msg.Payload.Length > 0)
+            if (msg is not null && msg.Payload is not null && msg.Payload.Length > 0)
                 return msg;
 
             recvRetries -= 1;
@@ -480,7 +480,7 @@ public class TuyaDeviceBase
             jsonPayload = ErrorJson(ErrorCode.ERR_JSON, payload);
         }
 
-        if (jsonPayload != null &&
+        if (jsonPayload is not null &&
             !jsonPayload.ContainsKey("dps") &&
             jsonPayload.TryGetValue("data", out object? dataDict) &&
             dataDict is Dictionary<string, object> jp &&
@@ -575,7 +575,7 @@ public class TuyaDeviceBase
         string? devType = null)
     {
         // null packet, nothing to decode
-        if (msg == null || msg.Payload.Length == 0)
+        if (msg is null || msg.Payload.Length == 0)
         {
             Debug.WriteLine($"raw unpacked message={System.Text.Json.JsonSerializer.Serialize(msg)}");
             // legacy/default mode avoids persisting socket across commands
@@ -602,7 +602,7 @@ public class TuyaDeviceBase
             result = ErrorJson(ErrorCode.ERR_PAYLOAD);
         }
 
-        if (devType != null && devType != DevType)
+        if (devType is not null && devType != DevType)
         {
             Debug.WriteLine($"Device22 detected and updated ({devType} -> {DevType}) - Update payload and try again");
             result = ErrorJson(ErrorCode.ERR_DEVTYPE);
@@ -669,7 +669,7 @@ public class TuyaDeviceBase
         // later merges overwrite earlier merges
         // "default" - ("gateway" if gateway) - ("zigbee" if sub-device) - [version string] - ('gateway_'+[version string] if gateway) -
         //   'zigbee_'+[version string] if sub-device - [dev_type if not "default"]
-        if (PayloadDict == null || !(PayloadDict.Count > 0) || LastDevType != DevType)
+        if (PayloadDict is null || !(PayloadDict.Count > 0) || LastDevType != DevType)
         {
             PayloadDict = [];
             _merge_payload_dicts(PayloadDict, Constants.PayloadDefDict["default"]);
@@ -733,10 +733,10 @@ public class TuyaDeviceBase
             jsonData["dps"] = DpsToRequest;
         }
 
-        if (reqType != null && jsonData.ContainsKey("reqType"))
+        if (reqType is not null && jsonData.ContainsKey("reqType"))
             jsonData["reqType"] = reqType;
 
-        string payload = jsonData != null && jsonData.Count > 0 && !string.IsNullOrWhiteSpace(jsonData.FirstOrDefault().Value?.ToString())
+        string payload = jsonData is not null && jsonData.Count > 0 && !string.IsNullOrWhiteSpace(jsonData.FirstOrDefault().Value?.ToString())
             ? System.Text.Json.JsonSerializer.Serialize(jsonData)
             : string.Empty;
         // Create byte buffer from hex data
@@ -878,14 +878,14 @@ public class TuyaDeviceBase
                     TuyaMessage rmsg = Receive();
                     // #device may send null ack (28 byte) response before a full response
                     // #consider it an ACK and do not retry the send even if we do not get a full response
-                    if (rmsg != null)
+                    if (rmsg is not null)
                     {
                         payload = null;
                         partialSuccess = true;
                         msg = rmsg;
                     }
 
-                    if ((msg == null || msg.Payload.Length == 0) && recvRetries <= maxRecvRetries)
+                    if ((msg is null || msg.Payload.Length == 0) && recvRetries <= maxRecvRetries)
                     {
                         Debug.WriteLine($"received null payload ({msg}), fetch new one - retry {recvRetries} / {maxRecvRetries}");
                         recvRetries += 1;
@@ -1028,13 +1028,13 @@ public class TuyaDeviceBase
         if (msg.Prefix == ProtocolVersionsAndHeaders.PREFIX_55AA_VALUE)
         {
             headerFormat = ProtocolVersionsAndHeaders.MESSAGE_HEADER_FMT_55AA;
-            endFormat = hmacKey == null ? ProtocolVersionsAndHeaders.MESSAGE_END_FMT_55AA : ProtocolVersionsAndHeaders.MESSAGE_END_FMT_HMAC;
+            endFormat = hmacKey is null ? ProtocolVersionsAndHeaders.MESSAGE_END_FMT_55AA : ProtocolVersionsAndHeaders.MESSAGE_END_FMT_HMAC;
             msgLength = msg.Payload.Length + StructConverter.CalcSize(endFormat);
             headerData = [msg.Prefix, msg.SeqNo, msg.Cmd, msgLength];
         }
         else if (msg.Prefix == ProtocolVersionsAndHeaders.PREFIX_6699_VALUE)
         {
-            if (hmacKey == null)
+            if (hmacKey is null)
                 throw new Exceptions.TypeException("key must be provided to pack 6699-format messages");
 
             headerFormat = ProtocolVersionsAndHeaders.MESSAGE_HEADER_FMT_6699;
@@ -1062,7 +1062,7 @@ public class TuyaDeviceBase
         else
         {
             data = [.. data, .. msg.Payload];
-            byte[] crc = hmacKey == null
+            byte[] crc = hmacKey is null
                 ? BitConverter.GetBytes(System.IO.Hashing.Crc32.HashToUInt32(data) & 0xFFFFFFFF)
                 : System.Security.Cryptography.HMACSHA256.HashData(hmacKey, data);
             //Debug.WriteLine($"crc={Convert.ToHexString(crc)}");
@@ -1091,8 +1091,7 @@ public class TuyaDeviceBase
         TuyaHeader? header = null,
         bool? noRetcode = false)
     {
-        if (header == null)
-            header = TuyaExtensions.ParseHeader(data);
+        header ??= TuyaExtensions.ParseHeader(data);
 
         int headerLength;
         string endFormat;
@@ -1103,13 +1102,13 @@ public class TuyaDeviceBase
         {
             case ProtocolVersionsAndHeaders.PREFIX_55AA_VALUE:
                 headerLength = StructConverter.CalcSize(ProtocolVersionsAndHeaders.MESSAGE_HEADER_FMT_55AA);
-                endFormat = hmacKey == null ? ProtocolVersionsAndHeaders.MESSAGE_END_FMT_55AA : ProtocolVersionsAndHeaders.MESSAGE_END_FMT_HMAC;
+                endFormat = hmacKey is null ? ProtocolVersionsAndHeaders.MESSAGE_END_FMT_55AA : ProtocolVersionsAndHeaders.MESSAGE_END_FMT_HMAC;
                 retcodeLength = noRetcode.GetValueOrDefault() ? 0 : StructConverter.CalcSize(ProtocolVersionsAndHeaders.MESSAGE_RETCODE_FMT);
                 msgLength = (int)(headerLength + header.Length);
                 break;
 
             case ProtocolVersionsAndHeaders.PREFIX_6699_VALUE:
-                if (hmacKey == null)
+                if (hmacKey is null)
                     throw new Exceptions.TypeException("key must be provided to unpack 6699-format messages");
                 headerLength = StructConverter.CalcSize(ProtocolVersionsAndHeaders.MESSAGE_HEADER_FMT_6699);
                 endFormat = ProtocolVersionsAndHeaders.MESSAGE_END_FMT_6699;
@@ -1152,17 +1151,17 @@ public class TuyaDeviceBase
         {
             case ProtocolVersionsAndHeaders.PREFIX_55AA_VALUE:
             {
-                byte[] haveCrc = hmacKey == null
+                byte[] haveCrc = hmacKey is null
                     ? BitConverter.GetBytes(System.IO.Hashing.Crc32.HashToUInt32(new([.. data.Take((int)(headerLength + header.Length) - endLength)])))
                     : new System.Security.Cryptography.HMACSHA256(hmacKey).ComputeHash([.. data.Take((int)(headerLength + header.Length) - endLength)]);
 
                 if (suffix != ProtocolVersionsAndHeaders.SUFFIX_55AA_VALUE)
                     Debug.WriteLine($"Suffix prefix wrong! {suffix:X8} != {ProtocolVersionsAndHeaders.SUFFIX_VALUE:X8}");
 
-                isCrcGood = crc != null && haveCrc.SequenceEqual(crc);
+                isCrcGood = crc is not null && haveCrc.SequenceEqual(crc);
                 if (!isCrcGood)
                 {
-                    if (hmacKey == null)
+                    if (hmacKey is null)
                         Debug.WriteLine($"CRC wrong! {Convert.ToHexString(haveCrc)} != {Convert.ToHexString(crc ?? [])}");
                     else
                         Debug.WriteLine($"HMAC checksum wrong! {Convert.ToHexString(haveCrc)} != {Convert.ToHexString(crc ?? [])}");
@@ -1200,7 +1199,7 @@ public class TuyaDeviceBase
                 }
                 else
                 {
-                    retcodeLength = noRetcode == null && payload[0] != '{' && payload[retcodeLength..(retcodeLength + 1)][0] == '{'
+                    retcodeLength = noRetcode is null && payload[0] != '{' && payload[retcodeLength..(retcodeLength + 1)][0] == '{'
                         ? StructConverter.CalcSize(ProtocolVersionsAndHeaders.MESSAGE_RETCODE_FMT)
                         : 0;
                 }

@@ -149,8 +149,7 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
             FileInfo photoFile = new(photoFullPath);
             Entities.Photo photoDb = new()
             {
-                FilePath = Path.GetRelativePath(photoCronBackgroundService!.Settings.PhotoRootPath, photoFile.FullName),
-                //PhotoGuid = Guid.NewGuid()
+                FileName = photoFile.Name,
             };
 
             _ = photoCronBackgroundService.TryToSyncPhotoMetadata(photoFile, photoDb);

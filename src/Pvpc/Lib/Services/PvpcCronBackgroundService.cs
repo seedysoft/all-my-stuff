@@ -84,7 +84,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
 
     private async Task<int?> ProcessPricesAsync(HashSet<Libs.Core.Entities.Pvpc>? NewEntities, CancellationToken stoppingToken)
     {
-        if (NewEntities == null || NewEntities.Count == 0)
+        if (NewEntities is null || NewEntities.Count == 0)
         {
             if (Logger.IsEnabled(LogLevel.Information))
                 Logger.LogInformation("No entities obtained");
@@ -105,7 +105,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             let ExistingEntity = ExistingPvpcs.FirstOrDefault(x => x.AtDateTimeOffset == NewEntity.AtDateTimeOffset)
             select (NewEntity, ExistingEntity))
         {
-            if (ExistingEntity == null)
+            if (ExistingEntity is null)
             {
                 Prices.Add(NewEntity);
                 _ = dbCtx.Pvpcs.Add(NewEntity);
@@ -207,7 +207,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
 
         const int decimals = 4;
 
-        return pvpc == null
+        return pvpc is null
             ? "----"
             : Math.Round(pvpc.KWhPriceInEuros, decimals).ToString($"F{decimals}", System.Globalization.CultureInfo.InvariantCulture)[2..];
     }

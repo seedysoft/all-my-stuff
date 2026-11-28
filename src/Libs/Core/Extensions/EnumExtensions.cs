@@ -9,7 +9,7 @@ public static class EnumExtensions
     {
         FieldInfo? fieldInfo = enumValue.GetType().GetField(enumValue.ToString());
 
-        return fieldInfo == null || Attribute.GetCustomAttribute(fieldInfo, typeof(System.ComponentModel.DescriptionAttribute)) is not System.ComponentModel.DescriptionAttribute DescriptionAttrb
+        return fieldInfo is null || Attribute.GetCustomAttribute(fieldInfo, typeof(System.ComponentModel.DescriptionAttribute)) is not System.ComponentModel.DescriptionAttribute DescriptionAttrb
             ? enumValue.ToString()
             : DescriptionAttrb.Description!;
     }
@@ -49,7 +49,7 @@ public static class EnumExtensions
     {
         FieldInfo? fieldInfo = enumValue.GetType().GetField(enumValue.ToString());
 
-        return fieldInfo == null || Attribute.GetCustomAttribute(fieldInfo, typeof(EnumMemberAttribute)) is not EnumMemberAttribute EnumMemberAttrb
+        return fieldInfo is null || Attribute.GetCustomAttribute(fieldInfo, typeof(EnumMemberAttribute)) is not EnumMemberAttribute EnumMemberAttrb
             ? enumValue.ToString()
             : EnumMemberAttrb.Value!;
     }

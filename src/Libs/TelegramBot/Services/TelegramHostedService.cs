@@ -71,7 +71,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
     {
         Settings.CurrentBot.SetMe(await LocalTelegramBotClient.GetMe(stoppingToken));
 
-        if (myCommands != null)
+        if (myCommands is not null)
             //TelegramBotClient.DeleteMyCommandsAsync
             await LocalTelegramBotClient.SetMyCommands(commands: myCommands, cancellationToken: stoppingToken);
 
@@ -241,7 +241,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
         CancellationToken cancellationToken)
     {
         Core.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(user.Id, cancellationToken);
-        if (SubscriberWithSubscriptions == null)
+        if (SubscriberWithSubscriptions is null)
         {
             SubscriberWithSubscriptions = new Core.Entities.Subscriber()
             {
@@ -481,11 +481,11 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
             // TODO         MailSetAsync
             long TelegramUserId = message.From!.Id;
             Core.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
-            if (SubscriberWithSubscriptions == null)
+            if (SubscriberWithSubscriptions is null)
                 return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
             //Entities.Subscription? Subscription = SubscriberWithSubscriptions.Subscriptions.FirstOrDefault(x => x.Id == subscriptionId);
-            //if (Subscription == null)
+            //if (Subscription is null)
             //{
             //    ResponseText = $"{Constants.Emojis.FaceWithRaisedEyebrow} No estás suscrito a {subscriptionId}";
             //}
@@ -511,7 +511,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
 
         Core.Entities.Subscriber? Subscriber = await dbCtx.Subscribers.FirstOrDefaultAsync(x => x.TelegramUserId == TelegramUserId, cancellationToken);
 
-        if (Subscriber == null)
+        if (Subscriber is null)
             return await MessageSendUsageAsync(message.Chat.Id, cancellationToken);
 
         string TextToSend = string.IsNullOrEmpty(Subscriber.MailAddress) ? "No tiene usted correo electrónico asociado" : Subscriber.MailAddress;
@@ -568,7 +568,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
         long SenderChatId = message.Chat.Id;
 
         Core.Entities.WebData? webData = await dbCtx.WebDatas.FirstOrDefaultAsync(x => x.WebUrl == FirstWordReceived, cancellationToken);
-        if (webData == null)
+        if (webData is null)
         {
             webData = new Core.Entities.WebData(FirstWordReceived, $"{Core.Constants.Strings.TextForNewSubscription}{message.Date}");
             _ = await dbCtx.WebDatas.AddAsync(webData, cancellationToken);
@@ -585,7 +585,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
         Core.Entities.Subscription? TheSubscription =
             await dbCtx.Subscriptions
             .FirstOrDefaultAsync(x => x.SubscriptionId == webData.SubscriptionId && x.SubscriptionName == Core.Enums.SubscriptionName.webComparer, cancellationToken);
-        if (TheSubscription == null)
+        if (TheSubscription is null)
         {
             TheSubscription = new Core.Entities.Subscription(Core.Enums.SubscriptionName.webComparer) { SubscriptionId = webData.SubscriptionId };
             _ = await dbCtx.Subscriptions.AddAsync(TheSubscription, cancellationToken);
@@ -648,7 +648,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
         long TelegramUserId = message.From!.Id;
 
         string[]? Subscriptions = await SubscriberGetWebUrlsAsync(dbCtx, TelegramUserId, cancellationToken);
-        if (Subscriptions == null)
+        if (Subscriptions is null)
             return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
         string TextToSend = Subscriptions.Length != 0
@@ -663,7 +663,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
             CancellationToken cancellationToken)
         {
             Core.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(telegramUserId, cancellationToken);
-            if (SubscriberWithSubscriptions == null)
+            if (SubscriberWithSubscriptions is null)
                 return null;
 
             string[]? WebUrls = await dbCtx.WebDatas
@@ -706,11 +706,11 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
         {
             long TelegramUserId = message.From!.Id;
             Core.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
-            if (SubscriberWithSubscriptions == null)
+            if (SubscriberWithSubscriptions is null)
                 return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
             Core.Entities.Subscription? Subscription = SubscriberWithSubscriptions.Subscriptions.FirstOrDefault(x => x.SubscriptionId == subscriptionId);
-            if (Subscription == null)
+            if (Subscription is null)
             {
                 ResponseText = $"{Constants.Emojis.FaceWithRaisedEyebrow} No estás suscrit@ a {subscriptionId}";
             }
@@ -760,7 +760,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
     //        ElectricidadLib.ConsumoEnergiaActivaExportado? ConsumoEnBd =
     //            await electricidadDbContext.Consumos.FindAsync(new object?[] { Consumo.Cups, Consumo.Dia, Consumo.Hora }, cancellationToken);
 
-    //        if (ConsumoEnBd == null)
+    //        if (ConsumoEnBd is null)
     //            ConsumoEnBd = (await electricidadDbContext.Consumos.AddAsync(Consumo, cancellationToken)).Entity;
 
     //        ConsumoEnBd.KWh = Consumo.KWh;
@@ -803,7 +803,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedServi
     private static string MessageGetMarkdownTextForPrices(
         Core.Entities.Pvpc[] prices)
     {
-        if (prices == null || prices.Length == 0)
+        if (prices is null || prices.Length == 0)
             return "No hay datos";
 
         DateTime ObtainedDate = prices[0].AtDateTimeOffset.Date;

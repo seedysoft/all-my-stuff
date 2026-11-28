@@ -12,7 +12,10 @@ internal sealed class PhotoEntityTypeConfiguration : IEntityTypeConfiguration<En
             .ValueGeneratedOnAdd();
 
         _ = builder
-            .Property(static x => x.FilePath)
+            .Property(static x => x.Year);
+
+        _ = builder
+            .Property(static x => x.FileName)
             .IsRequired();
 
         _ = builder
@@ -23,19 +26,6 @@ internal sealed class PhotoEntityTypeConfiguration : IEntityTypeConfiguration<En
 
         _ = builder
             .Ignore(static x => x.Location);
-
-        _ = builder
-            .Property(static x => x.Year);
-
-        //_ = builder
-        //    .Property(static x => x.PhotoGuid)
-        //    .HasColumnType("BLOB")
-        //    .HasConversion(Libs.Infrastructure.ValueConverters.GuidBytes.GuidBytesValueConverter)
-        //    .IsFixedLength();
-
-        //_ = builder
-        //    .Property(static x => x.UpdatedAtDateTimeOffset)
-        //    .HasConversion(Libs.Infrastructure.ValueConverters.DateTimeOffsetString.NullableDateTimeOffsetStringValueConverter);
 
         _ = builder
             .ToTable(nameof(Entities.Photo))

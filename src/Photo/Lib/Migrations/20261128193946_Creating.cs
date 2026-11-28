@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Seedysoft.Photo.Lib.Migrations;
 
 /// <inheritdoc />
-public partial class _20261121120812_Creating : Migration
+public partial class _20261128193946_Creating : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,10 +16,10 @@ public partial class _20261121120812_Creating : Migration
             {
                 PhotoId = table.Column<long>(type: "INTEGER", nullable: false)
                     .Annotation("Sqlite:Autoincrement", true),
-                FilePath = table.Column<string>(type: "TEXT", nullable: false),
+                Year = table.Column<int>(type: "INTEGER", nullable: false),
+                FileName = table.Column<string>(type: "TEXT", nullable: false),
                 Latitude = table.Column<double>(type: "REAL", nullable: true),
-                Longitude = table.Column<double>(type: "REAL", nullable: true),
-                Year = table.Column<int>(type: "INTEGER", nullable: false)
+                Longitude = table.Column<double>(type: "REAL", nullable: true)
             },
             constraints: table =>
             {

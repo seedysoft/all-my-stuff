@@ -201,7 +201,7 @@ public partial class MapComponent
     {
         try
         {
-            if (MapModule == null)
+            if (MapModule is null)
                 return;
 
             await MapModule.InvokeVoidAsync("createMap", MapId, Center, Zoom, ObjRef);
@@ -218,7 +218,7 @@ public partial class MapComponent
 
     private async Task AddPolylineAsync(double[,] arrayPolyline, string color)
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             if (arrayPolyline.GetLength(1) != 2)
                 throw new ArgumentException($"The {nameof(arrayPolyline)} must be a 2D array with two columns for latitude and longitude.");
@@ -253,7 +253,7 @@ public partial class MapComponent
         OneOf.OneOf<string, MapModels.UILayers.Popup>? popup,
         OneOf.OneOf<string, MapModels.UILayers.Tooltip>? tooltip)
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             try
             {
@@ -267,7 +267,7 @@ public partial class MapComponent
 
     private async Task RemoveRoutesAsync()
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             try
             {
@@ -284,13 +284,13 @@ public partial class MapComponent
     //    => await MapModule.InvokeVoidAsync("setView", latLng, zoom);
     //private async Task RemoveGasStationsAsync()
     //{
-    //    if (MapModule != null)
+    //    if (MapModule is not null)
     //        await MapModule.InvokeVoidAsync("removeGasStations");
     //}
 
     private async Task ShowLoaderAsync()
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             try
             {
@@ -303,7 +303,7 @@ public partial class MapComponent
     }
     private async Task HideLoaderAsync()
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             try
             {
@@ -317,11 +317,11 @@ public partial class MapComponent
 
     private async Task ShowGasStationPopupAsync(MapModels.Basic.LatLng args)
     {
-        if (MapModule != null)
+        if (MapModule is not null)
         {
             GasStationPrices.ViewModels.GasStationModel? GasStation =
                 await GasStationPricesService.GetGasStationAsync(args.ToLocation());
-            if (GasStation != null)
+            if (GasStation is not null)
             {
                 try
                 {

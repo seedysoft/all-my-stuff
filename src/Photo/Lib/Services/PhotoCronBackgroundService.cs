@@ -49,7 +49,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
             DirectoryInfo directoryInfo = new(Settings.PhotoRootPath);
 
-            //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath, new EnumerationOptions() { });
+            //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
             DirectoryInfo[] photoDirectories = directoryInfo.GetDirectories();
 
             for (int i = photoDirectories.Length - 1; i > 0; i--)
@@ -64,53 +64,48 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
                 await photoCtx.Photos
                     .Include((x) => x.Tags)
-                    //.Where(x => x.UpdatedAtDateTimeOffset.HasValue && x.UpdatedAtDateTimeOffset.Value.Year == photoYear)
                     .Where(x => x.Year == photoYear)
                     .Where(x => !x.Tags.Any() || (x.Tags.Count == 1 && x.Tags.First().TagGuid == Entities.Tag.NoGeoLocation.TagGuid))
                     .LoadAsync(stoppingToken);
 
-                //IEnumerable<FileInfo> photos = subDirectory.EnumerateFiles(Settings.PhotoRootPath, new EnumerationOptions() { });
-                FileInfo[] photoFiles = subDirectory.GetFiles("*.*", new EnumerationOptions() { });
+                //IEnumerable<FileInfo> photos = subDirectory.EnumerateFiles(Settings.PhotoRootPath);
+                FileInfo[] photoFiles = subDirectory.GetFiles("*.jp*g");
 
                 for (int j = 0; j < photoFiles.Length; j++)
                 {
                     FileInfo photoFile = photoFiles.ElementAt(j);
 
-                    string photoRelativePath = Path.GetRelativePath(Settings.PhotoRootPath, photoFile.FullName);
-
-                    Entities.Photo? photoDb = await photoCtx.Photos.FirstOrDefaultAsync(x => x.FilePath == photoRelativePath, stoppingToken);
-                    if (photoDb == null)
+                    Entities.Photo? photoDb = await photoCtx.Photos.FirstOrDefaultAsync(x => x.FileName == photoFile.Name, stoppingToken);
+                    if (photoDb is null)
                     {
                         photoDb = new Entities.Photo()
                         {
-                            FilePath = photoRelativePath,
-                            //PhotoGuid = Guid.NewGuid(),
-                            //UpdatedAtDateTimeOffset = DateTimeOffset.UtcNow,
+                            FileName = photoFile.Name,
                             Year = photoYear,
                         };
                         _ = await photoCtx.AddAsync(photoDb, stoppingToken);
                     }
 
-                    bool IsGeoSetted = TryToSyncPhotoMetadata(photoFile, photoDb/*, noGeoLocationTag*/);
+                    bool IsGeoSetted = TryToSyncPhotoMetadata(photoFile, photoDb);
                     if (IsGeoSetted)
                     {
-                        Libs.Travel.ViewModels.Place place = await reverseService.ReverseAsync(photoDb.Location!, stoppingToken);
+                        string[] placeDescriptions = await reverseService.ReverseAsync(photoDb.Location!, stoppingToken);
 
-                        string[] datas = place.Address.Split(" ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                        for (int l = 0; l < datas.Length; l++)
+                        if (placeDescriptions.Length == 0)
                         {
-                            string data = datas[l];
-                            Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == data, stoppingToken);
-                            if (dataTag == null)
-                            {
-                                dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = data };
-                                _ = await photoCtx.Tags.AddAsync(dataTag, stoppingToken);
-                            }
+                            if (!photoDb.Tags.Contains(noGeoLocationTag))
+                                photoDb.Tags.Add(noGeoLocationTag);
+                        }
+                        else
+                        {
+                            _ = photoDb.Tags.Remove(noGeoLocationTag);
+                            await AddTagsToPhotoAsync(placeDescriptions, photoCtx, photoDb, stoppingToken);
                         }
                     }
                     else
                     {
-                        photoDb.Tags.Add(noGeoLocationTag);
+                        if (!photoDb.Tags.Contains(noGeoLocationTag))
+                            photoDb.Tags.Add(noGeoLocationTag);
                     }
                 }
 
@@ -122,9 +117,32 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
         if (Logger.IsEnabled(LogLevel.Information))
             Logger.LogInformation("End {ApplicationName}", AppName);
+
+        static async Task AddTagsToPhotoAsync(
+            string[] tagsText,
+            DbContexts.PhotoCtx photoCtx,
+            Entities.Photo photoDb,
+            CancellationToken cancellationToken)
+        {
+            for (int i = 0; i < tagsText.Length; i++)
+            {
+                string tagText = tagsText[i].Trim();
+
+                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken: cancellationToken);
+                if (dataTag is null)
+                {
+                    dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };
+                    _ = await photoCtx.Tags.AddAsync(dataTag, cancellationToken);
+                }
+
+                photoDb.Tags.Add(dataTag);
+            }
+
+            _ = await photoCtx.SaveChangesAsync(cancellationToken);
+        }
     }
 
-    internal bool TryToSyncPhotoMetadata(FileInfo photoFile, Entities.Photo photoDb/*, Entities.Tag noGeoLocationTag*/)
+    internal bool TryToSyncPhotoMetadata(FileInfo photoFile, Entities.Photo photoDb)
     {
         bool IsSuccess = false;
 
@@ -134,35 +152,9 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             if (exifService.GetGpsLocation(out Libs.Core.Models.Location location))
             {
                 photoDb.Location = location;
-                //photoDb.UpdatedAtDateTimeOffset = DateTimeOffset.UtcNow;
 
                 IsSuccess = true;
             }
-            //else
-            //{
-            //    photoDb.Tags.Add(noGeoLocationTag);
-            //}
-
-            //if (exifService.GetTagRawData(
-            //    tagSpec: Exif.ExifTag.ImageUniqueId,
-            //    tagType: out Exif.ExifTagType exifTagType,
-            //    valueCount: out int valueCount,
-            //    rawData: out byte[] rawValue))
-            //{
-            //    photoDb.PhotoGuid = new Guid(rawValue);
-
-            //    IsSuccess = true;
-            //}
-            //else
-            //{
-            //    byte[] myGuid = photoDb.PhotoGuid.ToByteArray();
-            //    if (exifService.SetTagRawData(Exif.ExifTag.ImageUniqueId, Exif.ExifTagType.Byte, myGuid.Length, myGuid))
-            //    {
-            //        exifService.Save();
-
-            //        IsSuccess = true;
-            //    }
-            //}
         }
         catch (Exception e)
         {

@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Seedysoft.Libs.Core.Constants;
 using Seedysoft.Libs.Core.Extensions;
 
 namespace Seedysoft.Libs.Travel.Services;
@@ -17,7 +16,7 @@ internal class OsrmService(HttpClient httpClient, ILogger<OsrmService> logger) :
         {
             Method = HttpMethod.Get,
             RequestUri = new Uri(string.Format(
-                Globalization.NumberFormatInfoInvariant,
+                Core.Constants.Globalization.NumberFormatInfoInvariant,
                 "http://router.project-osrm.org/trip/v1/driving/{0},{1};{2},{3}?roundtrip=false&source=first&destination=last&geometries=geojson",
                 orig.Longitude,
                 orig.Latitude,
@@ -30,7 +29,7 @@ internal class OsrmService(HttpClient httpClient, ILogger<OsrmService> logger) :
         {
             OsrmResponse? body = await httpResponseMessage.Content.ReadFromJsonAsync<OsrmResponse>(cancellationToken);
 
-            if (body != null)
+            if (body is not null)
             {
                 if ((body.Code ?? string.Empty) != "Ok")
                 {
@@ -41,7 +40,7 @@ internal class OsrmService(HttpClient httpClient, ILogger<OsrmService> logger) :
                 // Coordinates are in the format: [lng, lat]
                 // We need to invert them to [lat, lng] for our application
                 return body.Trips?
-                    .Where(x => x.WeightName != null && x.Geometry?.Coordinates != null)
+                    .Where(x => x.WeightName is not null && x.Geometry?.Coordinates is not null)
                     .Select(x => (
                         NombreRuta: x.WeightName!,
                         Coordenadas: InvertLongitudeLatitude(Extensions.ArrayExtensions.To2D(x.Geometry!.Coordinates))!

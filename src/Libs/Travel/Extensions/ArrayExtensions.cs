@@ -29,7 +29,7 @@ public static class ArrayExtensions
     // Retrieved 2026-06-12, License - CC BY-SA 4.0
     public static T[,] To2D<T>(this T[][]? source)
     {
-        if (source == null)
+        if (source is null)
             return new T[0, 0];
 
         // throws InvalidOperationException if source is not rectangular

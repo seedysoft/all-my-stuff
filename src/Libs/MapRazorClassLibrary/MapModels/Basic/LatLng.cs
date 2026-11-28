@@ -28,7 +28,7 @@ public sealed class LatLng(double lat, double lng, double? alt = default)
 
     internal bool IsEquals(LatLng? args, double? maxDegreesMargin)
     {
-        if (args == null)
+        if (args is null)
             return false;
 
         double margin = Math.Max(Math.Abs(Lat - args.Lat), Math.Abs(Lng - args.Lng));

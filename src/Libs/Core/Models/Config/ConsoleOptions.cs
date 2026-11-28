@@ -77,7 +77,7 @@ public class ConsoleOptions
         //}
 
         //// Use curl
-        //if (options.Client != null)
+        //if (options.Client is not null)
         //    runtimeSettings.ClientOverride = options.Client.ToLowerInvariant();
 
         //// Ignore SSL errors on Curl

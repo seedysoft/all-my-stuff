@@ -10,8 +10,8 @@ using Seedysoft.Photo.Lib.DbContexts;
 namespace Seedysoft.Photo.Lib.Migrations;
 
 [DbContext(typeof(PhotoCtx))]
-[Migration("20261121120812_Creating")]
-partial class _20261121120812_Creating
+[Migration("20261128193946_Creating")]
+partial class _20261128193946_Creating
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ partial class _20261121120812_Creating
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("FilePath")
+                b.Property<string>("FileName")
                     .IsRequired()
                     .HasColumnType("TEXT");
 

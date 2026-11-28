@@ -48,11 +48,11 @@ internal partial class ExifService
     {
         string? SourceFileNameWithPath = _FileNameWithPath ?? throw new ExifException(ExifErrCode.InternalError);
 
-        if (destFileNameWithPath != null)
+        if (destFileNameWithPath is not null)
             destFileNameWithPath = Path.GetFullPath(destFileNameWithPath);
 
         bool IsDestFileTempFile = false;
-        if ((destFileNameWithPath == null) ||
+        if ((destFileNameWithPath is null) ||
             (string.Compare(SourceFileNameWithPath, destFileNameWithPath, StringComparison.OrdinalIgnoreCase) == 0))
         {
             int BackslashPosition = SourceFileNameWithPath.LastIndexOf('\\');
@@ -197,7 +197,7 @@ internal partial class ExifService
                 int StrByteLen = StringAsByteArray.Length;
                 int TotalByteCount = StrByteLen + NullTermBytes;
                 TagItem? t = PrepareTagForCompleteWriting(tagSpec, tagType, TotalByteCount);
-                if (t != null)
+                if (t is not null)
                 {
                     Array.Copy(StringAsByteArray, 0, t.ValueData, t.ValueIndex, StrByteLen);
                     if (NullTermBytes >= 1)
@@ -446,7 +446,7 @@ internal partial class ExifService
         if (sByteCount != 0)
         {
             TagItem? t = PrepareTagForCompleteWriting(tagSpec, ExifTagType.Ascii, sByteCount);
-            if (t != null)
+            if (t is not null)
             {
                 int i = t.ValueIndex;
                 int Year = value.Year;
@@ -611,7 +611,7 @@ internal partial class ExifService
     {
         TagItem? t = PrepareTagForArrayItemWriting(tagSpec, tagType, valueCount - 1);
 
-        return t != null;
+        return t is not null;
     }
 
     public bool GetTagType(ExifTag tagSpec, out ExifTagType tagType)
@@ -814,7 +814,7 @@ internal partial class ExifService
         MakerNoteOriginalOffset = sourceExifData.MakerNoteOriginalOffset;
     }
 
-    public bool ThumbnailImageExists() => ThumbnailImage != null;
+    public bool ThumbnailImageExists() => ThumbnailImage is not null;
 
     /// <summary>
     /// Read the thumbnail image data.
@@ -847,7 +847,7 @@ internal partial class ExifService
     public bool SetThumbnailImage(byte[] thumbnailData, int thumbnailIndex = 0, int thumbnailByteCount = -1)
     {
         bool Success = false;
-        if (thumbnailData != null)
+        if (thumbnailData is not null)
         {
             ThumbnailImage = thumbnailData;
             ThumbnailStartIndex = thumbnailIndex;
@@ -2320,7 +2320,7 @@ internal partial class ExifService
         int InteroperabilityTagCount = InteroperabilityIfdTable.Count;
         if (InteroperabilityTagCount > 0)
         {
-            if (interoperabilityPointerTag == null)
+            if (interoperabilityPointerTag is null)
             {
                 interoperabilityPointerTag = new TagItem(ExifTag.InteroperabilityIfdPointer, ExifTagType.ULong, 1);
                 PrivateDataIfdTable.Add(ExifTagId.InteroperabilityIfdPointer, interoperabilityPointerTag);
@@ -2328,7 +2328,7 @@ internal partial class ExifService
         }
         else
         {
-            if (interoperabilityPointerTag != null)
+            if (interoperabilityPointerTag is not null)
             {
                 _ = PrivateDataIfdTable.Remove(ExifTagId.InteroperabilityIfdPointer);
             }
@@ -2340,7 +2340,7 @@ internal partial class ExifService
         int GpsInfoDataTagCount = GpsInfoDataIfdTable.Count;
         if (GpsInfoDataTagCount > 0)
         {
-            if (gpsInfoDataPointerTag == null)
+            if (gpsInfoDataPointerTag is null)
             {
                 gpsInfoDataPointerTag = new TagItem(ExifTag.GpsInfoIfdPointer, ExifTagType.ULong, 1);
                 PrimaryDataIfdTable.Add(ExifTagId.GpsInfoIfdPointer, gpsInfoDataPointerTag);
@@ -2348,7 +2348,7 @@ internal partial class ExifService
         }
         else
         {
-            if (gpsInfoDataPointerTag != null)
+            if (gpsInfoDataPointerTag is not null)
             {
                 _ = PrimaryDataIfdTable.Remove(ExifTagId.GpsInfoIfdPointer);
             }
@@ -2357,7 +2357,7 @@ internal partial class ExifService
         _ = PrimaryDataIfdTable.TryGetValue(ExifTagId.ExifIfdPointer, out privateDataPointerTag);
         if (PrivateDataIfdTable.Count > 0)
         {
-            if (privateDataPointerTag == null)
+            if (privateDataPointerTag is null)
             {
                 privateDataPointerTag = new TagItem(ExifTag.ExifIfdPointer, ExifTagType.ULong, 1);
                 PrimaryDataIfdTable.Add(ExifTagId.ExifIfdPointer, privateDataPointerTag);
@@ -2365,7 +2365,7 @@ internal partial class ExifService
         }
         else
         {
-            if (privateDataPointerTag != null)
+            if (privateDataPointerTag is not null)
             {
                 _ = PrimaryDataIfdTable.Remove(ExifTagId.ExifIfdPointer);
             }
@@ -2422,7 +2422,7 @@ internal partial class ExifService
         Dictionary<ExifTagId, TagItem> PrivateDataIfdTable = TagTable[(uint)ExifIfd.PrivateData];
         int PrivateDataTagCount = PrivateDataIfdTable.Count;
         interoperabilityIfdPointerIndex = -1;
-        if ((privateDataPointerTag != null) && (PrivateDataTagCount > 0))
+        if ((privateDataPointerTag is not null) && (PrivateDataTagCount > 0))
         {
             int iPrivateDataStart = writeIndex;
             int MakerNoteDataPointerIndex, OffsetSchemaValueIndex;
@@ -2490,7 +2490,7 @@ internal partial class ExifService
     {
         Dictionary<ExifTagId, TagItem> GpsInfoDataIfdTable = TagTable[(uint)ExifIfd.GpsInfoData];
         int GpsInfoDataTagCount = GpsInfoDataIfdTable.Count;
-        if ((gpsInfoDataPointerTag != null) && (GpsInfoDataTagCount > 0))
+        if ((gpsInfoDataPointerTag is not null) && (GpsInfoDataTagCount > 0))
         {
             uint GpsInfoDataOffset = (uint)(exifBlockOffset + writeIndex);
             ExifWriteUInt32(gpsInfoDataPointerTag.ValueData, gpsInfoDataPointerTag.ValueIndex, GpsInfoDataOffset);
@@ -2518,7 +2518,7 @@ internal partial class ExifService
     {
         Dictionary<ExifTagId, TagItem> InteroperabilityIfdTable = TagTable[(uint)ExifIfd.Interoperability];
         int InteroperabilityTagCount = InteroperabilityIfdTable.Count;
-        if ((interoperabilityPointerTag != null) && (InteroperabilityTagCount > 0))
+        if ((interoperabilityPointerTag is not null) && (InteroperabilityTagCount > 0))
         {
             uint InteroperabilityOffset = (uint)(exifBlockOffset + writeIndex);
             ExifWriteUInt32(interoperabilityPointerTag.ValueData, interoperabilityPointerTag.ValueIndex, InteroperabilityOffset);
@@ -2575,10 +2575,10 @@ internal partial class ExifService
                 WriteTagToFlexArray(t, writeExifBlock, ref writeIndex, exifBlockOffset);
             }
 
-            if (ThumbnailImage != null)
+            if (ThumbnailImage is not null)
             {
                 // A thumbnail image is defined
-                if ((ThumbnailImagePointerIndex < 0) || (!ThumbnailImageSizeTagExists) || (ThumbnailImagePointerTag == null))
+                if ((ThumbnailImagePointerIndex < 0) || (!ThumbnailImageSizeTagExists) || (ThumbnailImagePointerTag is null))
                     throw new ExifException(ExifErrCode.InternalError);
 
                 int ThumbnailImageIndex = writeExifBlock.Length;
@@ -2622,7 +2622,7 @@ internal partial class ExifService
             if (MakerNoteOriginalOffset != MakerNoteCurrentOffset)
             {
                 // "MakerNote" has moved
-                if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag != null))
+                if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag is not null))
                 {
                     int NewOffsetDifference = MakerNoteCurrentOffset - MakerNoteOriginalOffset;
                     ExifWriteUInt32(dataBlock, offsetSchemaValueIndex, (uint)NewOffsetDifference);
@@ -2636,7 +2636,7 @@ internal partial class ExifService
             else
             {
                 // "MakerNote" has not moved
-                if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag != null))
+                if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag is not null))
                 {
                     ExifWriteUInt32(dataBlock, offsetSchemaValueIndex, 0); // Set move offset to 0
                     ExifWriteUInt32(offsetSchemaTag.ValueData, offsetSchemaTag.ValueIndex, 0);
@@ -2645,7 +2645,7 @@ internal partial class ExifService
         }
         else
         {
-            if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag != null))
+            if ((offsetSchemaValueIndex > 0) && (offsetSchemaTag is not null))
             {
                 ExifWriteUInt32(dataBlock, offsetSchemaValueIndex, 0); // Set move offset to 0
                 ExifWriteUInt32(offsetSchemaTag.ValueData, offsetSchemaTag.ValueIndex, 0);
@@ -2699,7 +2699,7 @@ internal partial class ExifService
 
     private void GetOutsourcedData(int dataOffset, int dataLen, out byte[] tagData, out int tagDataIndex)
     {
-        if (SourceExifBlock != null)
+        if (SourceExifBlock is not null)
         {
             if ((uint)(dataOffset + dataLen) > (uint)SourceExifBlock.Length)
                 throw new ExifException(ErrCodeForIllegalExifBlock);
@@ -2845,7 +2845,7 @@ internal partial class ExifService
             ifdRawData = new byte[2];
             ifdRawDataIndex = 0;
         }
-        else if (SourceExifBlock != null)
+        else if (SourceExifBlock is not null)
         {
             ifdRawData = SourceExifBlock;
             ifdRawDataIndex = ifdOffset;
@@ -3024,7 +3024,7 @@ internal partial class ExifService
     private bool WriteUintElement(TagItem? t, int elementIndex, uint value)
     {
         bool Success = false;
-        if (t != null)
+        if (t is not null)
         {
             if (t.TagType == ExifTagType.Byte)
                 t.ValueData[t.ValueIndex + elementIndex] = (byte)value;
@@ -3096,7 +3096,7 @@ internal partial class ExifService
         int StrByteLen = StringAsByteArray.Length;
         int TotalByteCount = IdCodeLength + StrByteLen; // The ID code is a 8 byte header
         TagItem? t = PrepareTagForCompleteWriting(tagSpec, ExifTagType.Undefined, TotalByteCount);
-        if (t != null)
+        if (t is not null)
         {
             byte[] RequiredIdCode = codePage is 1200 or 1201 ? IdCodeUtf16 : IdCodeAscii;
             Array.Copy(RequiredIdCode, 0, t.ValueData, t.ValueIndex, IdCodeLength);
@@ -3129,7 +3129,7 @@ internal partial class ExifService
     private bool WriteURationalElement(TagItem? t, int elementIndex, ExifRational exifRational)
     {
         bool Success = false;
-        if (t != null)
+        if (t is not null)
         {
             int i = t.ValueIndex + (elementIndex << 3);
             ExifWriteUInt32(t.ValueData, i, exifRational.Numer);
@@ -3413,7 +3413,7 @@ internal partial class ExifService
     /// <returns>true: "TagId" is an internal tag ID. false: Otherwise.</returns>
     private static bool IsInternalTiffTag(ExifTagId tagId)
     {
-        if (InternalTiffTagsBitArray == null)
+        if (InternalTiffTagsBitArray is null)
             InitInternalTiffTags();
 
         int TagIdInt = (int)tagId;

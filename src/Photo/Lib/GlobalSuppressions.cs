@@ -3,7 +3,7 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Auto generated code", Scope = "type", Target = "~T:Seedysoft.Photo.Lib.Migrations._20261121120812_Creating")]
-[assembly: SuppressMessage("Style", "IDE0053:Use expression body for lambda expression", Justification = "Auto generated code", Scope = "type", Target = "~T:Seedysoft.Photo.Lib.Migrations._20261121120812_Creating")]
-[assembly: SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "Auto generated code", Scope = "type", Target = "~T:Seedysoft.Photo.Lib.Migrations._20261121120812_Creating")]
+[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "Auto generated code", Scope = "namespaceanddescendants", Target = "~N:Seedysoft.Photo.Lib.Migrations")]
+[assembly: SuppressMessage("Style", "IDE0053:Use expression body for lambda expression", Justification = "Auto generated code", Scope = "namespaceanddescendants", Target = "~N:Seedysoft.Photo.Lib.Migrations")]
+[assembly: SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "Auto generated code", Scope = "namespaceanddescendants", Target = "~N:Seedysoft.Photo.Lib.Migrations")]
 

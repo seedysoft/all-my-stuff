@@ -7,6 +7,18 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
     Interfaces.IGeocodingService,
     Interfaces.IReverseService
 {
+    private static DateTime? latest = null;
+    private static async Task WaitBetweenServiceCallsAsync(CancellationToken cancellationToken)
+    {
+        if (latest.HasValue)
+        {
+            while (latest.Value.AddSeconds(2) > DateTime.UtcNow)
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        }
+
+        latest = DateTime.UtcNow;
+    }
+
     public async Task<IReadOnlyList<ViewModels.Place>> GeocodeAsync(
         string textToFind,
         CancellationToken cancellationToken)
@@ -15,6 +27,8 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
         {
             if (string.IsNullOrWhiteSpace(textToFind))
                 return [];
+
+            await WaitBetweenServiceCallsAsync(cancellationToken);
 
             HttpRequestMessage httpRequestMessage = new()
             {
@@ -46,32 +60,53 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
     }
 
     // https://nominatim.openstreetmap.org/reverse?lat={Lat}&lon={Lon}&format={For}&addressdetails={Add}&extratags={Ext}&namedetails={Nam}&entrances={Ent}&zoom={Zoo}&layer={Lay}
-    public async Task<ViewModels.Place> ReverseAsync(
+    public async Task<string[]> ReverseAsync(
         Core.Models.Location location,
         CancellationToken cancellationToken)
     {
         try
         {
             if (Core.Models.Location.IsEmpty(location))
-                return ViewModels.Place.Empty;
+                return [];
+
+            await WaitBetweenServiceCallsAsync(cancellationToken);
 
             HttpRequestMessage httpRequestMessage = new()
             {
                 Method = HttpMethod.Get,
-                RequestUri = new Uri("https://nominatim.openstreetmap.org/reverse"),
+                RequestUri = new Uri(string.Format(
+                    Core.Constants.Globalization.NumberFormatInfoInvariant,
+                    "https://nominatim.openstreetmap.org/reverse?lat={0}&lon={1}&format=json&addressdetails=1",
+                    location.Latitude,
+                    location.Longitude)),
             };
-            _ = httpRequestMessage.Options.TryAdd("lat", location.Latitude);
-            _ = httpRequestMessage.Options.TryAdd("lon", location.Longitude);
-            _ = httpRequestMessage.Options.TryAdd("format", "json");
-            _ = httpRequestMessage.Options.TryAdd("addressdetails", 0);
 
             HttpResponseMessage httpResponseMessage = await httpClient.SendAsync(httpRequestMessage, cancellationToken);
             if (httpResponseMessage.IsSuccessStatusCode)
             {
                 ResponseObject? body = await httpResponseMessage.Content.ReadFromJsonAsync<ResponseObject>(cancellationToken);
 
-                if (body != null)
-                    return new ViewModels.Place(body.DisplayName!, new Core.Models.Location(body.Latitude, body.Longitude));
+                if (body is not null)
+                {
+                    if (body.Address is null)
+                        return body.DisplayName.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+                    List<string> addresses = [];
+                    if (!string.IsNullOrWhiteSpace(body.Address.Country))
+                        addresses.Add(body.Address.Country);
+                    if (!string.IsNullOrWhiteSpace(body.Address.Province))
+                        addresses.Add(body.Address.Province);
+                    if (!string.IsNullOrWhiteSpace(body.Address.City))
+                        addresses.Add(body.Address.City);
+                    if (!string.IsNullOrWhiteSpace(body.Address.State))
+                        addresses.Add(body.Address.State);
+                    if (!string.IsNullOrWhiteSpace(body.Address.Suburb))
+                        addresses.Add(body.Address.Suburb);
+                    if (!string.IsNullOrWhiteSpace(body.Address.Road))
+                        addresses.Add(body.Address.Road);
+
+                    return [.. addresses];
+                }
             }
             else
             {
@@ -82,24 +117,25 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
         catch (Exception e) when (e is OperationCanceledException || e.InnerException is OperationCanceledException) { throw; }
         catch (Exception e) when (logger.LogAndHandle(e, "Unexpected error")) { }
 
-        return ViewModels.Place.Empty;
+        return [];
     }
 
     internal record ResponseObject
     {
-        //[J("place_id")] public long PlaceId { get; init; }
-        //[J("licence")] public required string Licence { get; init; }
-        //[J("osm_type")] public required string OsmType { get; init; }
-        //[J("osm_id")] public long OsmId { get; init; }
-        [J("lat")] public required double Latitude { get; init; }
-        [J("lon")] public required double Longitude { get; init; }
-        //[J("class")] public required string Class { get; init; }
-        //[J("type")] public required string Type { get; init; }
-        //[J("place_rank")] public int PlaceRank { get; init; }
-        //[J("importance")] public double Importance { get; init; }
-        //[J("addresstype")] public required string AddressType { get; init; }
+        [J("place_id")] public long PlaceId { get; init; }
+        [J("licence")] public string? Licence { get; init; }
+        [J("osm_type")] public string? OsmType { get; init; }
+        [J("osm_id")] public long OsmId { get; init; }
+        [J("lat"), G(H.AllowReadingFromString)] public required double Latitude { get; init; }
+        [J("lon"), G(H.AllowReadingFromString)] public required double Longitude { get; init; }
+        [J("class")] public string? Class { get; init; }
+        [J("type")] public string? Type { get; init; }
+        [J("place_rank")] public int PlaceRank { get; init; }
+        [J("importance")] public double Importance { get; init; }
+        [J("addresstype")] public string? AddressType { get; init; }
         [J("name")] public required string Name { get; init; }
         [J("display_name")] public required string DisplayName { get; init; }
-        //[J("boundingbox")] public required double[] BoundingBox { get; init; }
+        [J("address")] public ViewModels.Address? Address { get; init; }
+        [J("boundingbox")] public string[]? BoundingBox { get; init; }
     }
 }

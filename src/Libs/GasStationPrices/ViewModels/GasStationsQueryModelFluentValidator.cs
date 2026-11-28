@@ -14,7 +14,7 @@ public class GasStationsQueryModelFluentValidator : AbstractValidator<GasStation
             .InclusiveBetween(1, 50);
 
         _ = RuleFor(static x => x.PetroleumProductsSelectedIds)
-            .Must(static x => x != null && x.Any())
+            .Must(static x => x is not null && x.Any())
             .WithMessage("At least one product must be selected");
     }
 

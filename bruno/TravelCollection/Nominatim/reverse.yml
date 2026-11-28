@@ -5,14 +5,14 @@ info:
 
 http:
   method: GET
-  url: "{{BaseUrl}}reverse?lat=42&lon=-3&format=json&addressdetails=0"
+  url: "{{BaseUrl}}reverse?lat=42.354372222222224&lon=-3.662827777777778&format=json&addressdetails=1"
   params:
     - name: lat
-      value: "42"
+      value: "42.354372222222224"
       type: query
       description: latitude of a coordinate in WGS84 projection
     - name: lon
-      value: "-3"
+      value: "-3.662827777777778"
       type: query
       description: longitude of a coordinate in WGS84 projection
     - name: format
@@ -20,7 +20,7 @@ http:
       type: query
       description: xml (default), json, jsonv2, geojson, geocodejson
     - name: addressdetails
-      value: "0"
+      value: "1"
       type: query
       description: When set to 1, include a breakdown of the address into elements. The exact content of the address breakdown depends on the output format.
     - name: extratags

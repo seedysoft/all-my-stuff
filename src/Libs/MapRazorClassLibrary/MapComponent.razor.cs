@@ -94,7 +94,7 @@ public partial class MapComponent
         if (!firstRender)
             return;
 
-        if (MapModule == null)
+        if (MapModule is null)
         {
             try
             {

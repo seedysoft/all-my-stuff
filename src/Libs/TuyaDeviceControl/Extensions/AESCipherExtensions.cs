@@ -6,14 +6,14 @@ internal static class AESCipherExtensions
 {
     internal static byte[]? GetEncryptionInitVector(byte[]? iv)
     {
-        return iv == null || iv.Length == 0
+        return iv is null || iv.Length == 0
             ? iv
             : Encoding.UTF8.GetBytes(((int)(DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds * 10).ToString()[..12]);
     }
 
     internal static (byte[]?, byte[]) GetDecryptionInitVector(byte[]? iv, byte[] data)
     {
-        return iv == null || iv.Length == 0
+        return iv is null || iv.Length == 0
             ? (iv, data)
             : (data[..12], data[12..]);
     }

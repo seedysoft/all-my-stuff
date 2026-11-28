@@ -15,7 +15,7 @@ internal sealed class AESCipher(byte[] key)
         byte[]? header = null)
     {
         byte[] cryptedText = [];
-        if (initialVector == null)
+        if (initialVector is null)
         {
             if (pad)
                 raw = AESCipherExtensions.Pad(raw, 16);
@@ -51,7 +51,7 @@ internal sealed class AESCipher(byte[] key)
         byte[]? header = null,
         byte[]? tag = null)
     {
-        if (initialVector == null)
+        if (initialVector is null)
         {
             if (useBase64)
                 enc = Convert.FromBase64String(Encoding.ASCII.GetString(enc));
@@ -61,7 +61,7 @@ internal sealed class AESCipher(byte[] key)
         }
 
         byte[] raw = [];
-        if (initialVector == null)
+        if (initialVector is null)
         {
             using var cipher = System.Security.Cryptography.Aes.Create();
             cipher.Key = Key;

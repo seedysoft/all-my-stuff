@@ -58,7 +58,7 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
     internal async Task<Enums.UpdateResults> DownloadLatestReleaseAsset()
     {
         Octokit.Release? release = await GetLatestReleaseFromGithubAsync();
-        if (release == null)
+        if (release is null)
         {
             if (Logger.IsEnabled(LogLevel.Error))
                 Logger.LogError("LatestReleaseFromGithub is null.");
@@ -67,7 +67,7 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
 
         Octokit.ReleaseAsset? releaseAsset =
             release.Assets.FirstOrDefault(static x => x.Name.Contains(System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier, StringComparison.InvariantCultureIgnoreCase));
-        if (releaseAsset == null)
+        if (releaseAsset is null)
         {
             if (Logger.IsEnabled(LogLevel.Error))
                 Logger.LogError($"Asset not found for {System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier}.");
@@ -131,6 +131,6 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
                 return false;
         }
 
-        return System.Diagnostics.Process.Start(processStartInfo) != null;
+        return System.Diagnostics.Process.Start(processStartInfo) is not null;
     }
 }

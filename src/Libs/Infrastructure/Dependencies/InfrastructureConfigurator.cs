@@ -22,10 +22,9 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
 
     protected override void AddDbContexts(IHostApplicationBuilder hostApplicationBuilder)
     {
-#if DEBUG
         if (System.Diagnostics.Debugger.IsAttached)
             System.Diagnostics.Debugger.Break();
-#endif
+
         string DbCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.DbCtx>(dbContextOptionsBuilder =>
         {

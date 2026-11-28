@@ -37,7 +37,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
         {
             Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
 
-            Libs.Core.Entities.Outbox[] PendingMessages = await dbCtx.Outbox.Where(x => x.SentAtDateTimeOffset == null).ToArrayAsync(stoppingToken);
+            Libs.Core.Entities.Outbox[] PendingMessages = await dbCtx.Outbox.Where(x => !x.SentAtDateTimeOffset.HasValue).ToArrayAsync(stoppingToken);
 
             if (PendingMessages.Length == 0)
             {
@@ -68,7 +68,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
 
                     Libs.Core.Entities.Subscriber[] Subscribers = [.. AllSubscribers
                         .Where(x => x.Subscriptions.Any(s => s.SubscriptionName == PendingMessage.SubscriptionName))
-                        .Where(x => PendingMessage.SubscriptionId == null || x.Subscriptions.Any(y => y.SubscriptionId == PendingMessage.SubscriptionId))];
+                        .Where(x => PendingMessage.SubscriptionId is null || x.Subscriptions.Any(y => y.SubscriptionId == PendingMessage.SubscriptionId))];
 
                     for (int j = 0; j < Subscribers.Length; j++)
                     {
@@ -116,7 +116,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
             catch (Exception BulkDeleteAsyncException)
             {
                 if (Logger.IsEnabled(LogLevel.Error))
-                    Logger.LogError(BulkDeleteAsyncException , "Error deleting old outbox messages");
+                    Logger.LogError(BulkDeleteAsyncException, "Error deleting old outbox messages");
             }
         }
         catch (Exception e) when (Logger.LogAndHandle(e, "Unexpected error")) { }

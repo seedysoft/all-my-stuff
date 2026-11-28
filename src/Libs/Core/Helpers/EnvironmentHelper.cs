@@ -11,7 +11,7 @@ public static class EnvironmentHelper
 
         semaphoreSlim.Wait();
 
-        if (MasterKey == null)
+        if (MasterKey is null)
         {
             MasterKey = Environment.GetEnvironmentVariable(MasterKeyEnvironmentVariableName);
             System.Diagnostics.Trace.Assert(!string.IsNullOrWhiteSpace(MasterKey));
