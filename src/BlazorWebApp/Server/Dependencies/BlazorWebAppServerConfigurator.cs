@@ -18,9 +18,6 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
 
     protected override void AddMyServices(IHostApplicationBuilder hostApplicationBuilder)
     {
-        // Add MovieService service for components adopting SSR
-        //_ = hostApplicationBuilder.Services.AddScoped<IMovieService, ServerMovieService>();
-
         //if (System.Diagnostics.Debugger.IsAttached)
         //    System.Diagnostics.Debugger.Break();
 
