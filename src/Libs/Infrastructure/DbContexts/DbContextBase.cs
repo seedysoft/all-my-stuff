@@ -5,7 +5,7 @@ namespace Seedysoft.Libs.Infrastructure.DbContexts;
 
 public class DbContextBase : DbContext
 {
-    public DbContextBase() : base() => ChangeTracker?.LazyLoadingEnabled = false;
+    protected DbContextBase() : base() => ChangeTracker?.LazyLoadingEnabled = false;
     public DbContextBase(DbContextOptions options) : base(options) => ChangeTracker?.LazyLoadingEnabled = false;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

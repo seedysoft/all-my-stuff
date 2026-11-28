@@ -4,8 +4,8 @@ namespace Seedysoft.Libs.Infrastructure.DbContexts;
 
 public partial class DbCtx : DbContextBase
 {
-    public DbCtx() : base() { }
-    public DbCtx(DbContextOptions options) : base(options) { }
+    private DbCtx() : base() { }
+    public DbCtx(DbContextOptions<DbCtx> options) : base(options) { }
 
     public DbSet<Core.Entities.Outbox> Outbox { get; set; } = default!;
 

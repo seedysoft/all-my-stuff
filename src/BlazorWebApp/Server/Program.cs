@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.BlazorWebApp.Server;
@@ -39,6 +40,12 @@ public class Program
             ]);
 
         ConfigureMaps(webApplication);
+
+        using (IServiceScope serviceScope = webApplication.Services.CreateScope())
+        {
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.DbContexts.PhotoCtx>().Database.Migrate();
+        }
 
         await webApplication.RunAsync();
     }
@@ -169,8 +176,8 @@ public class Program
                     tuyaManagerSettings: Pvpc.Lib.Settings.TuyaManagerSettings.GetDefault(chargingHoursPerDay: 4));
             });
 
-        _ = webApplication.MapGet("/get-pvpc",
-            static async (Pvpc.Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService) =>
-            await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
+        _ = webApplication
+            .MapGet("/get-pvpc", static async (Pvpc.Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService) =>
+                await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
     }
 }
