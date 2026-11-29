@@ -1,12 +1,11 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Hosting;
 
 namespace Seedysoft.Outbox.Lib.Dependencies;
 
 public sealed class OutboxLibConfigurator : Libs.Core.Dependencies.ConfiguratorBase
 {
-    protected override void AddJsonFiles(IHostApplicationBuilder hostApplicationBuilder)
+    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
 
@@ -15,8 +14,8 @@ public sealed class OutboxLibConfigurator : Libs.Core.Dependencies.ConfiguratorB
             .AddJsonFile($"appsettings.{nameof(Settings.OutboxSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
 
-    protected override void AddMyServices(IHostApplicationBuilder hostApplicationBuilder)
+    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
         => hostApplicationBuilder.Services.TryAddSingleton<Services.OutboxCronBackgroundService>();
 }

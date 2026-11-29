@@ -12,7 +12,6 @@
     <Project Path="src/Libs/Travel/Seedysoft.Libs.Travel.csproj" />
     <Project Path="src/Libs/TuyaDeviceControl/Seedysoft.Libs.TuyaDeviceControl.csproj" />
     <Project Path="src/Libs/Update/Seedysoft.Libs.Update.csproj" />
-    <Project Path="test/Libs/Core.Tests/Seedysoft.Libs.Core.Tests.csproj" />
     <Project Path="test/Libs/Cryptography.Tests/Seedysoft.Libs.Cryptography.Tests.csproj" />
     <Project Path="test/Libs/GasStationPrices.Tests/Seedysoft.Libs.GasStationPrices.Tests.csproj" />
     <Project Path="test/Libs/Infrastructure.Tests/Seedysoft.Libs.Infrastructure.Tests.csproj" />

@@ -1,10 +1,8 @@
-﻿using Microsoft.Extensions.Hosting;
-
-namespace Seedysoft.Libs.BackgroundServices;
+﻿namespace Seedysoft.Libs.BackgroundServices;
 
 public abstract class Cron(
     IServiceProvider serviceProvider,
-    IHostApplicationLifetime hostApplicationLifetime) : BackgroundService
+    Microsoft.Extensions.Hosting.IHostApplicationLifetime hostApplicationLifetime) : Microsoft.Extensions.Hosting.BackgroundService
 {
     protected IServiceProvider ServiceProvider { get; init; } = serviceProvider;
     protected ScheduleConfig Config { get; init; } = default!;
@@ -37,7 +35,7 @@ public abstract class Cron(
         catch (TaskCanceledException) { }
         finally { await Task.CompletedTask; }
 
-        static async Task<bool> WaitForAppStartupAsync(IHostApplicationLifetime lifetime, CancellationToken cancellationToken)
+        static async Task<bool> WaitForAppStartupAsync(Microsoft.Extensions.Hosting.IHostApplicationLifetime lifetime, CancellationToken cancellationToken)
         {
             TaskCompletionSource startedSource = new();
             TaskCompletionSource cancelledSource = new();

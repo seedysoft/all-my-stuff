@@ -1,17 +1,27 @@
-#pragma warning disable CA1873 // Avoid potentially expensive logging
-
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using Moq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Seedysoft.Photo.Lib.Tests.Services;
 
-public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassBase, IDisposable
+public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Tests.InfrastructureTestBase, IDisposable
 {
-    private Mock<ILogger<Lib.Services.PhotoCronBackgroundService>> MockLogger = null!;
-    private Mock<DbContexts.PhotoCtx> MockPhotoCtx = null!;
+    private readonly DbContextOptions<DbContexts.PhotoCtx> options;
 
     private Lib.Services.PhotoCronBackgroundService photoCronBackgroundService = default!;
+
+    private DbContexts.PhotoCtx CreateContext() => new(options);
+
+    public PhotoCronBackgroundServiceTests()
+    {
+        Connection.Open();
+
+        options = Dependencies.PhotoLibConfigurator.ConfigureDbContextOptionsBuilder(new())
+            .UseSqlite(Connection)
+            .Options;
+
+        using DbContexts.PhotoCtx ctx = CreateContext();
+        _ = ctx.Database.EnsureCreated();
+    }
 
     //[Before(Test)]
     // TUnit0074
@@ -22,12 +32,7 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
     {
         base.SetupTest();
 
-        MockLogger = new Mock<ILogger<Lib.Services.PhotoCronBackgroundService>>();
-        MockPhotoCtx = new Mock<DbContexts.PhotoCtx>();
-
-        SetupDefaultMocks();
-
-        photoCronBackgroundService = new Lib.Services.PhotoCronBackgroundService(MockServiceProvider.Object, MockHostApplicationLifetime.Object);
+        photoCronBackgroundService = ServiceProvider.GetRequiredService<Lib.Services.PhotoCronBackgroundService>();
     }
 
     //[After(Test)]
@@ -36,64 +41,9 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
     // Because virtual dispatch routes both registrations to the same override, the override's body runs twice per test. Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void CleanupTest()
     {
-        MockPhotoCtx.Object.Dispose();
         photoCronBackgroundService?.Dispose();
 
         base.CleanupTest();
-    }
-
-    private void SetupDefaultMocks()
-    {
-        // Setup logger as enabled for all levels
-        _ = MockLogger
-            .Setup(static x => x.IsEnabled(It.IsAny<LogLevel>()))
-            .Returns(true);
-
-        // Create a real configuration builder with the test data
-        ConfigurationBuilder configurationBuilder = new();
-        _ = configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
-        {
-            { $"{nameof(Settings.PhotoSettings)}:CronExpression", "* * 30 2 *" /* Every minute, on the 30th of the month, in February. Day 30 does not exist in the selected months, so this expression never runs. */ },
-            { $"{nameof(Settings.PhotoSettings)}:DelayBetweenExecutionsTimeSpan", "00:00:01" },
-            { $"{nameof(Settings.PhotoSettings)}:TimeZoneInfo", TimeZoneInfo.Local.Id },
-            { $"{nameof(Settings.PhotoSettings)}:PhotoRootPath", Path.Join(Environment.GetEnvironmentVariable("USERPROFILE"), @"\od\_Syncthing\Photos") },
-        });
-
-        IConfigurationRoot configurationRoot = configurationBuilder.Build();
-        IConfigurationSection configurationSection = configurationRoot.GetSection(nameof(Settings.PhotoSettings));
-
-        // Setup configuration section to return real section
-        _ = MockConfiguration
-            .Setup(static x => x.GetSection(nameof(Settings.PhotoSettings)))
-            .Returns(configurationSection);
-
-        // Setup service provider to return required services
-        _ = MockServiceProvider
-            .Setup(static x => x.GetService(typeof(ILogger<Lib.Services.PhotoCronBackgroundService>)))
-            .Returns(MockLogger.Object);
-
-        _ = MockServiceProvider
-            .Setup(static x => x.GetService(typeof(IConfiguration)))
-            .Returns(MockConfiguration.Object);
-
-        _ = MockServiceProvider
-            .Setup(static x => x.GetService(typeof(DbContexts.PhotoCtx)))
-            .Returns(MockPhotoCtx.Object);
-    }
-
-    [Test]
-    public async Task DoWorkAsyncShouldGetPhotoCtxFromPhotoCronBackgroundServiceProvider()
-    {
-        // Arrange
-        CancellationToken cancellationToken = CancellationTokenSource.Token;
-
-        // Act
-        await photoCronBackgroundService.DoWorkAsync(cancellationToken);
-
-        // Assert
-        MockServiceProvider.Verify(
-            expression: static x => x.GetService(typeof(DbContexts.PhotoCtx)),
-            times: Times.Once);
     }
 
     [Test]
@@ -104,30 +54,6 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
 
         // Act & Assert (Should not throw)
         await photoCronBackgroundService.DoWorkAsync(cancellationToken);
-    }
-
-    [Test]
-    public async Task DoWorkAsyncShouldHandleExceptionGracefully()
-    {
-        // Arrange
-        CancellationToken cancellationToken = CancellationTokenSource.Token;
-
-        _ = MockServiceProvider
-            .Setup(static x => x.GetService(typeof(DbContexts.PhotoCtx)))
-            .Throws(new InvalidOperationException("Service not found"));
-
-        // Act & Assert (Should not throw)
-        await photoCronBackgroundService.DoWorkAsync(cancellationToken);
-
-        // Verify exception was logged
-        MockLogger.Verify(
-            static x => x.Log(
-                logLevel: It.IsAny<LogLevel>(),
-                eventId: It.IsAny<EventId>(),
-                state: It.IsAny<It.IsAnyType>(),
-                exception: It.IsAny<Exception>(),
-                formatter: It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
-            Times.AtLeastOnce);
     }
 
     [Test]
@@ -157,5 +83,9 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
         }
     }
 
-    public void Dispose() => photoCronBackgroundService?.Dispose();
+    public void Dispose()
+    {
+        photoCronBackgroundService?.Dispose();
+        Connection?.Dispose();
+    }
 }

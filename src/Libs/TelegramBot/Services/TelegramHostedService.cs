@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
 using Telegram.Bot;
@@ -14,7 +13,7 @@ using Telegram.Bot.Types.ReplyMarkups;
 
 namespace Seedysoft.Libs.TelegramBot.Services;
 
-public class TelegramHostedService : Core.NonBackgroundServiceBase, IHostedService
+public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Extensions.Hosting.IHostedService
 {
     private readonly ILogger<TelegramHostedService> Logger;
     private readonly TelegramBotClient LocalTelegramBotClient;

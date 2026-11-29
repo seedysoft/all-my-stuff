@@ -1,6 +1,6 @@
 ﻿namespace Seedysoft.Libs.Cryptography.Tests;
 
-public sealed class CryptoTests : Libs.Tests.TUnitTestClassBase
+public sealed class CryptoTests
 {
     [Test]
     [Arguments(@"Xdsr1WX0E0YrR5CwtR6N8H875NLyzqaG8eKW8wLZ2ZHGEosmYFsHNVZHhAGCAJGj/vyV1RMWSbx7wXtyYDPDSbkU/0RF5BOkKQTf5u6p7MmFnU7sow62CJcxbELpp40viykbiI5grjR1AiOqm4QpQIATZ1Jssep+qG0GzQ7O6e8=")]

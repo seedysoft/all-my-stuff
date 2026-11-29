@@ -1,16 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.GasStationPrices.Tests.Services;
 
-public sealed class GasStationPricesServiceTests : Core.Tests.TestClassBase
+public sealed class GasStationPricesServiceTests : Infrastructure.Tests.InfrastructureTestBase
 {
     private readonly GasStationPrices.Services.GasStationPricesService GasStationPricesService = default!;
 
     public GasStationPricesServiceTests() : base()
     {
-        HostApplicationBuilder appBuilder = new();
+        Microsoft.Extensions.Hosting.HostApplicationBuilder appBuilder = new();
         _ = appBuilder.AddAllMyDependencies();
         ServiceProvider serviceProvider = appBuilder.Services.BuildServiceProvider();
 

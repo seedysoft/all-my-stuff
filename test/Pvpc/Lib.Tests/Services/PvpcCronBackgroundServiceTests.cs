@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Seedysoft.Pvpc.Lib.Tests.Services;
 
-public sealed class PvpcCronBackgroundServiceTests : Libs.Core.Tests.TestClassBase, IDisposable
+public sealed class PvpcCronBackgroundServiceTests : Libs.Infrastructure.Tests.InfrastructureTestBase, IDisposable
 {
     private readonly Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService = default!;
     private readonly Libs.Core.Entities.Pvpc[] Prices = default!;

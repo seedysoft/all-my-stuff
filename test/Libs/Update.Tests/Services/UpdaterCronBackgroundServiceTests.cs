@@ -1,20 +1,31 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.Update.Tests.Services;
 
-public sealed class UpdaterCronBackgroundServiceTests : Core.Tests.TestClassBase
+public sealed class UpdaterCronBackgroundServiceTests : Infrastructure.Tests.InfrastructureTestBase
 {
-    private readonly Update.Services.UpdaterCronBackgroundService updaterCronBackgroundService = default!;
+    private Update.Services.UpdaterCronBackgroundService updaterCronBackgroundService = default!;
 
-    public UpdaterCronBackgroundServiceTests() : base()
+    //[Before(Test)]
+    // TUnit0074
+    // When a virtual instance hook method ([Before(Test)] / [After(Test)]) is already declared on a base class, applying the same hook attribute to an override causes the hook to be registered twice.
+    // Because virtual dispatch routes both registrations to the same override, the override's body runs twice per test.
+    // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
+    public override void SetupTest()
     {
-        HostApplicationBuilder appBuilder = new();
-        _ = appBuilder.AddAllMyDependencies();
-        ServiceProvider serviceProvider = appBuilder.Services.BuildServiceProvider();
+        base.SetupTest();
 
-        updaterCronBackgroundService = serviceProvider.GetRequiredService<Update.Services.UpdaterCronBackgroundService>();
+        updaterCronBackgroundService = ServiceProvider.GetRequiredService<Update.Services.UpdaterCronBackgroundService>();
+    }
+    //[After(Test)]
+    // TUnit0074
+    // When a virtual instance hook method ([Before(Test)] / [After(Test)]) is already declared on a base class, applying the same hook attribute to an override causes the hook to be registered twice.
+    // Because virtual dispatch routes both registrations to the same override, the override's body runs twice per test. Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
+    public override void CleanupTest()
+    {
+        updaterCronBackgroundService?.Dispose();
+
+        base.CleanupTest();
     }
 
     [Test]

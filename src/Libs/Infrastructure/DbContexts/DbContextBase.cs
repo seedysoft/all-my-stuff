@@ -60,8 +60,8 @@ public class DbContextBase : DbContext
             Console.WriteLine(ConnectionString);
 
             _ = optionsBuilder
-                .UseSqlite(ConnectionString)
-                .ConfigureDebugOptions();
+                .ConfigureDebugOptions()
+                .UseSqlite(ConnectionString);
         }
 
         return optionsBuilder;

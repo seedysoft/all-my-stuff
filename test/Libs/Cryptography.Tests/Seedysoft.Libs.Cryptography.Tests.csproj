@@ -6,16 +6,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="TUnit" Version="1.87.12" />
+        <PackageReference Include="TUnit" Version="1.88.3" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\src\Libs\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\..\..\src\Libs\Cryptography\Seedysoft.Libs.Cryptography.csproj" />
-    </ItemGroup>
-    
-        <ItemGroup>
-        <Compile Include="..\..\TUnitTestClassBase.cs" Link="TUnitTestClassBase.cs" />
     </ItemGroup>
 
 </Project>
