@@ -16,7 +16,8 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
     //[Before(Test)]
     // TUnit0074
     // When a virtual instance hook method ([Before(Test)] / [After(Test)]) is already declared on a base class, applying the same hook attribute to an override causes the hook to be registered twice.
-    // Because virtual dispatch routes both registrations to the same override, the override's body runs twice per test. Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
+    // Because virtual dispatch routes both registrations to the same override, the override's body runs twice per test.
+    // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void SetupTest()
     {
         base.SetupTest();
@@ -52,7 +53,7 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Core.Tests.TestClassB
         ConfigurationBuilder configurationBuilder = new();
         _ = configurationBuilder.AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
         {
-            { $"{nameof(Settings.PhotoSettings)}:CronExpression", "* * 30 2 *" },
+            { $"{nameof(Settings.PhotoSettings)}:CronExpression", "* * 30 2 *" /* Every minute, on the 30th of the month, in February. Day 30 does not exist in the selected months, so this expression never runs. */ },
             { $"{nameof(Settings.PhotoSettings)}:DelayBetweenExecutionsTimeSpan", "00:00:01" },
             { $"{nameof(Settings.PhotoSettings)}:TimeZoneInfo", TimeZoneInfo.Local.Id },
             { $"{nameof(Settings.PhotoSettings)}:PhotoRootPath", Path.Join(Environment.GetEnvironmentVariable("USERPROFILE"), @"\od\_Syncthing\Photos") },

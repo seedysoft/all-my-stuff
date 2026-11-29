@@ -15,7 +15,7 @@ public sealed class PvpcCronBackgroundServiceTests : Libs.Core.Tests.TestClassBa
     {
         Settings.PvpcSettings pvpcSettings = new()
         {
-            CronExpression = "* * 30 2 *", // At every minute on day-of-month 30 in February.
+            CronExpression = "* * 30 2 *", /* Every minute, on the 30th of the month, in February. Day 30 does not exist in the selected months, so this expression never runs. */
             DelayBetweenExecutionsTimeSpan = TimeSpan.FromSeconds(1),
             TimeZoneInfo = TimeZoneInfo.Local,
             DataUrlTemplate = @"https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real?start_date={0:yyyy-MM-dd}T00:00&end_date={0:yyyy-MM-dd}T23:59&time_trunc=hour&geo_limit=peninsular",
