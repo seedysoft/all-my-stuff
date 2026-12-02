@@ -4,12 +4,15 @@ namespace Seedysoft.Libs.Core.Extensions;
 
 public static class ILoggerExtensions
 {
-    public static bool LogAndHandle(this ILogger logger, Exception? exception, string? message, params object?[] args)
+    extension(ILogger logger)
     {
-        if (logger.IsEnabled(LogLevel.Error))
-            logger.LogError(exception, message, args);
+        public bool LogAndHandle(Exception? exception, string? message, params object?[] args)
+        {
+            if (logger.IsEnabled(LogLevel.Error))
+                logger.LogError(exception, message, args);
 
-        return true;
+            return true;
+        }
     }
 
     //public static bool LogThenRaise(this ILogger logger, Exception? exception, string message, params object?[] args)

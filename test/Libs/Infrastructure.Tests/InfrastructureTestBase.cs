@@ -1,10 +1,13 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.Infrastructure.Tests;
 
 public abstract class InfrastructureTestBase
 {
+    protected Microsoft.Extensions.Hosting.HostApplicationBuilder AppBuilder { get; } = new();
+
     protected Microsoft.Data.Sqlite.SqliteConnection Connection { get; } = new("Filename=:memory:");
 
     protected CancellationTokenSource CancellationTokenSource { get; private set; } = default!;
@@ -23,10 +26,6 @@ public abstract class InfrastructureTestBase
 ;
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", NewEnvironment, EnvironmentVariableTarget.Process);
         Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", NewEnvironment, EnvironmentVariableTarget.Process);
-
-        Microsoft.Extensions.Hosting.HostApplicationBuilder appBuilder = new();
-        _ = appBuilder.AddAllMyDependencies();
-        ServiceProvider = appBuilder.Services.BuildServiceProvider();
     }
 
     [After(Class)]
@@ -38,6 +37,20 @@ public abstract class InfrastructureTestBase
         CancellationTokenSource = new CancellationTokenSource();
 
         Connection.Open();
+
+        _ = AppBuilder.AddAllMyDependencies();
+
+        _ = AppBuilder.Services.AddDbContext<DbContexts.DbCtx>(static dbContextOptionsBuilder =>
+        {
+            dbContextOptionsBuilder = Dependencies.InfrastructureConfigurator.ConfigureDbCtxContextOptionsBuilder((DbContextOptionsBuilder<DbContexts.DbCtx>)dbContextOptionsBuilder)
+                .UseSqlite("Filename=:memory:");
+        },
+        ServiceLifetime.Transient,
+        ServiceLifetime.Transient);
+
+        SQLitePCL.Batteries.Init();
+
+        ServiceProvider = AppBuilder.Services.BuildServiceProvider();
     }
 
     [After(Test)]

@@ -14,7 +14,7 @@ public sealed class OutboxLibConfigurator : Libs.Core.Dependencies.ConfiguratorB
             .AddJsonFile($"appsettings.{nameof(Settings.OutboxSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    //protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
 
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
         => hostApplicationBuilder.Services.TryAddSingleton<Services.OutboxCronBackgroundService>();

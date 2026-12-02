@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.GasStationPrices.Tests.Services;
 
@@ -7,14 +6,8 @@ public sealed class GasStationPricesServiceTests : Infrastructure.Tests.Infrastr
 {
     private readonly GasStationPrices.Services.GasStationPricesService GasStationPricesService = default!;
 
-    public GasStationPricesServiceTests() : base()
-    {
-        Microsoft.Extensions.Hosting.HostApplicationBuilder appBuilder = new();
-        _ = appBuilder.AddAllMyDependencies();
-        ServiceProvider serviceProvider = appBuilder.Services.BuildServiceProvider();
-
-        GasStationPricesService = serviceProvider.GetRequiredService<GasStationPrices.Services.GasStationPricesService>();
-    }
+    public GasStationPricesServiceTests() : base() =>
+        GasStationPricesService = ServiceProvider.GetRequiredService<GasStationPrices.Services.GasStationPricesService>();
 
     //[Fact]
     //public async Task GetPetroleumProductsAsyncTest()

@@ -19,25 +19,6 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
             .AddJsonFile($"appsettings.{nameof(Serilog)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
-        if (System.Diagnostics.Debugger.IsAttached)
-            System.Diagnostics.Debugger.Break();
-
-        string DbCtxFullFilePath = default!;
-        _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.DbCtx>(dbContextOptionsBuilder =>
-        {
-            if (string.IsNullOrEmpty(DbCtxFullFilePath))
-                DbCtxFullFilePath = FindDatabaseFullFilePath(hostApplicationBuilder.Configuration);
-
-            dbContextOptionsBuilder = ConfigureDbContextOptionsBuilder((DbContextOptionsBuilder<DbContexts.DbCtx>)dbContextOptionsBuilder, DbCtxFullFilePath);
-        },
-        ServiceLifetime.Transient,
-        ServiceLifetime.Transient);
-
-        SQLitePCL.Batteries.Init();
-    }
-
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         _ = hostApplicationBuilder.Services
@@ -53,6 +34,26 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
                     .ReadFrom.Configuration(hostApplicationBuilder.Configuration)
                     .CreateLogger());
             });
+    }
+
+    public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    {
+        if (System.Diagnostics.Debugger.IsAttached)
+            System.Diagnostics.Debugger.Break();
+
+        string DbCtxFullFilePath = default!;
+        _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.DbCtx>(dbContextOptionsBuilder =>
+        {
+            if (string.IsNullOrEmpty(DbCtxFullFilePath))
+                DbCtxFullFilePath = FindDatabaseFullFilePath(hostApplicationBuilder.Configuration);
+
+            dbContextOptionsBuilder = ConfigureDbCtxContextOptionsBuilder((DbContextOptionsBuilder<DbContexts.DbCtx>)dbContextOptionsBuilder)
+                .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{DbCtxFullFilePath}");
+        },
+        ServiceLifetime.Transient,
+        ServiceLifetime.Transient);
+
+        SQLitePCL.Batteries.Init();
     }
 
     public static string FindDatabaseFullFilePath(IConfigurationManager configurationManager)
@@ -87,9 +88,8 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
         return FullFilePath;
     }
 
-    internal static DbContextOptionsBuilder<DbContexts.DbCtx> ConfigureDbContextOptionsBuilder(
-        DbContextOptionsBuilder<DbContexts.DbCtx> dbContextOptionsBuilder,
-        string ctxFullFilePath)
+    public static DbContextOptionsBuilder<DbContexts.DbCtx> ConfigureDbCtxContextOptionsBuilder(
+        DbContextOptionsBuilder<DbContexts.DbCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
@@ -103,7 +103,7 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
             //    SeedDbCtx(context);
             //    context.SaveChanges();
             //})
-            .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{ctxFullFilePath}");
+            ;
 
         return dbContextOptionsBuilder;
 

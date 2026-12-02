@@ -113,11 +113,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                 if (Logger.IsEnabled(LogLevel.Debug))
                     Logger.LogDebug("Removed {Entities} old entities", await dbCtx.SaveChangesAsync(stoppingToken));
             }
-            catch (Exception BulkDeleteAsyncException)
-            {
-                if (Logger.IsEnabled(LogLevel.Error))
-                    Logger.LogError(BulkDeleteAsyncException, "Error deleting old outbox messages");
-            }
+            catch (Exception BulkDeleteAsyncException) when (Logger.LogAndHandle(BulkDeleteAsyncException, "Error deleting old outbox messages")) { }
         }
         catch (Exception e) when (Logger.LogAndHandle(e, "Unexpected error")) { }
         finally { await Task.CompletedTask; }
