@@ -53,7 +53,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
             DirectoryInfo[] photoDirectories = directoryInfo.GetDirectories();
 
-            for (int i = photoDirectories.Length - 1; i > 0; i--)
+            //for (int i = photoDirectories.Length - 1; i > 0; i--)
+            for (int i = 0; i < photoDirectories.Length; i++)
             {
                 DirectoryInfo subDirectory = photoDirectories.ElementAt(i);
 
@@ -76,6 +77,16 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 {
                     FileInfo photoFile = photoFiles.ElementAt(j);
 
+                    Exif.ExifService exifService;
+                    try
+                    {
+                        exifService = new(photoFile.FullName);
+                    }
+                    catch (Exception e) when (Logger.LogAndHandle(e, "Cannot obtain metadata from '{FullName}'", photoFile.FullName))
+                    {
+                        continue;
+                    }
+
                     Entities.Photo? photoDb = await photoCtx.Photos.FirstOrDefaultAsync(x => x.FileName == photoFile.Name, stoppingToken);
                     if (photoDb is null)
                     {
@@ -87,7 +98,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                         _ = await photoCtx.AddAsync(photoDb, stoppingToken);
                     }
 
-                    bool IsGeoSetted = TryToSyncPhotoMetadata(photoFile, photoDb);
+                    bool IsGeoSetted = TryToSetLocation(exifService, photoFile, photoDb);
                     if (IsGeoSetted)
                     {
                         string[] placeDescriptions = await reverseService.ReverseAsync(photoDb.Location!, stoppingToken);
@@ -108,6 +119,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                         if (!photoDb.Tags.Contains(noGeoLocationTag))
                             photoDb.Tags.Add(noGeoLocationTag);
                     }
+
+                    TryToSetYear(exifService, photoFile, photoDb);
                 }
 
                 _ = await photoCtx.SaveChangesAsync(stoppingToken);
@@ -143,7 +156,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
         }
     }
 
-    internal bool TryToSyncPhotoMetadata(FileInfo photoFile, Entities.Photo photoDb)
+    internal bool TryToSetLocation(Exif.ExifService exifService, FileInfo photoFile, Entities.Photo photoDb)
     {
         bool IsSuccess = false;
 
@@ -253,11 +266,44 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 }
             }
         }
-        catch (Exception e)
+        catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining GpsLocation from '{FullName}'", photoFile.FullName))
         {
             if (Logger.IsEnabled(LogLevel.Error))
                 Logger.LogError(e, "Cannot obtain metadata from '{FullName}'", photoFile.FullName);
 
+        return IsSuccess;
+    }
+
+    internal bool TryToSetYear(Exif.ExifService exifService, FileInfo photoFile, Entities.Photo photoDb)
+    {
+        bool IsSuccess = false;
+
+        try
+        {
+            if (exifService.GetDateTaken(out DateTime value))
+            {
+                if (photoDb.Year == value.Year)
+                {
+                    IsSuccess = true;
+                }
+                else
+                {
+                    try
+                    {
+                        File.Move(photoFile.FullName, photoFile.FullName.Replace($"Photos from {photoDb.Year}", $"Photos from {value.Year}"));
+
+                        photoDb.Year = value.Year;
+                        IsSuccess = true;
+                    }
+                    catch (Exception m) when (Logger.LogAndHandle(m, "Cannot move '{FullName}'", photoFile.FullName))
+                    {
+                        IsSuccess = false;
+                    }
+                }
+            }
+        }
+        catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining GetDateTaken from '{FullName}'", photoFile.FullName))
+        {
             IsSuccess = false;
         }
 
