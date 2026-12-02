@@ -9,17 +9,15 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Tests.
 
     private Lib.Services.PhotoCronBackgroundService photoCronBackgroundService = default!;
 
-    private DbContexts.PhotoCtx CreateContext() => new(options);
-
     public PhotoCronBackgroundServiceTests()
     {
         Connection.Open();
 
-        options = Dependencies.PhotoLibConfigurator.ConfigureDbContextOptionsBuilder(new())
+        options = Dependencies.PhotoLibConfigurator.ConfigurePhotoCtxtOptionsBuilder(new())
             .UseSqlite(Connection)
             .Options;
 
-        using DbContexts.PhotoCtx ctx = CreateContext();
+        using DbContexts.PhotoCtx ctx = new(options);
         _ = ctx.Database.EnsureCreated();
     }
 
@@ -30,6 +28,14 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Tests.
     // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void SetupTest()
     {
+        _ = AppBuilder.Services.AddDbContext<DbContexts.PhotoCtx>(dbContextOptionsBuilder =>
+        {
+            dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<DbContexts.PhotoCtx>)dbContextOptionsBuilder)
+                .UseSqlite(Connection);
+        },
+        ServiceLifetime.Transient,
+        ServiceLifetime.Transient);
+
         base.SetupTest();
 
         photoCronBackgroundService = ServiceProvider.GetRequiredService<Lib.Services.PhotoCronBackgroundService>();
@@ -69,17 +75,20 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Tests.
 
     [Test]
     [Arguments(@"C:\Users\amt\od\_Syncthing\Fotos\IMG_20261109_144720.jpg")]
-    public async Task TryToSyncPhotoMetadataTest(string photoFullPath)
+    public async Task TryToSetLocationTest(string photoFullPath)
     {
         if (File.Exists(photoFullPath))
         {
             FileInfo photoFile = new(photoFullPath);
+
+            Exif.ExifService exifService = new(photoFile.FullName);
+
             Entities.Photo photoDb = new()
             {
                 FileName = photoFile.Name,
             };
 
-            _ = photoCronBackgroundService.TryToSyncPhotoMetadata(photoFile, photoDb);
+            _ = photoCronBackgroundService.TryToSetLocation(exifService, photoFile, photoDb);
         }
     }
 
