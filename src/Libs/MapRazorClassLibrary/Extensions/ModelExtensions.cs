@@ -6,5 +6,6 @@ public static class ModelExtensions
         new(new Core.Models.Location(latLngBounds.NorthEast.Lat, latLngBounds.NorthEast.Lng),
             new Core.Models.Location(latLngBounds.SouthWest.Lat, latLngBounds.SouthWest.Lng));
 
-    public static Core.Models.Location ToLocation(this MapModels.Basic.LatLng latLng) => new(latLng.Lat, latLng.Lng);
+    public static Core.Models.Location ToLocation(this MapModels.Basic.LatLng latLng) =>
+        new(latLng.Lat, latLng.Lng);
 }

@@ -11,18 +11,20 @@ public sealed class Photo
 
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
+    public double? Altitude { get; set; }
     public Libs.Core.Models.Location? Location
     {
         get
         {
             return Latitude.HasValue && Longitude.HasValue
-                ? new(Latitude.Value, Longitude.Value)
+                ? new(Latitude.Value, Longitude.Value, Altitude)
                 : null;
         }
         set
         {
             Latitude = value?.Latitude;
             Longitude = value?.Longitude;
+            Altitude = value?.Altitude;
         }
     }
 
