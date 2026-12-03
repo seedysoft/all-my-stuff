@@ -3,23 +3,6 @@
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
 
-    <ItemGroup>
-        <Content Include="appsettings.TravelSettings.json">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </Content>
-    </ItemGroup>
-
-    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-        <Content Include="appsettings.TravelSettings.Development.json">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <DependentUpon>appsettings.TravelSettings.json</DependentUpon>
-        </Content>
-        <None Include="appsettings.TravelSettings.Production.json">
-            <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-            <DependentUpon>appsettings.TravelSettings.json</DependentUpon>
-        </None>
-    </ItemGroup>
-
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
         <None Include="appsettings.TravelSettings.Development.json">
             <CopyToOutputDirectory>Never</CopyToOutputDirectory>

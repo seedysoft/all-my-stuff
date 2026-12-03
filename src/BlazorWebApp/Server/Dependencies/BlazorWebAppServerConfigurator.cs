@@ -14,13 +14,8 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
             .AddJsonFile($"appsettings.{nameof(BlazorWebApp)}.{nameof(Server)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    //protected override void AddDbContexts(IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
-
     protected override void AddMyServices(IHostApplicationBuilder hostApplicationBuilder)
     {
-        //if (System.Diagnostics.Debugger.IsAttached)
-        //    System.Diagnostics.Debugger.Break();
-
         Settings.BlazorWebAppServerSettings BlazorWebAppServerSettings = hostApplicationBuilder.Configuration
             .GetSection(nameof(Settings.BlazorWebAppServerSettings)).Get<Settings.BlazorWebAppServerSettings>()!;
         // Uncomment if needed outside here

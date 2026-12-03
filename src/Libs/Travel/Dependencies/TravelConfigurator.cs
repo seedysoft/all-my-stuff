@@ -5,17 +5,7 @@ namespace Seedysoft.Libs.Travel.Dependencies;
 
 public sealed class TravelConfigurator : Core.Dependencies.ConfiguratorBase
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
-        //string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
-
-        //_ = hostApplicationBuilder.Configuration
-        //    .AddJsonFile($"appsettings.{nameof(Settings.TravelSettings)}.json", optional: false, reloadOnChange: true)
-        //    .AddJsonFile($"appsettings.{nameof(Settings.TravelSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
-        //;
-    }
-
-    //protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No JsonFiles */ }
 
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
@@ -43,7 +33,6 @@ public sealed class TravelConfigurator : Core.Dependencies.ConfiguratorBase
                     client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip, deflate, br");
                     client.DefaultRequestHeaders.Connection.Clear();
                     client.DefaultRequestHeaders.Connection.ParseAdd("keep-alive");
-                    //configureClient.DefaultRequestHeaders.Host = System.Net.Dns.GetHostName(); // Do not use
                     client.DefaultRequestHeaders.UserAgent.Clear();
                     client.DefaultRequestHeaders.UserAgent.ParseAdd($"{nameof(Travel)}/1.0 (Windows 10; Contact: seedysoft@gmail.com)");
                 })
