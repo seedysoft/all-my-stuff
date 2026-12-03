@@ -15,7 +15,7 @@ public sealed class PvpcLibConfigurator : Libs.Core.Dependencies.ConfiguratorBas
             .AddJsonFile($"appsettings.{nameof(Settings.TuyaManagerSettings)}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    //protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
 
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {

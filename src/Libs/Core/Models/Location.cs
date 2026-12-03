@@ -7,16 +7,18 @@
 public class Location
 {
     private Location() { }
-    public Location(double latitude, double longitude)
+    public Location(double latitude, double longitude, double? altitude = null)
     {
         Latitude = latitude;
         Longitude = longitude;
+        Altitude = altitude;
     }
 
     public double Latitude { get; init; }
     public double Longitude { get; init; }
+    public double? Altitude { get; init; }
 
-    public static Location Empty => new(0, 0);
+    public static Location Empty => new(0, 0, 0);
 
     /// <summary>
     /// Produces the string used by the <see cref="System.Diagnostics.DebuggerDisplayAttribute"/>

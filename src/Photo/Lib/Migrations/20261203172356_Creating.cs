@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Seedysoft.Photo.Lib.Migrations;
 
 /// <inheritdoc />
-public partial class _20261128193946_Creating : Migration
+public partial class _20261203172356_Creating : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,7 +19,8 @@ public partial class _20261128193946_Creating : Migration
                 Year = table.Column<int>(type: "INTEGER", nullable: false),
                 FileName = table.Column<string>(type: "TEXT", nullable: false),
                 Latitude = table.Column<double>(type: "REAL", nullable: true),
-                Longitude = table.Column<double>(type: "REAL", nullable: true)
+                Longitude = table.Column<double>(type: "REAL", nullable: true),
+                Altitude = table.Column<double>(type: "REAL", nullable: true)
             },
             constraints: table =>
             {

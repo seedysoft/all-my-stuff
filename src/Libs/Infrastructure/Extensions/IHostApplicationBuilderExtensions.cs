@@ -5,29 +5,34 @@ namespace Seedysoft.Libs.Infrastructure.Extensions;
 
 public static class IHostApplicationBuilderExtensions
 {
-    public static Microsoft.Extensions.Hosting.IHostApplicationBuilder AddAllMyDependencies(
-        this Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    extension(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        System.Reflection.Assembly entryAssembly = System.Reflection.Assembly.GetEntryAssembly()!;
-
-        if (System.Diagnostics.Debugger.IsAttached)
+        public Microsoft.Extensions.Hosting.IHostApplicationBuilder AddAllMyDependencies()
         {
-            _ = hostApplicationBuilder.Logging.AddConsole();
-            _ = hostApplicationBuilder.Configuration.SetBasePath(Path.GetDirectoryName(entryAssembly.Location)!);
+            System.Reflection.Assembly entryAssembly = System.Reflection.Assembly.GetEntryAssembly()!;
+
+            if (System.Diagnostics.Debugger.IsAttached)
+            {
+                _ = hostApplicationBuilder.Logging.AddConsole();
+                _ = hostApplicationBuilder.Configuration.SetBasePath(Path.GetDirectoryName(entryAssembly.Location)!);
+            }
+
+            _ = hostApplicationBuilder.Configuration
+                .AddEnvironmentVariables();
+
+            IReadOnlyList<System.Reflection.Assembly> referencedAssemblies = GetAllReferencedAssembliesSorted(entryAssembly);
+
+            Type[] typesToRegister = [..
+                referencedAssemblies
+                    .SelectMany(static (n) => n.GetTypes())
+                    .Where(static (t) => t is not null && t.IsSubclassOf(typeof(Core.Dependencies.ConfiguratorBase)))
+            ];
+
+            foreach (Type? type in typesToRegister)
+                (Activator.CreateInstance(type) as Core.Dependencies.ConfiguratorBase)?.AddDependencies(hostApplicationBuilder);
+
+            return hostApplicationBuilder;
         }
-
-        _ = hostApplicationBuilder.Configuration
-            .AddEnvironmentVariables();
-
-        IReadOnlyList<System.Reflection.Assembly> referencedAssemblies = GetAllReferencedAssembliesSorted(entryAssembly);
-
-        Type[] typesToRegister =
-            [.. referencedAssemblies.SelectMany(static (n) => n.GetTypes()).Where(static (t) => t is not null && t.IsSubclassOf(typeof(Core.Dependencies.ConfiguratorBase)))];
-
-        foreach (Type? type in typesToRegister)
-            (Activator.CreateInstance(type) as Core.Dependencies.ConfiguratorBase)?.AddDependencies(hostApplicationBuilder);
-
-        return hostApplicationBuilder;
     }
 
     private static IReadOnlyList<System.Reflection.Assembly> GetAllReferencedAssembliesSorted(System.Reflection.Assembly source)
