@@ -4,20 +4,23 @@
   "defaultProvider": "cdnjs",
   "libraries": [
     {
-      "library": "leaflet@2.0.0-alpha.1",
+      "library": "leaflet@2.0.0-beta.5",
       "provider": "cdnjs",
       "destination": "wwwroot/lib/leaflet/",
       "files": [
         "images/*.*",
+        "leaflet-global.js",
+        "leaflet-global.js.map",
+        "leaflet-global.min.js",
+        "leaflet.css",
         "leaflet.js",
         "leaflet.js.map",
-        "leaflet.min.css",
-        "leaflet-src.js",
-        "leaflet-src.js.map"
+        "leaflet.min.js",
+        "leaflet.min.css"
       ]
     },
     {
-      "library": "dompurify@3.4.17",
+      "library": "dompurify@3.5.1",
       "provider": "unpkg",
       "destination": "wwwroot/lib/DOMPurify",
       "files": [

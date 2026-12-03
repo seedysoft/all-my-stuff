@@ -13,7 +13,6 @@
         <PackageReference Include="MudBlazor" />
         <PackageReference Include="OneOf" />
         <PackageReference Include="OneOf.Serialization.SystemTextJson" />
-        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
     </ItemGroup>
 
     <ItemGroup>

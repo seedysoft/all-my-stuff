@@ -48,7 +48,6 @@
 
     <ItemGroup>
         <PackageReference Include="Magick.NET-Q16-AnyCPU" />
-        <PackageReference Include="System.Security.Cryptography.Pkcs" />
     </ItemGroup>
 
     <ItemGroup>

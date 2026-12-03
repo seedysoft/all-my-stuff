@@ -48,31 +48,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="CommandLineParser" />
-        <PackageReference Include="Cronos" />
-        <PackageReference Include="DiffPlex" />
-        <PackageReference Include="EFCore.BulkExtensions.Sqlite" />
-        <PackageReference Include="EfCore.SchemaCompare" />
-        <PackageReference Include="FluentValidation" />
-        <PackageReference Include="HtmlAgilityPack" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" />
         <PackageReference Include="Microsoft.Extensions.DependencyModel" />
         <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
-        <PackageReference Include="Microsoft.Web.LibraryManager.Build" />
         <PackageReference Include="MudBlazor" />
-        <PackageReference Include="Octokit" />
-        <PackageReference Include="Serilog" />
-        <PackageReference Include="Serilog.Extensions.Logging" />
-        <PackageReference Include="Serilog.Settings.Configuration" />
-        <PackageReference Include="Serilog.Sinks.Console" />
-        <PackageReference Include="Serilog.Sinks.File" />
-        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
-        <PackageReference Include="System.IO.Hashing" />
-        <PackageReference Include="Telegram.Bot" />
     </ItemGroup>
 
     <ItemGroup>

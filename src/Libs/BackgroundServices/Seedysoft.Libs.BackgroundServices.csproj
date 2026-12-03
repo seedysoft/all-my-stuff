@@ -5,6 +5,5 @@
 
     <ItemGroup>
         <PackageReference Include="Cronos" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     </ItemGroup>
 </Project>
