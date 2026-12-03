@@ -130,7 +130,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             {
                 string tagText = tagsText[i].Trim();
 
-                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken: cancellationToken);
+                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
                 if (dataTag is null)
                 {
                     dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };

@@ -41,10 +41,7 @@ public class DbContextBase : DbContext
 
         if (!optionsBuilder.IsConfigured)
         {
-            string FullFilePath = Path.GetFullPath(databasePath);
-
-            if (System.Diagnostics.Debugger.IsAttached)
-                System.Diagnostics.Debugger.Break();
+           string FullFilePath = Path.GetFullPath(databasePath);
 
             while (!File.Exists(FullFilePath))
             {

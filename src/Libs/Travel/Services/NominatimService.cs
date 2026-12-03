@@ -105,7 +105,7 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
                     if (!string.IsNullOrWhiteSpace(body.Address.Road))
                         addresses.Add(body.Address.Road);
 
-                    return [.. addresses];
+                    return [.. addresses.Distinct()];
                 }
             }
             else

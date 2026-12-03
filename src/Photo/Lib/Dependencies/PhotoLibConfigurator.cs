@@ -24,9 +24,6 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
 
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        if (System.Diagnostics.Debugger.IsAttached)
-            System.Diagnostics.Debugger.Break();
-
         string PhotoCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.PhotoCtx>(dbContextOptionsBuilder =>
         {

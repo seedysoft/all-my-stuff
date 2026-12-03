@@ -22,7 +22,7 @@ Add-Migration $NextMigrationName -Verbose -Context $Context -OutputDir .\Migrati
 dotnet ef migrations remove -v -p $Project
 dotnet ef migrations remove -v -c $Context -p $Project
 
-Remove-Migration -Verbose -Context $Context -Project Libs\Seedysoft.Libs.Infrastructure -StartupProject Libs\Seedysoft.Libs.Infrastructure
+Remove-Migration -Verbose -Context $Context -Project $Project -StartupProject Libs\Seedysoft.Libs.Infrastructure
 ```
 
 # List all existent migrations:
@@ -54,7 +54,6 @@ dotnet ef migrations script $PrevMigrationName $NextMigrationName -v -c $Context
 dotnet ef migrations script $NextMigrationName $PrevMigrationName -v -c $Context -p $Project
 ```
 
-$ConnectionString="Data Source=.\src\databases\photo.sqlite3"
 $ConnectionString="Data Source=.\src\databases\photo.sqlite3"
 # Scaffold
 dotnet ef dbcontext scaffold $ConnectionString Microsoft.EntityFrameworkCore.Sqlite -p $Project --no-pluralize --use-database-names -v
