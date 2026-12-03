@@ -15,7 +15,7 @@ public sealed class GasStationPricesConfigurator : Core.Dependencies.Configurato
         ;
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    //protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
 
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
         => hostApplicationBuilder.Services.TryAddSingleton<Services.GasStationPricesService>();

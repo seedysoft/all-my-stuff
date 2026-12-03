@@ -2,8 +2,11 @@
 
 public static class DecimalExtensions
 {
-    public static decimal? ParseWithNumberFormatInfoES(this string? value) =>
-        decimal.TryParse(value, Constants.Globalization.NumberFormatInfoES, out decimal dump)
-        ? dump
-        : null;
+    extension(string? value)
+    {
+        public decimal? ParseWithNumberFormatInfoES() =>
+            decimal.TryParse(value, Constants.Globalization.NumberFormatInfoES, out decimal dump)
+            ? dump
+            : null;
+    }
 }

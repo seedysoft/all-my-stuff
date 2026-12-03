@@ -4,13 +4,15 @@ namespace Seedysoft.Libs.GasStationPrices.Extensions;
 
 public static class ModelExtensions
 {
-    public static ViewModels.GasStationModel? ToGasStationModel(this Models.Minetur.EstacionTerrestre? estacionTerrestre)
+    extension(Models.Minetur.EstacionTerrestre? estacionTerrestre)
     {
-        return estacionTerrestre switch
+        public ViewModels.GasStationModel? ToGasStationModel()
         {
-            null => null,
-            _ => new()
+            return estacionTerrestre switch
             {
+                null => null,
+                _ => new()
+                {
 #pragma warning disable format
                 Lat             =   (double)estacionTerrestre.Lat,
                 Lon             =   (double)estacionTerrestre.Lon,
@@ -40,6 +42,7 @@ public static class ModelExtensions
                 //Met             =   estacionTerrestre.PrecioMetanol.ParseWithNumberFormatInfoES(),
 #pragma warning restore format
             }
-        };
+            };
+        }
     }
 }

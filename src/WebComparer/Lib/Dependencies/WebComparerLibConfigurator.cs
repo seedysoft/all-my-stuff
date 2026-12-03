@@ -14,7 +14,7 @@ public sealed class WebComparerLibConfigurator : Libs.Core.Dependencies.Configur
             .AddJsonFile($"appsettings.{nameof(Settings.WebComparerSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
+    //protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No DbContexts */ }
 
     protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
         => hostApplicationBuilder.Services.TryAddSingleton<Services.WebComparerCronBackgroundService>();

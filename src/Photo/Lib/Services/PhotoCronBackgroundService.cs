@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using ImageMagick;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -52,7 +53,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
             DirectoryInfo[] photoDirectories = directoryInfo.GetDirectories();
 
-            for (int i = photoDirectories.Length - 1; i > 0; i--)
+            //for (int i = photoDirectories.Length - 1; i > 0; i--)
+            for (int i = 0; i < photoDirectories.Length; i++)
             {
                 DirectoryInfo subDirectory = photoDirectories.ElementAt(i);
 
@@ -86,7 +88,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                         _ = await photoCtx.AddAsync(photoDb, stoppingToken);
                     }
 
-                    bool IsGeoSetted = TryToSyncPhotoMetadata(photoFile, photoDb);
+                    bool IsGeoSetted = TryToSetLocation(photoFile, photoDb);
                     if (IsGeoSetted)
                     {
                         string[] placeDescriptions = await reverseService.ReverseAsync(photoDb.Location!, stoppingToken);
@@ -128,7 +130,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             {
                 string tagText = tagsText[i].Trim();
 
-                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken: cancellationToken);
+                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
                 if (dataTag is null)
                 {
                     dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };
@@ -142,28 +144,128 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
         }
     }
 
-    internal bool TryToSyncPhotoMetadata(FileInfo photoFile, Entities.Photo photoDb)
+    internal bool TryToSetLocation(FileInfo photoFile, Entities.Photo photoDb)
     {
         bool IsSuccess = false;
 
         try
         {
-            Exif.ExifService exifService = new(photoFile.FullName);
-            if (exifService.GetGpsLocation(out Libs.Core.Models.Location location))
+            // Read image from file
+            using MagickImage magickImage = new(photoFile.FullName);
+
+            // Retrieve the exif information
+            IExifProfile? exifProfile = magickImage.GetExifProfile();
+
+            // Check if image contains an exif profile
+            if (exifProfile is null)
             {
-                photoDb.Location = location;
+                if (Logger.IsEnabled(LogLevel.Information))
+                    Logger.LogInformation("ExifProfile is null for '{FullName}'", photoFile.FullName);
+
+                return IsSuccess;
+            }
+
+            //// Write all values to the console
+            //for (int i = 0; i < profile.Values.Count; i++)
+            //{
+            //    IExifValue? value = profile.Values[i];
+
+            //    Console.WriteLine("{0}({1}): {2}", value.Tag, value.DataType, value.ToString());
+            //}
+
+            IExifValue<string>? DateTimeExifValue = exifProfile.GetValue(ExifTag.DateTime);
+            if (DateTimeExifValue is not null && DateTime.TryParseExact(
+                DateTimeExifValue.Value,
+                Libs.Core.Constants.Formats.ExifTagDateTime,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,
+                out DateTime photoDateTime))
+            {
+                if (photoDateTime.Year != photoDb.Year)
+                {
+                    try
+                    {
+                        File.Move(photoFile.FullName, photoFile.FullName.Replace($"Photos from {photoDb.Year}", $"Photos from {photoDateTime.Year}"));
+
+                        photoDb.Year = photoDateTime.Year;
+                        IsSuccess = true;
+                    }
+                    catch (Exception m) when (Logger.LogAndHandle(m, "Cannot move '{FullName}'", photoFile.FullName))
+                    {
+                        IsSuccess = false;
+                    }
+                }
+            }
+
+            double? LatitudeDouble = null;
+
+            IExifValue<Rational[]>? GPSLatitudeExifValue = exifProfile.GetValue(ExifTag.GPSLatitude);
+            if (GPSLatitudeExifValue is not null && GPSLatitudeExifValue.Value is not null && GPSLatitudeExifValue.Value.Length == 3)
+            {
+                double LatitudeDegree = GPSLatitudeExifValue.Value[0].ToDouble();
+                double LatitudeMinute = GPSLatitudeExifValue.Value[1].ToDouble();
+                double LatitudeSecond = GPSLatitudeExifValue.Value[2].ToDouble();
+
+                LatitudeDouble = DegreesToDouble(LatitudeDegree, LatitudeMinute, LatitudeSecond);
+
+                IExifValue<string>? GPSLatitudeRefExifValue = exifProfile.GetValue(ExifTag.GPSLatitudeRef);
+                switch (GPSLatitudeRefExifValue?.Value)
+                {
+                    case "S":
+                        LatitudeDouble *= -1;
+                        break;
+
+                    case "N":
+                    default:
+                        break;
+                }
+            }
+
+            double? LongitudeDouble = null;
+
+            IExifValue<Rational[]>? GPSLongitudeExifValue = exifProfile.GetValue(ExifTag.GPSLongitude);
+            if (GPSLongitudeExifValue is not null && GPSLongitudeExifValue.Value is not null && GPSLongitudeExifValue.Value.Length == 3)
+            {
+                double LongitudeDegree = GPSLongitudeExifValue.Value[0].ToDouble();
+                double LongitudeMinute = GPSLongitudeExifValue.Value[1].ToDouble();
+                double LongitudeSecond = GPSLongitudeExifValue.Value[2].ToDouble();
+
+                LongitudeDouble = DegreesToDouble(LongitudeDegree, LongitudeMinute, LongitudeSecond);
+
+                IExifValue<string>? GPSLongitudeRefExifValue = exifProfile.GetValue(ExifTag.GPSLongitudeRef);
+                switch (GPSLongitudeRefExifValue?.Value)
+                {
+                    case "W":
+                        LongitudeDouble *= -1;
+                        break;
+
+                    case "E":
+                    default:
+                        break;
+                }
+            }
+
+            if (LatitudeDouble.HasValue && LongitudeDouble.HasValue)
+            {
+                IExifValue<Rational>? GpsAltitudeExifValue = exifProfile.GetValue(ExifTag.GPSAltitude);
+
+                photoDb.Location = new Libs.Core.Models.Location(
+                    LatitudeDouble.Value,
+                    LongitudeDouble.Value,
+                    GpsAltitudeExifValue?.Value.ToDouble());
 
                 IsSuccess = true;
             }
         }
-        catch (Exception e)
+        catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining GpsLocation from '{FullName}'", photoFile.FullName))
         {
             if (Logger.IsEnabled(LogLevel.Error))
-                Logger.LogError(e, "Cannot obtain metadata from '{Name}'", photoFile.Name);
-
-            IsSuccess = false;
+                Logger.LogError(e, "Cannot obtain metadata from '{FullName}'", photoFile.FullName);
         }
 
         return IsSuccess;
     }
+
+    public static double DegreesToDouble(double degrees, double minutes, double seconds) =>
+        degrees + (minutes / 60) + (seconds / 3600);
 }

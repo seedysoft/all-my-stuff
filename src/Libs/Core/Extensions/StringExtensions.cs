@@ -4,5 +4,8 @@ public static class StringExtensions
 {
     private static readonly string[] HtmlStrings = ["<a", "</", "/>"];
 
-    public static bool ContainsHtml(this string text) => HtmlStrings.Any(text.Contains);
+    extension(string text)
+    {
+        public bool ContainsHtml() => HtmlStrings.Any(text.Contains);
+    }
 }

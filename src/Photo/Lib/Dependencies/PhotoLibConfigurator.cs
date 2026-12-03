@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Photo.Lib.Dependencies;
@@ -18,18 +19,18 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
             .AddJsonFile($"appsettings.{nameof(Settings.PhotoSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
     }
 
-    protected override void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
-        if (System.Diagnostics.Debugger.IsAttached)
-            System.Diagnostics.Debugger.Break();
+    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+        => hostApplicationBuilder.Services.TryAddSingleton<Services.PhotoCronBackgroundService>();
 
+    public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    {
         string PhotoCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.PhotoCtx>(dbContextOptionsBuilder =>
         {
             if (string.IsNullOrEmpty(PhotoCtxFullFilePath))
-                PhotoCtxFullFilePath = Libs.Infrastructure.Dependencies.InfrastructureConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration);
+                PhotoCtxFullFilePath = FindDatabaseFullFilePath(hostApplicationBuilder.Configuration);
 
-            dbContextOptionsBuilder = ConfigureDbContextOptionsBuilder((DbContextOptionsBuilder<DbContexts.PhotoCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<DbContexts.PhotoCtx>)dbContextOptionsBuilder)
                 .UseSqlite($"{Libs.Core.Constants.DatabaseStrings.DataSource}{PhotoCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
@@ -38,10 +39,7 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
         SQLitePCL.Batteries.Init();
     }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-        => hostApplicationBuilder.Services.TryAddSingleton<Services.PhotoCronBackgroundService>();
-
-    internal static DbContextOptionsBuilder<DbContexts.PhotoCtx> ConfigureDbContextOptionsBuilder(
+    public static DbContextOptionsBuilder<DbContexts.PhotoCtx> ConfigurePhotoCtxtOptionsBuilder(
         DbContextOptionsBuilder<DbContexts.PhotoCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder
@@ -65,5 +63,37 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
             if (NoGeoLocationTag is null)
                 _ = context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
         }
+    }
+
+    public static string FindDatabaseFullFilePath(IConfigurationManager configurationManager)
+    {
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(static builder =>
+        {
+            _ = builder
+                .SetMinimumLevel(LogLevel.Debug)
+                .AddConsole();
+        });
+        ILogger logger = loggerFactory.CreateLogger(nameof(FindDatabaseFullFilePath));
+
+        string ConnectionStringName = nameof(DbContexts.PhotoCtx);
+        string ConnectionString = configurationManager.GetConnectionString($"{ConnectionStringName}")
+            ?? throw new KeyNotFoundException($"Connection string '{ConnectionStringName}' not found.");
+        string FullFilePath = Path.GetFullPath(ConnectionString);
+
+        while (!File.Exists(FullFilePath))
+        {
+            if (logger.IsEnabled(LogLevel.Debug))
+                logger.LogDebug("Database file {FullFilePath} does not exists", FullFilePath);
+
+            FullFilePath = Path.GetFullPath(ConnectionString = ConnectionString.Insert(0, "../"));
+        }
+
+        if (!File.Exists(FullFilePath))
+            throw new FileNotFoundException("Database file not found.", FullFilePath);
+
+        if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation("Using database file {FullFilePath}", FullFilePath);
+
+        return FullFilePath;
     }
 }

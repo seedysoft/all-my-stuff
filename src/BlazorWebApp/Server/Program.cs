@@ -60,6 +60,8 @@ public class Program
         _ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.ProgramBase.Settings));
 
         _ = webApplicationBuilder.AddAllMyDependencies();
+        Libs.Infrastructure.Dependencies.InfrastructureConfigurator.AddDbContexts(webApplicationBuilder);
+        Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
 
         // Add services to the container.
         _ = webApplicationBuilder.Services.AddRazorComponents()

@@ -62,6 +62,7 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
         {
             if (Logger.IsEnabled(LogLevel.Error))
                 Logger.LogError("LatestReleaseFromGithub is null.");
+
             return Enums.UpdateResults.LatestReleaseFromGithubIsNull;
         }
 
@@ -71,6 +72,7 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
         {
             if (Logger.IsEnabled(LogLevel.Error))
                 Logger.LogError($"Asset not found for {System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier}.");
+
             return Enums.UpdateResults.AssetNotFound;
         }
 
@@ -84,12 +86,11 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
                 ? Enums.UpdateResults.Ok
                 : Enums.UpdateResults.ErrorExecutingUpdateScript;
         }
-        else
-        {
-            if (Logger.IsEnabled(LogLevel.Information))
-                Logger.LogInformation($"Current version is: {CurrentVersion}. Latest version is: {NewVersion}");
-            return Enums.UpdateResults.NoNewVersionFound;
-        }
+
+        if (Logger.IsEnabled(LogLevel.Information))
+            Logger.LogInformation($"Current version is: {CurrentVersion}. Latest version is: {NewVersion}");
+
+        return Enums.UpdateResults.NoNewVersionFound;
     }
 
     internal async Task<Octokit.Release?> GetLatestReleaseFromGithubAsync()
@@ -128,6 +129,7 @@ public sealed class UpdaterCronBackgroundService : BackgroundServices.Cron
             default:
                 if (Logger.IsEnabled(LogLevel.Error))
                     Logger.LogError($"RuntimeIdentifier {runtimeIdentifier} not supported");
+
                 return false;
         }
 
