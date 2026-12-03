@@ -4,11 +4,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="FluentValidation" Version="12.2.0" />
-        <PackageReference Include="Microsoft.Net.Http.Headers" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="11.0.0" />
-        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+        <PackageReference Include="FluentValidation" />
+        <PackageReference Include="Microsoft.Net.Http.Headers" />
+        <PackageReference Include="Microsoft.Extensions.Http" />
+        <PackageReference Include="Microsoft.Extensions.Http.Polly" />
+        <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
     </ItemGroup>
 
     <ItemGroup>

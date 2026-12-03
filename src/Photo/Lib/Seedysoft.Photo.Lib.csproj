@@ -13,12 +13,12 @@
     </ItemGroup>
     
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-        <PackageReference Include="EfCore.SchemaCompare" Version="10.0.0" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+        <PackageReference Include="EfCore.SchemaCompare" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
@@ -47,9 +47,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="15.1.1" />
-        <PackageReference Include="Magick.NET.Core" Version="15.1.1" />
-        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+        <PackageReference Include="Magick.NET-Q16-AnyCPU" />
+        <PackageReference Include="System.Security.Cryptography.Pkcs" />
     </ItemGroup>
 
     <ItemGroup>

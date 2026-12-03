@@ -34,7 +34,7 @@ if [ "${WORKER_SERVICE_USER}" == "root" ] || [ "${WORKER_SERVICE_USER}" == "UNKN
 fi
 
 echo "Downloading ..."
-wget --no-verbose "https://github.com/seedysoft/all-my-stuff/releases/latest/download/${ZIP_FILE_NAME}"
+wget --no-verbose --show-progress "https://github.com/seedysoft/all-my-stuff/releases/latest/download/${ZIP_FILE_NAME}"
 echo "Zip downloaded"
 
 echo "Calling stop script ..."
