@@ -181,5 +181,16 @@ public class Program
         _ = webApplication
             .MapGet("/get-pvpc", static async (Pvpc.Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService) =>
                 await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
+
+        _ = webApplication
+            .MapGet("/get-photo-tags", static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            {
+                var tags = await photoCtx.Tags
+                    .OrderBy(static tag => tag.Text)
+                    .Select(static tag => new { tag.Text, PhotoCount = tag.Photos.Count })
+                    .ToListAsync(cancellationToken);
+
+                return Results.Ok(tags);
+            });
     }
 }

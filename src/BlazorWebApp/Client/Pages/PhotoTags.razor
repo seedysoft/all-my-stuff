@@ -1,0 +1,47 @@
+@page "/phototags"
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject ILogger<PhotoTags> Logger
+
+<PageTitle>Photo Tags</PageTitle>
+
+<MudContainer MaxWidth="@MaxWidth.Large">
+    <MudText Typo="@Typo.h4" GutterBottom>Photo tags</MudText>
+    <MudText Typo="@Typo.body1" Class="mb-4">Browse tags used to organize your photos.</MudText>
+
+    @if (_isLoading)
+    {
+        <MudProgressCircular Color="@Color.Primary" Indeterminate />
+    }
+    else if (_loadError is not null)
+    {
+        <MudAlert Severity="@Severity.Error" Class="mb-4">@_loadError</MudAlert>
+        <MudButton Color="@Color.Primary" OnClick="LoadTagsAsync" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
+    }
+    else
+    {
+        <MudTextField T="string" @bind-Value="_searchText" Adornment="@Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable Immediate Label="Search tags" Variant="@Variant.Outlined" Class="mb-4" />
+
+        @if (FilteredTags.Count == 0)
+        {
+            <MudText Typo="@Typo.body1">@(FilteredTags.Count == 0 ? "No photo tags found." : "No tags match your search.")</MudText>
+        }
+        else
+        {
+            <MudGrid>
+                @foreach (PhotoTagSummary tag in FilteredTags)
+                {
+                    <MudItem xs="12" sm="6" md="4" @key="tag.Text">
+                        <MudPaper Class="pa-4" Elevation="1">
+                            <MudText Typo="@Typo.h6">@tag.Text</MudText>
+                            <MudText Typo="@Typo.body2" Color="@Color.Secondary">
+                                @tag.PhotoCount @(tag.PhotoCount == 1 ? "photo" : "photos")
+                            </MudText>
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+    }
+</MudContainer>
