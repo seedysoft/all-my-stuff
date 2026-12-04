@@ -68,7 +68,7 @@
                                         <MudGrid>
                                             @foreach (PhotoSummary photo in photos)
                                             {
-                                                <MudItem xs="6" sm="4" md="6" lg="4" @key="photo.PhotoId">
+                                                <MudItem xs="6" sm="3" md="2" lg="2" xl="2" @key="photo.PhotoId">
                                                     <img class="photo-tag-image" src="@GetPhotoUrl(photo.PhotoId)" alt="@photo.FileName" loading="lazy" />
                                                     <MudText Typo="@Typo.caption">@photo.Year · @photo.FileName</MudText>
                                                 </MudItem>

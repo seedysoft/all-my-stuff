@@ -6,7 +6,7 @@ public readonly record struct GasStationPricesSettings
 }
 
 /// <summary>
-/// For help visit https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help
+/// For help visit https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help
 /// </summary>
 public readonly record struct Minetur
 {
