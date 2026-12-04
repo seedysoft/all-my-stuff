@@ -44,6 +44,9 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             }
 
             DbContexts.PhotoCtx photoCtx = ServiceProvider.GetRequiredService<DbContexts.PhotoCtx>();
+
+            await photoCtx.Tags.LoadAsync(stoppingToken);
+
             Entities.Tag noGeoLocationTag = await photoCtx.Tags.FirstAsync(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid, stoppingToken);
 
             Libs.Travel.Interfaces.IReverseService reverseService = ServiceProvider.GetRequiredService<Libs.Travel.Interfaces.IReverseService>();
@@ -64,10 +67,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 if (!int.TryParse(subDirectory.Name.AsSpan(subDirectory.Name.Length - 4), out int photoYear))
                     continue;
 
-                await photoCtx.Photos
-                    .Include((x) => x.Tags)
+                await photoCtx.PhotosWithTags
                     .Where(x => x.Year == photoYear)
-                    .Where(x => !x.Tags.Any() || (x.Tags.Count == 1 && x.Tags.First().TagGuid == Entities.Tag.NoGeoLocation.TagGuid))
                     .LoadAsync(stoppingToken);
 
                 //IEnumerable<FileInfo> photos = subDirectory.EnumerateFiles(Settings.PhotoRootPath);
@@ -77,7 +78,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 {
                     FileInfo photoFile = photoFiles.ElementAt(j);
 
-                    Entities.Photo? photoDb = await photoCtx.Photos.FirstOrDefaultAsync(x => x.FileName == photoFile.Name, stoppingToken);
+                    Entities.Photo? photoDb = await photoCtx.PhotosWithTags.FirstOrDefaultAsync(x => x.FileName == photoFile.Name, stoppingToken);
                     if (photoDb is null)
                     {
                         photoDb = new Entities.Photo()
