@@ -3,17 +3,6 @@
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
 
-    <ItemGroup Condition="'$(Configuration)' == 'Release'">
-        <None Include="appsettings.TravelSettings.Development.json">
-            <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-            <DependentUpon>appsettings.TravelSettings.json</DependentUpon>
-        </None>
-        <Content Include="appsettings.TravelSettings.Production.json">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <DependentUpon>appsettings.TravelSettings.json</DependentUpon>
-        </Content>
-    </ItemGroup>
-
     <ItemGroup>
         <PackageReference Include="FluentValidation" />
         <PackageReference Include="Microsoft.Net.Http.Headers" />

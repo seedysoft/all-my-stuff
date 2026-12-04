@@ -8,8 +8,12 @@ public partial class PhotoTags
     private bool _isLoading = true;
     private string? _loadError;
     private string _searchText = string.Empty;
+    private long? _expandedTagId;
 
     private List<PhotoTagSummary> Tags { get; set; } = [];
+    private readonly Dictionary<long, List<PhotoSummary>> _photosByTag = [];
+    private readonly HashSet<long> _loadingPhotoTagIds = [];
+    private readonly Dictionary<long, string> _photoLoadErrors = [];
     private List<PhotoTagSummary> FilteredTags => [.. Tags.Where(tag => tag.Text.Contains(_searchText, StringComparison.OrdinalIgnoreCase))];
 
     protected override Task OnInitializedAsync() => LoadTagsAsync();
@@ -35,5 +39,44 @@ public partial class PhotoTags
         }
     }
 
-    private sealed record PhotoTagSummary(string Text, int PhotoCount);
+    private async Task ToggleTagAsync(PhotoTagSummary tag)
+    {
+        if (_expandedTagId == tag.TagId)
+        {
+            _expandedTagId = null;
+            return;
+        }
+
+        _expandedTagId = tag.TagId;
+        if (!_photosByTag.ContainsKey(tag.TagId))
+            await LoadPhotosAsync(tag);
+    }
+
+    private async Task LoadPhotosAsync(PhotoTagSummary tag)
+    {
+        _ = _loadingPhotoTagIds.Add(tag.TagId);
+        _ = _photoLoadErrors.Remove(tag.TagId);
+        StateHasChanged();
+
+        try
+        {
+            _photosByTag[tag.TagId] = await Http.GetFromJsonAsync<List<PhotoSummary>>(
+                new Uri(new Uri(Navigation.BaseUri), $"get-photo-tags/{tag.TagId}/photos"))
+                ?? throw new JsonException($"The photos response for tag {tag.TagId} was empty.");
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            Logger.LogError(exception, "Unable to load photos for tag {TagId}.", tag.TagId);
+            _photoLoadErrors[tag.TagId] = "Photos could not be loaded. Please try again.";
+        }
+        finally
+        {
+            _ = _loadingPhotoTagIds.Remove(tag.TagId);
+        }
+    }
+
+    private string GetPhotoUrl(long photoId) => new Uri(new Uri(Navigation.BaseUri), $"get-photo/{photoId}").ToString();
+
+    private sealed record PhotoTagSummary(long TagId, string Text, int PhotoCount);
+    private sealed record PhotoSummary(long PhotoId, int Year, string FileName);
 }

@@ -56,3 +56,11 @@
 gmp-advanced-marker:hover {
     z-index: 2 !important;
 }
+
+.photo-tag-image {
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    object-fit: cover;
+    width: 100%;
+}
+
