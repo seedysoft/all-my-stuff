@@ -181,5 +181,63 @@ public class Program
         _ = webApplication
             .MapGet("/get-pvpc", static async (Pvpc.Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService) =>
                 await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
+
+        _ = webApplication
+            .MapGet("/get-photo-tags", static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            {
+                var tags = await photoCtx.Tags
+                    .OrderBy(static tag => tag.Text)
+                    .Select(static tag => new { tag.TagId, tag.Text, PhotoCount = tag.Photos.Count })
+                    .ToListAsync(cancellationToken);
+
+                return Results.Ok(tags);
+            });
+
+        _ = webApplication
+            .MapGet("/get-photo-tags/{tagId:long}/photos", static async (long tagId, Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            {
+                var photos = await photoCtx.Photos
+                    .AsNoTracking()
+                    .Where(photo => photo.Tags.Any(tag => tag.TagId == tagId))
+                    .OrderByDescending(static photo => photo.Year)
+                    .ThenBy(static photo => photo.FileName)
+                    .Select(static photo => new { photo.PhotoId, photo.Year, photo.FileName })
+                    .ToListAsync(cancellationToken);
+
+                return Results.Ok(photos);
+            });
+
+        _ = webApplication
+            .MapGet("/get-photo/{photoId:long}", static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            {
+                var photo = await photoCtx.Photos
+                    .AsNoTracking()
+                    .Where(photo => photo.PhotoId == photoId)
+                    .Select(static photo => new { photo.Year, photo.FileName })
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (photo is null || Path.GetFileName(photo.FileName) != photo.FileName || photo.FileName.Contains('/') || photo.FileName.Contains('\\'))
+                    return Results.NotFound();
+
+                Photo.Lib.Settings.PhotoSettings photoSettings = configuration
+                    .GetSection(nameof(Photo.Lib.Settings.PhotoSettings))
+                    .Get<Photo.Lib.Settings.PhotoSettings>()
+                    ?? throw new InvalidOperationException("Photo settings are not configured.");
+
+                DirectoryInfo photoRoot = new(photoSettings.PhotoRootPath);
+                if (!photoRoot.Exists)
+                    throw new DirectoryNotFoundException($"Photo directory '{photoRoot.FullName}' does not exist.");
+
+                string? photoPath = photoRoot.GetDirectories()
+                    .Where(directory => directory.Name.Length >= 4
+                        && int.TryParse(directory.Name.AsSpan(directory.Name.Length - 4), out int directoryYear)
+                        && directoryYear == photo.Year)
+                    .Select(directory => Path.Combine(directory.FullName, photo.FileName))
+                    .FirstOrDefault(File.Exists);
+
+                return photoPath is null
+                    ? Results.NotFound()
+                    : Results.File(photoPath, "image/jpeg");
+            });
     }
 }

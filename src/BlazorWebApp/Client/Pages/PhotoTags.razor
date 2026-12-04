@@ -1,0 +1,86 @@
+@page "/phototags"
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject ILogger<PhotoTags> Logger
+
+<PageTitle>Photo Tags</PageTitle>
+
+<MudContainer MaxWidth="@MaxWidth.Large">
+    <MudText Typo="@Typo.h4" GutterBottom>Photo tags</MudText>
+    <MudText Typo="@Typo.body1" Class="mb-4">Browse tags used to organize your photos.</MudText>
+
+    @if (_isLoading)
+    {
+        <MudProgressCircular Color="@Color.Primary" Indeterminate />
+    }
+    else if (_loadError is not null)
+    {
+        <MudAlert Severity="@Severity.Error" Class="mb-4">@_loadError</MudAlert>
+        <MudButton Color="@Color.Primary" OnClick="LoadTagsAsync" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
+    }
+    else
+    {
+        <MudTextField T="string" @bind-Value="_searchText" Adornment="@Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable Immediate Label="Search tags" Variant="@Variant.Outlined" Class="mb-4" />
+
+        @if (FilteredTags.Count == 0)
+        {
+            <MudText Typo="@Typo.body1">@(Tags.Count == 0 ? "No photo tags found." : "No tags match your search.")</MudText>
+        }
+        else
+        {
+            <MudGrid>
+                @foreach (PhotoTagSummary tag in FilteredTags)
+                {
+                    <MudItem xs="12" sm="@(_expandedTagId == tag.TagId ? 12 : 6)" md="@(_expandedTagId == tag.TagId ? 12 : 4)" @key="tag.TagId">
+                        <MudPaper Class="pa-3" Elevation="@(_expandedTagId == tag.TagId ? 4 : 1)">
+                            <MudButton FullWidth
+                                       Class="d-flex justify-space-between"
+                                       EndIcon="@(_expandedTagId == tag.TagId ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
+                                       OnClick="@(() => ToggleTagAsync(tag))">
+                                <MudText Typo="@Typo.h6">@tag.Text</MudText>
+                                <MudText Typo="@Typo.body2" Color="@Color.Secondary">
+                                    @tag.PhotoCount @(tag.PhotoCount == 1 ? "photo" : "photos")
+                                </MudText>
+                            </MudButton>
+
+                            @if (_expandedTagId == tag.TagId)
+                            {
+                                <MudDivider Class="my-3" />
+
+                                @if (_loadingPhotoTagIds.Contains(tag.TagId))
+                                {
+                                    <MudProgressCircular Color="@Color.Primary" Indeterminate />
+                                }
+                                else if (_photoLoadErrors.TryGetValue(tag.TagId, out string? photoLoadError))
+                                {
+                                    <MudAlert Severity="@Severity.Error" Class="mb-2">@photoLoadError</MudAlert>
+                                    <MudButton Color="@Color.Primary" OnClick="@(() => LoadPhotosAsync(tag))" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
+                                }
+                                else if (_photosByTag.TryGetValue(tag.TagId, out List<PhotoSummary>? photos))
+                                {
+                                    @if (photos.Count == 0)
+                                    {
+                                        <MudText Typo="@Typo.body2">No photos in this tag.</MudText>
+                                    }
+                                    else
+                                    {
+                                        <MudGrid>
+                                            @foreach (PhotoSummary photo in photos)
+                                            {
+                                                <MudItem xs="6" sm="4" md="6" lg="4" @key="photo.PhotoId">
+                                                    <img class="photo-tag-image" src="@GetPhotoUrl(photo.PhotoId)" alt="@photo.FileName" loading="lazy" />
+                                                    <MudText Typo="@Typo.caption">@photo.Year · @photo.FileName</MudText>
+                                                </MudItem>
+                                            }
+                                        </MudGrid>
+                                    }
+                                }
+                            }
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+    }
+</MudContainer>
