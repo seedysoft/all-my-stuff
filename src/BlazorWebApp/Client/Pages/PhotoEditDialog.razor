@@ -1,0 +1,22 @@
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="@Typo.body1" Class="mb-3">Edit photo details and tags.</MudText>
+        <MudNumericField T="int" @bind-Value="_year" Label="Year" Min="1" Variant="@Variant.Outlined" Class="mb-3" />
+        <MudTextField T="string" @bind-Value="_fileName" Label="Filename" Required Variant="@Variant.Outlined" Class="mb-3" />
+        @if (AvailableTags.Count == 0)
+        {
+            <MudText Typo="@Typo.body2">There are no tags available to assign.</MudText>
+        }
+        else
+        {
+            @foreach (string tag in AvailableTags)
+            {
+                <MudCheckBox T="bool" Label="@tag" Value="@_selectedTags.Contains(tag)" ValueChanged="@((bool selected) => ToggleTag(tag, selected))" />
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="@Color.Primary" Variant="@Variant.Filled" OnClick="Save">Save</MudButton>
+    </DialogActions>
+</MudDialog>

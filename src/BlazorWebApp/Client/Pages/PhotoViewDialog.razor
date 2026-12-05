@@ -1,0 +1,9 @@
+<MudDialog>
+    <DialogContent>
+        <img src="@PhotoUrl" alt="@Photo.FileName" style="display: block; max-width: 100%; max-height: 75vh; margin: auto;" />
+        <MudText Typo="@Typo.subtitle1" Class="mt-2">@Photo.Year · @Photo.FileName</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>

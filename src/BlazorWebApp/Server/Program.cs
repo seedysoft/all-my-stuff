@@ -1,3 +1,4 @@
+using ImageMagick;
 using Microsoft.EntityFrameworkCore;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
@@ -186,6 +187,7 @@ public class Program
             .MapGet("/get-photo-tags", static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
                 var tags = await photoCtx.Tags
+                    .AsNoTracking()
                     .OrderBy(static tag => tag.Text)
                     .Select(static tag => new { tag.TagId, tag.Text, PhotoCount = tag.Photos.Count })
                     .ToListAsync(cancellationToken);
@@ -208,36 +210,141 @@ public class Program
             });
 
         _ = webApplication
-            .MapGet("/get-photo/{photoId:long}", static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            .MapGet("/get-photos", static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
-                var photo = await photoCtx.Photos
+                List<Photo.Lib.Entities.Photo> photos = await photoCtx.PhotosWithTags
                     .AsNoTracking()
-                    .Where(photo => photo.PhotoId == photoId)
-                    .Select(static photo => new { photo.Year, photo.FileName })
-                    .FirstOrDefaultAsync(cancellationToken);
+                    .OrderByDescending(static photo => photo.Year)
+                    .ThenBy(static photo => photo.FileName)
+                    .ToListAsync(cancellationToken);
 
-                if (photo is null || Path.GetFileName(photo.FileName) != photo.FileName || photo.FileName.Contains('/') || photo.FileName.Contains('\\'))
+                return Results.Ok(photos.Select(static photo => new
+                {
+                    photo.PhotoId,
+                    photo.Year,
+                    photo.FileName,
+                    Tags = photo.Tags.Select(static tag => tag.Text).OrderBy(static tag => tag, StringComparer.OrdinalIgnoreCase).ToList(),
+                    HasLocation = photo.Latitude.HasValue && photo.Longitude.HasValue,
+                }));
+            });
+
+        _ = webApplication
+            .MapPut("/get-photos/{photoId:long}", static async (long photoId, PhotoUpdateRequest request, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            {
+                if (request.Year < 1
+                    || string.IsNullOrWhiteSpace(request.FileName)
+                    || Path.GetFileName(request.FileName) != request.FileName
+                    || request.FileName.Contains('/')
+                    || request.FileName.Contains('\\')
+                    || request.Tags is null
+                    || request.Tags.Any(string.IsNullOrWhiteSpace)
+                    || FindPhotoPath(request.Year, request.FileName, configuration) is null)
+                {
+                    return Results.BadRequest();
+                }
+
+                Photo.Lib.Entities.Photo? photo = await photoCtx.PhotosWithTags
+                    .FirstOrDefaultAsync(x => x.PhotoId == photoId, cancellationToken);
+                if (photo is null)
                     return Results.NotFound();
 
-                Photo.Lib.Settings.PhotoSettings photoSettings = configuration
-                    .GetSection(nameof(Photo.Lib.Settings.PhotoSettings))
-                    .Get<Photo.Lib.Settings.PhotoSettings>()
-                    ?? throw new InvalidOperationException("Photo settings are not configured.");
+                var requestedTagTexts = request.Tags.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                List<Photo.Lib.Entities.Tag> tags = await photoCtx.Tags
+                    .Where(tag => requestedTagTexts.Contains(tag.Text))
+                    .ToListAsync(cancellationToken);
 
-                DirectoryInfo photoRoot = new(photoSettings.PhotoRootPath);
-                if (!photoRoot.Exists)
-                    throw new DirectoryNotFoundException($"Photo directory '{photoRoot.FullName}' does not exist.");
+                if (tags.Count != requestedTagTexts.Count)
+                    return Results.BadRequest();
 
-                string? photoPath = photoRoot.GetDirectories()
-                    .Where(directory => directory.Name.Length >= 4
-                        && int.TryParse(directory.Name.AsSpan(directory.Name.Length - 4), out int directoryYear)
-                        && directoryYear == photo.Year)
-                    .Select(directory => Path.Combine(directory.FullName, photo.FileName))
-                    .FirstOrDefault(File.Exists);
+                photo.Year = request.Year;
+                photo.FileName = request.FileName;
+                photo.Tags.Clear();
+                foreach (Photo.Lib.Entities.Tag tag in tags)
+                    photo.Tags.Add(tag);
+
+                _ = await photoCtx.SaveChangesAsync(cancellationToken);
+
+                return Results.NoContent();
+            });
+
+        _ = webApplication
+            .MapDelete("/get-photos/{photoId:long}", static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            {
+                Photo.Lib.Entities.Photo? photo = await photoCtx.Photos
+                    .FirstOrDefaultAsync(x => x.PhotoId == photoId, cancellationToken);
+                if (photo is null)
+                    return Results.NotFound();
+
+                _ = photoCtx.Photos.Remove(photo);
+                _ = await photoCtx.SaveChangesAsync(cancellationToken);
+
+                return Results.NoContent();
+            });
+
+        _ = webApplication
+            .MapGet("/get-photo-thumbnail/{photoId:long}", static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            {
+                string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
+                if (photoPath is null)
+                    return Results.NotFound();
+
+                using MagickImage image = new(photoPath);
+                if (image.Width > 320 || image.Height > 240)
+                    image.Resize(320, 240);
+                image.Quality = 75;
+                image.Strip();
+                byte[] thumbnail = image.ToByteArray(MagickFormat.Jpeg);
+
+                return Results.File(thumbnail, "image/jpeg");
+            });
+
+        _ = webApplication
+            .MapGet("/get-photo/{photoId:long}", static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            {
+                string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
 
                 return photoPath is null
                     ? Results.NotFound()
                     : Results.File(photoPath, "image/jpeg");
             });
     }
+
+    private static async Task<string?> GetPhotoPathAsync(
+        long photoId,
+        Photo.Lib.DbContexts.PhotoCtx photoCtx,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        var photo = await photoCtx.Photos
+            .AsNoTracking()
+            .Where(photo => photo.PhotoId == photoId)
+            .Select(static photo => new { photo.Year, photo.FileName })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return photo is null ? null : FindPhotoPath(photo.Year, photo.FileName, configuration);
+    }
+
+    private static string? FindPhotoPath(int year, string fileName, IConfiguration configuration)
+    {
+        if (Path.GetFileName(fileName) != fileName || fileName.Contains('/') || fileName.Contains('\\'))
+            return null;
+
+        Photo.Lib.Settings.PhotoSettings photoSettings = configuration
+            .GetSection(nameof(Photo.Lib.Settings.PhotoSettings))
+            .Get<Photo.Lib.Settings.PhotoSettings>()
+            ?? throw new InvalidOperationException("Photo settings are not configured.");
+
+        DirectoryInfo photoRoot = new(photoSettings.PhotoRootPath);
+
+        return photoRoot.Exists
+            ? photoRoot.GetDirectories()
+                .Where(directory => directory.Name.Length >= 4
+                    && int.TryParse(directory.Name.AsSpan(directory.Name.Length - 4), out int directoryYear)
+                    && directoryYear == year)
+                .Select(directory => Path.Combine(directory.FullName, fileName))
+                .FirstOrDefault(File.Exists)
+            : throw new DirectoryNotFoundException($"Photo directory '{photoRoot.FullName}' does not exist.");
+    }
 }
+
+public sealed record PhotoUpdateRequest(int Year, string FileName, List<string> Tags);

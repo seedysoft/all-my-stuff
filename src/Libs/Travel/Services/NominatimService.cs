@@ -66,8 +66,8 @@ internal class NominatimService(HttpClient httpClient, ILogger<NominatimService>
     {
         try
         {
-            if (Core.Models.Location.IsEmpty(location))
-                return [];
+            //if (Core.Models.Location.IsEmpty(location))
+            //    return [];
 
             await WaitBetweenServiceCallsAsync(cancellationToken);
 

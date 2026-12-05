@@ -39,6 +39,7 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
         SQLitePCL.Batteries.Init();
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "Cannot fix")]
     public static DbContextOptionsBuilder<DbContexts.PhotoCtx> ConfigurePhotoCtxtOptionsBuilder(
         DbContextOptionsBuilder<DbContexts.PhotoCtx> dbContextOptionsBuilder)
     {

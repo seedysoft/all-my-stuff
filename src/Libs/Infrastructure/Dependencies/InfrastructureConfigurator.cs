@@ -38,9 +38,6 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
 
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        if (System.Diagnostics.Debugger.IsAttached)
-            System.Diagnostics.Debugger.Break();
-
         string DbCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.DbCtx>(dbContextOptionsBuilder =>
         {

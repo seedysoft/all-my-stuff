@@ -1,0 +1,10 @@
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="@Typo.body1">Remove <strong>@Photo.FileName</strong> from the photo database?</MudText>
+        <MudText Typo="@Typo.body2" Class="mt-2">This removes its database record and tag links. The image file will not be deleted.</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="@Color.Error" Variant="@Variant.Filled" OnClick="Confirm">Remove from database</MudButton>
+    </DialogActions>
+</MudDialog>

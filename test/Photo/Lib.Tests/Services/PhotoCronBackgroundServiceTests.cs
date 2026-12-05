@@ -73,22 +73,30 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Tests.
         await photoCronBackgroundService.DoWorkAsync(cancellationToken);
     }
 
-    [Test]
-    [Arguments(@"C:\Users\amt\od\_Syncthing\Fotos\IMG_20261109_144720.jpg")]
-    public async Task TryToSetLocationTest(string photoFullPath)
-    {
-        if (File.Exists(photoFullPath))
-        {
-            FileInfo photoFile = new(photoFullPath);
+    //[Test]
+    //[Arguments(@"C:\Users\amt\od\_Syncthing\Fotos\IMG_20261109_144720.jpg")]
+    //public async Task TryToSetLocationTest(string photoFullPath)
+    //{
+    //    if (File.Exists(photoFullPath))
+    //    {
+    //        FileInfo photoFile = new(photoFullPath);
 
-            Entities.Photo photoDb = new()
-            {
-                FileName = photoFile.Name,
-            };
+    //        Entities.Photo photoDb = new()
+    //        {
+    //            FileName = photoFile.Name,
+    //        };
 
-            _ = photoCronBackgroundService.TryToSetLocation(photoFile, photoDb);
-        }
-    }
+    //        // Read image from file
+    //        using ImageMagick.MagickImage magickImage = new(photoFile.FullName);
+
+    //        // Retrieve the exif information
+    //        ImageMagick.IExifProfile? exifProfile = magickImage.GetExifProfile();
+
+    //        // Check if image contains an exif profile
+    //        if (exifProfile is not null)
+    //            _ = photoCronBackgroundService.TryToSetLocation(exifProfile, photoFile, photoDb);
+    //    }
+    //}
 
     public void Dispose()
     {

@@ -1,6 +1,3 @@
-using MudBlazor;
-using System.Text.Json;
-
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
 public partial class PhotoTags
@@ -26,9 +23,9 @@ public partial class PhotoTags
         try
         {
             Tags = await Http.GetFromJsonAsync<List<PhotoTagSummary>>(new Uri(new Uri(Navigation.BaseUri), "get-photo-tags"))
-                ?? throw new JsonException("The photo tags response was empty.");
+                ?? throw new System.Text.Json.JsonException("The photo tags response was empty.");
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException)
         {
             Logger.LogError(exception, "Unable to load photo tags.");
             _loadError = "Photo tags could not be loaded. Please try again.";
@@ -62,9 +59,9 @@ public partial class PhotoTags
         {
             _photosByTag[tag.TagId] = await Http.GetFromJsonAsync<List<PhotoSummary>>(
                 new Uri(new Uri(Navigation.BaseUri), $"get-photo-tags/{tag.TagId}/photos"))
-                ?? throw new JsonException($"The photos response for tag {tag.TagId} was empty.");
+                ?? throw new System.Text.Json.JsonException($"The photos response for tag {tag.TagId} was empty.");
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException)
         {
             Logger.LogError(exception, "Unable to load photos for tag {TagId}.", tag.TagId);
             _photoLoadErrors[tag.TagId] = "Photos could not be loaded. Please try again.";
@@ -75,7 +72,7 @@ public partial class PhotoTags
         }
     }
 
-    private string GetPhotoUrl(long photoId) => new Uri(new Uri(Navigation.BaseUri), $"get-photo/{photoId}").ToString();
+    private string GetPhotoThumbnailUrl(long photoId) => new Uri(new Uri(Navigation.BaseUri), $"get-photo-thumbnail/{photoId}").ToString();
 
     private sealed record PhotoTagSummary(long TagId, string Text, int PhotoCount);
     private sealed record PhotoSummary(long PhotoId, int Year, string FileName);
