@@ -47,17 +47,13 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
             DbContexts.PhotoCtx photoCtx = ServiceProvider.GetRequiredService<DbContexts.PhotoCtx>();
 
-            await photoCtx.Tags.LoadAsync(stoppingToken);
-
             DirectoryInfo directoryInfo = new(Settings.PhotoRootPath);
 
-            //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
             DirectoryInfo[] photoDirectories = directoryInfo.GetDirectories();
 
             FailedExtensions.Clear();
 
             for (int i = photoDirectories.Length - 1; i > 0; i--)
-            //for (int i = 0; i < photoDirectories.Length; i++)
             {
                 DirectoryInfo subDirectory = photoDirectories.ElementAt(i);
 
@@ -69,7 +65,6 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
                 await photoCtx.PhotosWithTags.Where(x => x.Year == photoYear).LoadAsync(stoppingToken);
 
-                //IEnumerable<FileInfo> photoFileInfos = subDirectory.EnumerateFiles(Settings.PhotoRootPath);
                 FileInfo[] photoFileInfos = subDirectory.GetFiles(/*"*.jp*g"*/);
 
                 for (int j = 0; j < photoFileInfos.Length; j++)
@@ -116,6 +111,22 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
                 _ = await photoCtx.SaveChangesAsync(stoppingToken);
             }
+
+            int[] allYears = await photoCtx.Photos.Select(x => x.Year).Distinct().ToArrayAsync(stoppingToken);
+            for (int i = 0; i < allYears.Length; i++)
+            {
+                int y = allYears[i];
+
+                await foreach (Entities.Photo? p in
+                    from Entities.Photo p in photoCtx.Photos.Where(p => p.Year == y).AsAsyncEnumerable()
+                    where !File.Exists(Path.Join(Settings.PhotoRootPath, string.Format(Entities.Photo.FolderPathFormat, p.Year), p.FileName))
+                    select p)
+                {
+                    _ = photoCtx.Remove(p);
+                }
+            }
+
+            _ = await photoCtx.SaveChangesAsync(stoppingToken);
         }
         catch (Exception e) when (Logger.LogAndHandle(e, "Unexpected error")) { }
         finally { await Task.CompletedTask; }
@@ -188,7 +199,10 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
             try
             {
-                File.Move(photoFullName, photoFullName.Replace($"Photos from {photoYear}", $"Photos from {photoDateTime.Value.Year}"));
+                string oldValue = string.Format(Entities.Photo.FolderPathFormat, photoYear);
+                string newValue = string.Format(Entities.Photo.FolderPathFormat, photoDateTime.Value.Year);
+                string destFileName = photoFullName.Replace(oldValue, newValue);
+                File.Move(photoFullName, destFileName);
 
                 return photoDateTime.Value.Year; // success
             }

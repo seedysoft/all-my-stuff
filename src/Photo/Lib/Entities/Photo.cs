@@ -3,6 +3,8 @@
 [System.Diagnostics.DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
 public sealed class Photo
 {
+    public const string FolderPathFormat = "Photos from {0}";
+
     public long PhotoId { get; set; }
 
     public int Year { get; set; }
@@ -30,5 +32,5 @@ public sealed class Photo
 
     public ICollection<Tag> Tags { get; set; } = [];
 
-    private string GetDebuggerDisplay() => $"Photos from {Year}/{FileName}";
+    private string GetDebuggerDisplay() => string.Format(FolderPathFormat + "/{1}", Year, FileName);
 }
