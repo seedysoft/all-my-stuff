@@ -10,6 +10,8 @@ namespace Seedysoft.Photo.Lib.Services;
 public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 {
     private readonly ILogger<PhotoCronBackgroundService> Logger;
+    private readonly List<string> FailedExtensions = [];
+
     public Settings.PhotoSettings Settings => (Settings.PhotoSettings)Config;
 
     public PhotoCronBackgroundService(
@@ -52,6 +54,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
             DirectoryInfo[] photoDirectories = directoryInfo.GetDirectories();
 
+            FailedExtensions.Clear();
+
             for (int i = photoDirectories.Length - 1; i > 0; i--)
             //for (int i = 0; i < photoDirectories.Length; i++)
             {
@@ -74,7 +78,15 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
                     IExifProfile? exifProfile = GetExifProfile(photoFileInfo.FullName);
                     if (exifProfile is null)
+                    {
+                        if (Logger.IsEnabled(LogLevel.Debug) && !FailedExtensions.Contains(photoFileInfo.Extension))
+                        {
+                            FailedExtensions.Add(photoFileInfo.Extension);
+                            Logger.LogDebug("ExifProfile is null for '{FullName}'", photoFileInfo.Extension);
+                        }
+
                         continue;
+                    }
 
                     Entities.Photo? photoWithTags = await photoCtx.PhotosWithTags
                         .FirstOrDefaultAsync(x => x.FileName == photoFileInfo.Name, stoppingToken);
