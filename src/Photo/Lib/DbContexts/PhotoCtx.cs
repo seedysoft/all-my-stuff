@@ -9,7 +9,7 @@ public partial class PhotoCtx : Libs.Infrastructure.DbContexts.DbContextBase
 
     public DbSet<Entities.Photo> Photos { get; set; } = default!;
 
-    public IQueryable<Entities.Photo> PhotosWithTags => Photos.Include(x => x.Tags);
+    public IQueryable<Entities.Photo> PhotosWithTags => Photos.Include(static x => x.Tags);
 
     public DbSet<Entities.Tag> Tags { get; set; } = default!;
 }

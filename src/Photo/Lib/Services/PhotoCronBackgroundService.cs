@@ -47,10 +47,6 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
             await photoCtx.Tags.LoadAsync(stoppingToken);
 
-            Entities.Tag noGeoLocationTag = await photoCtx.Tags.FirstAsync(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid, stoppingToken);
-
-            Libs.Travel.Interfaces.IReverseService reverseService = ServiceProvider.GetRequiredService<Libs.Travel.Interfaces.IReverseService>();
-
             DirectoryInfo directoryInfo = new(Settings.PhotoRootPath);
 
             //IEnumerable<DirectoryInfo> photoDirectories = directoryInfo.EnumerateDirectories(Settings.PhotoRootPath);
@@ -67,9 +63,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 if (!int.TryParse(subDirectory.Name.AsSpan(subDirectory.Name.Length - 4), out int photoYear))
                     continue;
 
-                await photoCtx.PhotosWithTags
-                    .Where(x => x.Year == photoYear)
-                    .LoadAsync(stoppingToken);
+                await photoCtx.PhotosWithTags.Where(x => x.Year == photoYear).LoadAsync(stoppingToken);
 
                 //IEnumerable<FileInfo> photoFileInfos = subDirectory.EnumerateFiles(Settings.PhotoRootPath);
                 FileInfo[] photoFileInfos = subDirectory.GetFiles(/*"*.jp*g"*/);
@@ -78,13 +72,12 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 {
                     FileInfo photoFileInfo = photoFileInfos.ElementAt(j);
 
-                    IExifProfile? exifProfile = GetExifProfile(photoFileInfo);
+                    IExifProfile? exifProfile = GetExifProfile(photoFileInfo.FullName);
                     if (exifProfile is null)
                         continue;
 
                     Entities.Photo? photoWithTags = await photoCtx.PhotosWithTags
-                        .Where(x => x.FileName == photoFileInfo.Name)
-                        .FirstOrDefaultAsync(stoppingToken);
+                        .FirstOrDefaultAsync(x => x.FileName == photoFileInfo.Name, stoppingToken);
                     if (photoWithTags is null)
                     {
                         photoWithTags = new Entities.Photo()
@@ -95,35 +88,18 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                         _ = await photoCtx.AddAsync(photoWithTags, stoppingToken);
                     }
 
-                    DateTime? photoDateTime = TryToGetDate(exifProfile, photoFileInfo);
+                    DateTime? photoDateTime = TryToGetDate(exifProfile, photoFileInfo.FullName);
 
-                    bool? isMoved = photoDateTime.HasValue && TryToMove(photoDateTime.Value, photoFileInfo, photoWithTags).GetValueOrDefault();
+                    int? movedToYear = TryToMoveToYearFolder(photoDateTime, photoFileInfo.FullName, photoWithTags.Year);
+                    if (movedToYear.HasValue)
+                        photoWithTags.Year = movedToYear.Value;
 
                     if (photoWithTags.Location is not null)
                         continue;
 
-                    Libs.Core.Models.Location? location = TryToGetLocation(exifProfile, photoFileInfo, photoWithTags);
-                    if (location is null)
-                    {
-                        if (!photoWithTags.Tags.Contains(noGeoLocationTag))
-                            photoWithTags.Tags.Add(noGeoLocationTag);
-                    }
-                    else
-                    {
-                        photoWithTags.Location = location;
-                        string[] placeDescriptions = await reverseService.ReverseAsync(photoWithTags.Location!, stoppingToken);
+                    photoWithTags.Location = TryToGetLocation(exifProfile, photoFileInfo.FullName);
 
-                        if (placeDescriptions.Length == 0)
-                        {
-                            if (!photoWithTags.Tags.Contains(noGeoLocationTag))
-                                photoWithTags.Tags.Add(noGeoLocationTag);
-                        }
-                        else
-                        {
-                            _ = photoWithTags.Tags.Remove(noGeoLocationTag);
-                            await AddTagsToPhotoAsync(placeDescriptions, photoCtx, photoWithTags, stoppingToken);
-                        }
-                    }
+                    await AddTagsToPhotoAndSaveChangesAsync(photoWithTags, photoCtx, stoppingToken);
                 }
 
                 _ = await photoCtx.SaveChangesAsync(stoppingToken);
@@ -135,14 +111,14 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
         if (Logger.IsEnabled(LogLevel.Information))
             Logger.LogInformation("End {ApplicationName}", AppName);
 
-        IExifProfile? GetExifProfile(FileInfo photoFileInfo)
+        IExifProfile? GetExifProfile(string photoFullName)
         {
             IExifProfile? exifProfile = null;
 
             try
             {
                 // Read image from file
-                using MagickImage magickImage = new(photoFileInfo.FullName);
+                using MagickImage magickImage = new(photoFullName);
 
                 // Retrieve the exif information
                 exifProfile = magickImage.GetExifProfile();
@@ -151,10 +127,15 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 if (exifProfile is null)
                 {
                     if (Logger.IsEnabled(LogLevel.Information))
-                        Logger.LogInformation("ExifProfile is null for '{FullName}'", photoFileInfo.FullName);
+                        Logger.LogInformation("ExifProfile is null for '{FullName}'", photoFullName);
                 }
+                //else
+                //{
+                //    for (int i = exifProfile.InvalidTags.Count - 1; i >= 0; i--)
+                //        _ = exifProfile.RemoveValue(exifProfile.InvalidTags[i]);
+                //}
             }
-            catch (MagickErrorException m) when (Logger.LogAndHandle(m, "Error obtaining ExifProfile from '{FullName}'", photoFileInfo.FullName)) { }
+            catch (MagickErrorException m) when (Logger.LogAndHandle(m, "Error obtaining ExifProfile from '{FullName}'", photoFullName)) { }
             catch (Exception e) { _ = Logger.LogAndHandle(e, "Unexpected Error"); }
 
             //// Write all values to the console
@@ -165,10 +146,10 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             //    Console.WriteLine("{0}({1}): {2}", value.Tag, value.DataType, value.ToString());
             //}
 
-            return exifProfile;
+            return exifProfile; // may be null
         }
 
-        DateTime? TryToGetDate(IExifProfile exifProfile, FileInfo photoFileInfo)
+        DateTime? TryToGetDate(IExifProfile exifProfile, string photoFullName)
         {
             try
             {
@@ -180,52 +161,50 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                     System.Globalization.DateTimeStyles.None,
                     out DateTime photoDateTime))
                 {
-                    return photoDateTime;
+                    return photoDateTime; // success
                 }
             }
-            catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining DateTime from '{FullName}'", photoFileInfo.FullName)) { }
+            catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining DateTime from '{FullName}'", photoFullName)) { }
 
-            return null;
+            return null; // nothing to do
         }
 
-        bool? TryToMove(DateTime photoDateTime, FileInfo photoFileInfo, Entities.Photo photoWithTags)
+        int? TryToMoveToYearFolder(DateTime? photoDateTime, string photoFullName, int photoYear)
         {
-            if (photoDateTime.Year == photoWithTags.Year)
-                return null;
+            if (!photoDateTime.HasValue || photoDateTime.Value.Year == photoYear)
+                return null; // nothing to do
 
             try
             {
-                File.Move(photoFileInfo.FullName, photoFileInfo.FullName.Replace($"Photos from {photoWithTags.Year}", $"Photos from {photoDateTime.Year}"));
+                File.Move(photoFullName, photoFullName.Replace($"Photos from {photoYear}", $"Photos from {photoDateTime.Value.Year}"));
 
-                photoWithTags.Year = photoDateTime.Year;
-
-                return true;
+                return photoDateTime.Value.Year; // success
             }
-            catch (Exception m) when (Logger.LogAndHandle(m, "Cannot move '{FullName}' to '{Year}'", photoFileInfo.FullName, photoDateTime.Year))
+            catch (Exception m) when (Logger.LogAndHandle(m, "Cannot move '{FullName}' to '{Year}'", photoFullName, photoDateTime.Value.Year))
             {
-                return false;
+                return null; // fail
             }
         }
 
-        Libs.Core.Models.Location? TryToGetLocation(IExifProfile exifProfile, FileInfo photoFileInfo, Entities.Photo photoWithTags)
+        Libs.Core.Models.Location? TryToGetLocation(IExifProfile exifProfile, string photoFullName)
         {
             try
             {
                 (double? LatitudeDouble, double? LongitudeDouble) = ObtainGpsValues(exifProfile);
 
                 if (!LatitudeDouble.HasValue || !LongitudeDouble.HasValue)
-                    return null;
+                    return null; // nothing to do
 
                 IExifValue<Rational>? GpsAltitudeExifValue = exifProfile.GetValue(ExifTag.GPSAltitude);
 
                 return new Libs.Core.Models.Location(
                     LatitudeDouble.Value,
                     LongitudeDouble.Value,
-                    GpsAltitudeExifValue?.Value.ToDouble());
+                    GpsAltitudeExifValue?.Value.ToDouble()); // success
             }
-            catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining GpsLocation from '{FullName}'", photoFileInfo.FullName)) { }
+            catch (Exception e) when (Logger.LogAndHandle(e, "Error obtaining GpsLocation from '{FullName}'", photoFullName)) { }
 
-            return null;
+            return null; // nothing to do
 
             static (double? LatitudeDouble, double? LongitudeDouble) ObtainGpsValues(IExifProfile exifProfile)
             {
@@ -237,6 +216,9 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                     double LatitudeDegree = GPSLatitudeExifValue.Value[0].ToDouble();
                     double LatitudeMinute = GPSLatitudeExifValue.Value[1].ToDouble();
                     double LatitudeSecond = GPSLatitudeExifValue.Value[2].ToDouble();
+
+                    if (double.IsNaN(LatitudeDegree) || double.IsNaN(LatitudeMinute) || double.IsNaN(LatitudeSecond))
+                        return (null, null); // fail
 
                     LatitudeDouble = DegreesToDouble(LatitudeDegree, LatitudeMinute, LatitudeSecond);
 
@@ -262,6 +244,9 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                     double LongitudeMinute = GPSLongitudeExifValue.Value[1].ToDouble();
                     double LongitudeSecond = GPSLongitudeExifValue.Value[2].ToDouble();
 
+                    if (double.IsNaN(LongitudeDegree) || double.IsNaN(LongitudeMinute) || double.IsNaN(LongitudeSecond))
+                        return (null, null); // fail
+
                     LongitudeDouble = DegreesToDouble(LongitudeDegree, LongitudeMinute, LongitudeSecond);
 
                     IExifValue<string>? GPSLongitudeRefExifValue = exifProfile.GetValue(ExifTag.GPSLongitudeRef);
@@ -284,20 +269,41 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             }
         }
 
-        static async Task AddTagsToPhotoAsync(string[] tagsText, DbContexts.PhotoCtx photoCtx, Entities.Photo photoWithTags, CancellationToken cancellationToken)
+        async Task AddTagsToPhotoAndSaveChangesAsync(Entities.Photo photoWithTags, DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken)
         {
-            for (int i = 0; i < tagsText.Length; i++)
+            if (photoWithTags.Location is null)
             {
-                string tagText = tagsText[i].Trim();
+                if (!photoWithTags.Tags.Contains(photoCtx.NoGeoLocationTag))
+                    photoWithTags.Tags.Add(photoCtx.NoGeoLocationTag);
+            }
+            else
+            {
+                string[] placeDescriptions = await ServiceProvider.GetRequiredService<Libs.Travel.Interfaces.IReverseService>()
+                    .ReverseAsync(photoWithTags.Location, stoppingToken);
 
-                Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
-                if (dataTag is null)
+                if (placeDescriptions.Length == 0)
                 {
-                    dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };
-                    _ = await photoCtx.Tags.AddAsync(dataTag, cancellationToken);
+                    if (!photoWithTags.Tags.Contains(photoCtx.NoGeoLocationTag))
+                        photoWithTags.Tags.Add(photoCtx.NoGeoLocationTag);
                 }
+                else
+                {
+                    _ = photoWithTags.Tags.Remove(photoCtx.NoGeoLocationTag);
 
-                photoWithTags.Tags.Add(dataTag);
+                    for (int i = 0; i < placeDescriptions.Length; i++)
+                    {
+                        string tagText = placeDescriptions[i].Trim();
+
+                        Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
+                        if (dataTag is null)
+                        {
+                            dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };
+                            _ = await photoCtx.Tags.AddAsync(dataTag, cancellationToken);
+                        }
+
+                        photoWithTags.Tags.Add(dataTag);
+                    }
+                }
             }
 
             _ = await photoCtx.SaveChangesAsync(cancellationToken);
