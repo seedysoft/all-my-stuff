@@ -76,19 +76,16 @@ public class Program
             configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
         });
 
-        /*
-         * It would be great if the code below could be accomplished by configuration. I do not know how. Now it is hard-coded.
-         */
-        _ = webApplicationBuilder.WebHost.ConfigureKestrel(static kestrelServerOptions =>
+        _ = webApplicationBuilder.WebHost.ConfigureKestrel(kestrelServerOptions =>
         {
-            kestrelServerOptions.ConfigureHttpsDefaults(static httpsConnectionAdapterOptions =>
+            kestrelServerOptions.ConfigureHttpsDefaults(httpsConnectionAdapterOptions =>
             {
                 /*
                     If we want to check or customize client-certificate validation we can use the callback below.
                 */
-                //httpsConnectionAdapterOptions.ClientCertificateValidation = (certificate, chain, sslPolicyErrors) =>
+                //httpsConnectionAdapterOptions.ClientCertificateValidation = static (certificate, chain, sslPolicyErrors) =>
                 //{
-                //	return sslPolicyErrors == SslPolicyErrors.None;
+                //    return sslPolicyErrors == System.Net.Security.SslPolicyErrors.None;
                 //};
 
                 //httpsConnectionAdapterOptions.OnAuthenticate = static (_, sslServerAuthenticationOptions) =>

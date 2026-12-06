@@ -11,9 +11,7 @@ internal class Program
             .AddMudServices()
         ;
 
-        await webAssemblyHostBuilder
-            .Build()
-            .RunAsync()
+        await webAssemblyHostBuilder.Build().RunAsync()
         ;
     }
 }
