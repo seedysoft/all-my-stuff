@@ -1,13 +1,14 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Seedysoft.Libs.Infrastructure.Extensions;
 
 public static class IHostApplicationBuilderExtensions
 {
-    extension(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    extension(IHostApplicationBuilder hostApplicationBuilder)
     {
-        public Microsoft.Extensions.Hosting.IHostApplicationBuilder AddAllMyDependencies()
+        public IHostApplicationBuilder AddAllMyDependencies()
         {
             System.Reflection.Assembly entryAssembly = System.Reflection.Assembly.GetEntryAssembly()!;
 
@@ -30,6 +31,28 @@ public static class IHostApplicationBuilderExtensions
 
             foreach (Type? type in typesToRegister)
                 (Activator.CreateInstance(type) as Core.Dependencies.ConfiguratorBase)?.AddDependencies(hostApplicationBuilder);
+
+            return hostApplicationBuilder;
+        }
+
+        public IHostApplicationBuilder SetEnvFromArgs(Core.Models.Config.RuntimeSettings.Envs? env)
+        {
+            switch (env)
+            {
+                case Core.Models.Config.RuntimeSettings.Envs.dev:
+                    if (!hostApplicationBuilder.Environment.IsDevelopment())
+                        hostApplicationBuilder.Environment.EnvironmentName = "Development";
+                    break;
+
+                case Core.Models.Config.RuntimeSettings.Envs.PRO:
+                    if (!hostApplicationBuilder.Environment.IsProduction())
+                        hostApplicationBuilder.Environment.EnvironmentName = "Production";
+                    break;
+
+                case null:
+                default:
+                    break;
+            }
 
             return hostApplicationBuilder;
         }

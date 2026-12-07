@@ -1,5 +1,6 @@
 ﻿using CommandLine;
 using Microsoft.Extensions.Configuration;
+using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.Infrastructure;
 
@@ -16,7 +17,7 @@ public class ProgramBase
         {
             var text = CommandLine.Text.HelpText.AutoBuild(parserResult);
             text.Copyright = " ";
-            text.Heading = "All My Stuff " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            text.Heading = $"All My Stuff {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
             Console.WriteLine(text);
             Environment.Exit(1);
         });
@@ -47,6 +48,8 @@ public class ProgramBase
         ObtainCommandLineArgs(args);
 
         Microsoft.Extensions.Hosting.HostApplicationBuilder hostApplicationBuilder = new(args);
+
+        _ = hostApplicationBuilder.SetEnvFromArgs(Settings.Environment);
 
         // TODO         Learn how it works
         _ = hostApplicationBuilder.Configuration.AddInMemoryCollection(Core.Models.Config.RuntimeSettings.GetValues(Settings));

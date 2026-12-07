@@ -19,7 +19,7 @@ public partial class PhotoViewDialog
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter]
-    public PhotoRecord Photo { get; set; } = default!;
+    public Models.PhotoRecord Photo { get; set; } = default!;
 
     [Parameter]
     public string PhotoUrl { get; set; } = string.Empty;

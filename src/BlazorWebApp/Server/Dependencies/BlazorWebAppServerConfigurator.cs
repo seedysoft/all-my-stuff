@@ -18,6 +18,7 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
     {
         Settings.BlazorWebAppServerSettings BlazorWebAppServerSettings = hostApplicationBuilder.Configuration
             .GetSection(nameof(Settings.BlazorWebAppServerSettings)).Get<Settings.BlazorWebAppServerSettings>()!;
+        
         // Uncomment if needed outside here
         // hostApplicationBuilder.Services.TryAddSingleton(BlazorWebAppServerSettings);
 
@@ -47,7 +48,7 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
             .AddRazorComponents(razorComponentsServiceOptions => razorComponentsServiceOptions.DetailedErrors = hostApplicationBuilder.Environment.IsDevelopment())
             .AddInteractiveServerComponents(circuitOptions => circuitOptions.DetailedErrors = hostApplicationBuilder.Environment.IsDevelopment())
             .AddInteractiveWebAssemblyComponents()
-            ;
+        ;
 
         _ = hostApplicationBuilder.Services
             .AddSystemd()
@@ -55,7 +56,7 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
             .AddMudServices()
 
             .AddHttpClient() // Needed for server rendering
-            ;
+        ;
 
         _ = hostApplicationBuilder.Services.AddRateLimiter(options =>
         {
@@ -67,26 +68,26 @@ public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.Conf
             });
         });
 
-        if (hostApplicationBuilder.Environment.IsProduction())
-        {
-            _ = (hostApplicationBuilder as WebApplicationBuilder)?.WebHost.ConfigureKestrel(options =>
-            {
-                options.AddServerHeader = false;
+        //if (hostApplicationBuilder.Environment.IsProduction())
+        //{
+        //    _ = (hostApplicationBuilder as WebApplicationBuilder)?.WebHost.ConfigureKestrel(options =>
+        //    {
+        //        options.AddServerHeader = false;
 
-                options.ConfigureHttpsDefaults(https => https.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13);
+        //        options.ConfigureHttpsDefaults(https => https.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13);
 
-                options.Limits.MaxRequestBodySize = 5_000_000; // Review request size limits -- the 30 MB default may be larger than needed
+        //        options.Limits.MaxRequestBodySize = 5_000_000; // Review request size limits -- the 30 MB default may be larger than needed
 
-                // Consider tightening header limits from the defaults
-                options.Limits.MaxRequestHeaderCount = 20; // appropriate for your application
+        //        // Consider tightening header limits from the defaults
+        //        options.Limits.MaxRequestHeaderCount = 20; // appropriate for your application
 
-                options.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(130); // balance between resource usage and client experience
-                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30); // shorter values improve slowloris resistance
+        //        options.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(130); // balance between resource usage and client experience
+        //        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30); // shorter values improve slowloris resistance
 
-                // Enable HTTP/2 keep-alive pings (disabled by default)
-                options.Limits.Http2.KeepAlivePingDelay = TimeSpan.FromSeconds(30); // enable to detect zombie connections
-                options.Limits.Http2.KeepAlivePingTimeout = TimeSpan.FromSeconds(60);
-            });
-        }
+        //        // Enable HTTP/2 keep-alive pings (disabled by default)
+        //        options.Limits.Http2.KeepAlivePingDelay = TimeSpan.FromSeconds(30); // enable to detect zombie connections
+        //        options.Limits.Http2.KeepAlivePingTimeout = TimeSpan.FromSeconds(60);
+        //    });
+        //}
     }
 }

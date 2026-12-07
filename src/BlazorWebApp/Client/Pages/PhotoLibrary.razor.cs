@@ -15,11 +15,11 @@ public partial class PhotoLibrary
     private long? _expandedTagPhotoId;
     private string? _operationError;
 
-    private List<PhotoRecord> Photos { get; set; } = [];
+    private List<Models.PhotoRecord> Photos { get; set; } = [];
     private List<string> Tags { get; set; } = [];
     private List<int> Years => [.. Photos.Select(static photo => photo.Year).Distinct().OrderDescending()];
 
-    private List<PhotoRecord> FilteredPhotos => [.. Photos.Where(photo =>
+    private List<Models.PhotoRecord> FilteredPhotos => [.. Photos.Where(photo =>
         (_selectedYear == 0 || photo.Year == _selectedYear)
         && (_selectedTag.Length == 0 || photo.Tags.Contains(_selectedTag, StringComparer.OrdinalIgnoreCase))
         && (_searchText.Length == 0
@@ -31,7 +31,7 @@ public partial class PhotoLibrary
     )];
 
     private int PageCount => Math.Max(1, (int)Math.Ceiling(FilteredPhotos.Count / (double)PageSize));
-    private List<PhotoRecord> VisiblePhotos => [.. FilteredPhotos.Skip((_currentPage - 1) * PageSize).Take(PageSize)];
+    private List<Models.PhotoRecord> VisiblePhotos => [.. FilteredPhotos.Skip((_currentPage - 1) * PageSize).Take(PageSize)];
 
     protected override Task OnInitializedAsync() => LoadPhotosAsync();
 
@@ -42,8 +42,8 @@ public partial class PhotoLibrary
 
         try
         {
-            Task<List<PhotoRecord>?> photosTask = Http.GetFromJsonAsync<List<PhotoRecord>>(new Uri(new Uri(Navigation.BaseUri), "get-photos"));
-            Task<List<PhotoTagSummary>?> tagsTask = Http.GetFromJsonAsync<List<PhotoTagSummary>>(new Uri(new Uri(Navigation.BaseUri), "get-photo-tags"));
+            Task<List<Models.PhotoRecord>?> photosTask = Http.GetFromJsonAsync<List<Models.PhotoRecord>>(new Uri(new Uri(Navigation.BaseUri), "get-photos"));
+            Task<List<Models.PhotoTagSummary>?> tagsTask = Http.GetFromJsonAsync<List<Models.PhotoTagSummary>>(new Uri(new Uri(Navigation.BaseUri), "get-photo-tags"));
             await Task.WhenAll(photosTask, tagsTask);
             Photos = await photosTask
                 ?? throw new System.Text.Json.JsonException("The photos response was empty.");
@@ -68,7 +68,7 @@ public partial class PhotoLibrary
 
     private void ToggleTags(long photoId) => _expandedTagPhotoId = _expandedTagPhotoId == photoId ? null : photoId;
 
-    private async Task ViewPhotoAsync(PhotoRecord photo)
+    private async Task ViewPhotoAsync(Models.PhotoRecord photo)
     {
         DialogParameters parameters = new()
         {
@@ -79,7 +79,7 @@ public partial class PhotoLibrary
         _ = await DialogService.ShowAsync<PhotoViewDialog>(photo.FileName, parameters, options);
     }
 
-    private async Task EditPhotoAsync(PhotoRecord photo)
+    private async Task EditPhotoAsync(Models.PhotoRecord photo)
     {
         _operationError = null;
         DialogParameters parameters = new()
@@ -89,7 +89,7 @@ public partial class PhotoLibrary
         };
         IDialogReference dialog = await DialogService.ShowAsync<PhotoEditDialog>("Edit photo", parameters);
         DialogResult? result = await dialog.Result;
-        if (result?.Canceled != false || result.Data is not PhotoUpdateRequest request)
+        if (result?.Canceled != false || result.Data is not Models.PhotoUpdateRequest request)
             return;
 
         try
@@ -118,7 +118,7 @@ public partial class PhotoLibrary
         }
     }
 
-    private async Task DeletePhotoAsync(PhotoRecord photo)
+    private async Task DeletePhotoAsync(Models.PhotoRecord photo)
     {
         _operationError = null;
         DialogParameters parameters = new()
@@ -149,8 +149,3 @@ public partial class PhotoLibrary
 
     private string GetPhotoUrl(long photoId) => new Uri(new Uri(Navigation.BaseUri), $"get-photo/{photoId}").ToString();
 }
-
-public sealed record PhotoRecord(long PhotoId, int Year, string FileName, List<string> Tags, bool HasLocation);
-public sealed record PhotoUpdateRequest(int Year, string FileName, List<string> Tags);
-
-internal sealed record PhotoTagSummary(long TagId, string Text, int PhotoCount);

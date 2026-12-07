@@ -1,28 +1,14 @@
 namespace Seedysoft.Libs.Core.Models.Config;
 
-public record class RuntimeSettings
+public partial record class RuntimeSettings
 {
     public short SecondsToDelayWebApplicationStart { get; init; }
 
-    //public bool TracingEnabled { get; set; }
+    public Envs? Environment { get; set; }
 
-    //public bool LogRequests { get; set; }
+    public bool AttachDebugger { get; set; }
 
     //public string? ClientOverride { get; set; }
-
-    //public bool? IgnoreSslErrors { get; set; }
-
-    //public string? CustomDataFolder { get; set; }
-
-    //public string? BasePath { get; set; }
-
-    //public bool NoRestart { get; set; }
-
-    //public string? CustomLogFileName { get; set; }
-
-    //public string? PIDFile { get; set; }
-
-    //public bool NoUpdates { get; set; }
 
     //public string GetDataFolder()
     //{

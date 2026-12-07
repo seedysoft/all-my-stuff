@@ -19,7 +19,7 @@ public partial class PhotoDeleteDialog
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter]
-    public PhotoRecord Photo { get; set; } = default!;
+    public Models.PhotoRecord Photo { get; set; } = default!;
 
     private void Cancel() => MudDialog.Cancel();
     private void Confirm() => MudDialog.Close(DialogResult.Ok(true));

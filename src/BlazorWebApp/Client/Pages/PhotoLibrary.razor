@@ -1,4 +1,5 @@
 @page "/photolibrary"
+@using Seedysoft.BlazorWebApp.Client.Models
 
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -76,7 +77,7 @@
                 @foreach (PhotoRecord photo in VisiblePhotos)
                 {
                     <div class="pa-3" @key="photo.PhotoId">
-                        <MudGrid AlignItems="AlignItems.Center" Spacing="2">
+                        <MudGrid Spacing="2">
                             <MudItem xs="12" sm="2" md="1">
                                 <MudText Typo="@Typo.subtitle2">@photo.Year</MudText>
                                 <MudText Typo="@Typo.caption">ID @photo.PhotoId</MudText>
@@ -89,16 +90,16 @@
                             </MudItem>
                             <MudItem xs="12" md="4" Class="d-flex flex-wrap justify-end">
                                 <MudTooltip Text="View photo">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Color="@Color.Primary" AriaLabel="View photo" OnClick="@(() => ViewPhotoAsync(photo))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Color="@Color.Primary" aria-label="View photo" OnClick="@(() => ViewPhotoAsync(photo))" />
                                 </MudTooltip>
                                 <MudTooltip Text="Show tags">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Label" Color="@Color.Secondary" AriaLabel="Show tags" OnClick="@(() => ToggleTags(photo.PhotoId))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Label" Color="@Color.Secondary" aria-label="Show tags" OnClick="@(() => ToggleTags(photo.PhotoId))" />
                                 </MudTooltip>
                                 <MudTooltip Text="Edit photo">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="@Color.Primary" AriaLabel="Edit photo" OnClick="@(() => EditPhotoAsync(photo))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="@Color.Primary" aria-label="Edit photo" OnClick="@(() => EditPhotoAsync(photo))" />
                                 </MudTooltip>
                                 <MudTooltip Text="Remove from database">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="@Color.Error" AriaLabel="Remove from database" OnClick="@(() => DeletePhotoAsync(photo))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="@Color.Error" aria-label="Remove from database" OnClick="@(() => DeletePhotoAsync(photo))" />
                                 </MudTooltip>
                             </MudItem>
                         </MudGrid>

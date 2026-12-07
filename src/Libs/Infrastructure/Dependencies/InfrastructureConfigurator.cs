@@ -68,7 +68,8 @@ public sealed class InfrastructureConfigurator : Core.Dependencies.ConfiguratorB
             ?? throw new KeyNotFoundException($"Connection string '{ConnectionStringName}' not found.");
         string FullFilePath = Path.GetFullPath(ConnectionString);
 
-        while (!File.Exists(FullFilePath))
+        short MaxTries = 10;
+        while (!File.Exists(FullFilePath) && --MaxTries > 0)
         {
             if (logger.IsEnabled(LogLevel.Debug))
                 logger.LogDebug("Database file {FullFilePath} does not exists", FullFilePath);

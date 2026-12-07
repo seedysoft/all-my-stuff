@@ -19,7 +19,7 @@ public partial class PhotoEditDialog
     private IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter]
-    public PhotoRecord Photo { get; set; } = default!;
+    public Models.PhotoRecord Photo { get; set; } = default!;
 
     [Parameter]
     public List<string> AvailableTags { get; set; } = [];
@@ -45,5 +45,5 @@ public partial class PhotoEditDialog
 
     private void Cancel() => MudDialog.Cancel();
 
-    private void Save() => MudDialog.Close(DialogResult.Ok(new PhotoUpdateRequest(_year, _fileName.Trim(), [.. _selectedTags])));
+    private void Save() => MudDialog.Close(DialogResult.Ok(new Models.PhotoUpdateRequest(_year, _fileName.Trim(), [.. _selectedTags])));
 }

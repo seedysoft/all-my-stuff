@@ -77,7 +77,11 @@ spelling_languages                                  = en-us
 spelling_use_default_exclusion_dictionary           = true
 trim_trailing_whitespace                            = true
 
-[*.json]
+[*.{xml}]
+indent_size  = 4
+indent_style = space
+
+[*.{json}]
 charset      = utf-8-bom
 indent_size  = 2
 indent_style = space
