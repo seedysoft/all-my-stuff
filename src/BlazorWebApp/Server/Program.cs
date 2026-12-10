@@ -9,7 +9,7 @@ public class Program
     [STAThread]
     public static async Task Main(string[] args)
     {
-        WebApplicationBuilder webApplicationBuilder = CreateHostBuilder(args);
+        WebApplicationBuilder webApplicationBuilder = CreateWebApplicationBuilder(args);
 
         WebApplication webApplication = webApplicationBuilder.Build();
 
@@ -21,8 +21,7 @@ public class Program
         _ = webApplication.UseHostFiltering();      // Validate Host header
         // Try to use a reverse proxy
         //_ = webApplication.UseHttpsRedirection();   // Redirect HTTP -> HTTPS
-        _ = webApplication.UseHsts();               // Add Strict-Transport-Security
-        _ = webApplication.UseRateLimiter();        // Rate limiting
+        //_ = webApplication.UseHsts();               // Add Strict-Transport-Security
         //_ = webApplication.UseCors();               // CORS (if needed)
         //_ = webApplication.UseAuthentication();
         //_ = webApplication.UseAuthorization();
@@ -52,7 +51,7 @@ public class Program
         await webApplication.RunAsync();
     }
 
-    private static WebApplicationBuilder CreateHostBuilder(string[] args)
+    private static WebApplicationBuilder CreateWebApplicationBuilder(string[] args)
     {
         Libs.Infrastructure.ProgramBase.ObtainCommandLineArgs(args);
 
@@ -67,17 +66,19 @@ public class Program
         }
 
         WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
+
         _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.ProgramBase.Settings.Environment);
 
         // TODO         Learn how it works
-        _ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.ProgramBase.Settings));
+        //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.ProgramBase.Settings));
 
         _ = webApplicationBuilder.AddAllMyDependencies();
         Libs.Infrastructure.Dependencies.InfrastructureConfigurator.AddDbContexts(webApplicationBuilder);
         Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
 
         // Add services to the container.
-        _ = webApplicationBuilder.Services.AddRazorComponents()
+        _ = webApplicationBuilder.Services
+            .AddRazorComponents()
             .AddInteractiveServerComponents()
             .AddInteractiveWebAssemblyComponents();
 

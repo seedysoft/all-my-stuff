@@ -27,19 +27,24 @@ SEEDY_MASTER_KEY=""
 
 #   Install prerrequisites
 sudo apt-get remove -y certbot
-sudo apt-get install -y chromium-chromedriver gpg nginx openssl unzip snapd wget
-#   Restart
-sudo reboot
-#   Install snapd
-sudo snap install snapd
-#   Install Certbot
-sudo snap install --classic certbot
-#   Prepare the Certbot command
-sudo ln -s /snap/bin/certbot /usr/local/bin/certbot
-#   I need to keep my web server running
-sudo certbot certonly --standalone
-sudo certbot certonly --webroot
+sudo apt-get install -y caddy chromium-chromedriver gpg nginx openssl unzip wget
 
+echo "
+# The Caddyfile is an easy way to configure your Caddy web server.
+#
+# Unless the file starts with a global options block, the first
+# uncommented line is always the address of your site.
+
+seedysoft.duckdns.org {
+        reverse_proxy :5364
+}
+
+email seedysoft@gmail.com
+
+# Refer to the Caddy docs for more information:
+# https://caddyserver.com/docs/caddyfile
+" | sudo tee /etc/caddy/Caddyfile ;
+# 
 # NOTE: On first installation	END
 
 # Get OS version info which adds the $ID and $VERSION_ID variables

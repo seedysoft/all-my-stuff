@@ -1,5 +1,4 @@
 ﻿using CommandLine;
-using Microsoft.Extensions.Configuration;
 using Seedysoft.Libs.Infrastructure.Extensions;
 
 namespace Seedysoft.Libs.Infrastructure;
@@ -52,7 +51,17 @@ public class ProgramBase
         _ = hostApplicationBuilder.SetEnvFromArgs(Settings.Environment);
 
         // TODO         Learn how it works
-        _ = hostApplicationBuilder.Configuration.AddInMemoryCollection(Core.Models.Config.RuntimeSettings.GetValues(Settings));
+        //_ = hostApplicationBuilder.Configuration.AddInMemoryCollection(Core.Models.Config.RuntimeSettings.GetValues(Settings));
+
+        if (Settings.AttachDebugger)
+        {
+            Console.WriteLine("Awaiting debugger connection...");
+
+            while (!System.Diagnostics.Debugger.IsAttached)
+                Thread.Sleep(TimeSpan.FromSeconds(1));
+
+            Console.WriteLine("...debugger connected!");
+        }
 
         return hostApplicationBuilder;
     }
