@@ -45,7 +45,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 return;
             }
 
-            DbContexts.PhotoCtx photoCtx = ServiceProvider.GetRequiredService<DbContexts.PhotoCtx>();
+            Data.PhotoCtx photoCtx = ServiceProvider.GetRequiredService<Data.PhotoCtx>();
 
             DirectoryInfo directoryInfo = new(Settings.PhotoRootPath);
 
@@ -295,7 +295,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             }
         }
 
-        async Task AddTagsToPhotoAndSaveChangesAsync(Entities.Photo photoWithTags, DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken)
+        async Task AddTagsToPhotoAndSaveChangesAsync(Entities.Photo photoWithTags, Data.PhotoCtx photoCtx, CancellationToken cancellationToken)
         {
             if (photoWithTags.Location is null)
             {

@@ -43,6 +43,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Libs\BackgroundServices\Seedysoft.Libs.BackgroundServices.csproj" />
         <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
-        <ProjectReference Include="..\..\Libs\Infrastructure\Seedysoft.Libs.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
     </ItemGroup>
 </Project>

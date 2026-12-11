@@ -1,0 +1,32 @@
+﻿@page "/Account/Manage/ResetAuthenticator"
+
+@using Microsoft.AspNetCore.Identity
+@using Seedysoft.Libs.Infrastructure.Identity.Entities
+
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject IdentityRedirectManager RedirectManager
+@inject ILogger<ResetAuthenticator> Logger
+
+<PageTitle>Reset authenticator key</PageTitle>
+
+<MudText Typo="Typo.h6" GutterBottom="true">Reset authenticator key</MudText>
+
+<StatusMessage />
+
+<MudAlert Severity="Severity.Warning" Variant="Variant.Text">
+    If you reset your authenticator key your authenticator app will not work until you reconfigure it.
+</MudAlert>
+
+<MudText Typo="Typo.body2" Class="my-4">
+    This process disables 2FA until you verify your authenticator app.
+    If you do not complete your authenticator app configuration you may lose access to your account.
+</MudText>
+
+<form @formname="reset-authenticator" @onsubmit="OnSubmitAsync" method="post">
+    <AntiforgeryToken />
+
+    <MudStaticButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" FormAction="FormAction.Submit">Reset authenticator key</MudStaticButton>
+</form>
+
+

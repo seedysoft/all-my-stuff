@@ -18,6 +18,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\..\src\Libs\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\..\..\src\Pvpc\Lib\Seedysoft.Pvpc.Lib.csproj" />
-        <ProjectReference Include="..\..\Libs\Infrastructure.Tests\Seedysoft.Libs.Infrastructure.Tests.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure.Tests\Shared\Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
     </ItemGroup>
 </Project>

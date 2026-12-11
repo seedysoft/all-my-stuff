@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\..\Libs\Infrastructure\Base\Seedysoft.Libs.Infrastructure.Base.csproj" />
+      <ProjectReference Include="..\..\Libs\Infrastructure\Identity\Seedysoft.Libs.Infrastructure.Identity.csproj" />
+      <ProjectReference Include="..\..\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
+      <ProjectReference Include="..\..\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
+      <ProjectReference Include="..\Lib\Seedysoft.GasPrices.Lib.csproj" />
+    </ItemGroup>
+</Project>

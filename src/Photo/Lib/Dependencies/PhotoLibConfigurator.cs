@@ -2,8 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
-using Seedysoft.Libs.Infrastructure.Extensions;
+using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Photo.Lib.Dependencies;
 
@@ -25,12 +24,12 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         string PhotoCtxFullFilePath = default!;
-        _ = hostApplicationBuilder.Services.AddDbContext<DbContexts.PhotoCtx>(dbContextOptionsBuilder =>
+        _ = hostApplicationBuilder.Services.AddDbContext<Data.PhotoCtx>(dbContextOptionsBuilder =>
         {
             if (string.IsNullOrEmpty(PhotoCtxFullFilePath))
-                PhotoCtxFullFilePath = FindDatabaseFullFilePath(hostApplicationBuilder.Configuration);
+                PhotoCtxFullFilePath = Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.PhotoCtx));
 
-            dbContextOptionsBuilder = ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<DbContexts.PhotoCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoCtx>)dbContextOptionsBuilder)
                 .UseSqlite($"{Libs.Core.Constants.DatabaseStrings.DataSource}{PhotoCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
@@ -40,62 +39,32 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "Cannot fix")]
-    public static DbContextOptionsBuilder<DbContexts.PhotoCtx> ConfigurePhotoCtxtOptionsBuilder(
-        DbContextOptionsBuilder<DbContexts.PhotoCtx> dbContextOptionsBuilder)
+    public static DbContextOptionsBuilder<Data.PhotoCtx> ConfigurePhotoCtxtOptionsBuilder(
+        DbContextOptionsBuilder<Data.PhotoCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
             .UseAsyncSeeding(static async (context, _, cancellationToken) =>
             {
-                SeedPhotoCtx(context);
-                await context.SaveChangesAsync(cancellationToken);
+                Entities.Tag? NoGeoLocationTag = await ((Data.PhotoCtx)context).Tags.FirstOrDefaultAsync(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid, cancellationToken);
+
+                if (NoGeoLocationTag is null)
+                {
+                    context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
+                    await context.SaveChangesAsync(cancellationToken);
+                }
             })
             .UseSeeding(static (context, _) =>
             {
-                SeedPhotoCtx(context);
-                context.SaveChanges();
+                Entities.Tag? NoGeoLocationTag = ((Data.PhotoCtx)context).Set<Entities.Tag>().FirstOrDefault(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
+
+                if (NoGeoLocationTag is null)
+                {
+                    context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
+                    context.SaveChanges();
+                }
             });
 
         return dbContextOptionsBuilder;
-
-        static void SeedPhotoCtx(DbContext context)
-        {
-            Entities.Tag? NoGeoLocationTag = context.Set<Entities.Tag>().FirstOrDefault(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
-            if (NoGeoLocationTag is null)
-                _ = context.Set<Entities.Tag>().Add(Entities.Tag.NoGeoLocation);
-        }
-    }
-
-    public static string FindDatabaseFullFilePath(IConfigurationManager configurationManager)
-    {
-        using ILoggerFactory loggerFactory = LoggerFactory.Create(static builder =>
-        {
-            _ = builder
-                .SetMinimumLevel(LogLevel.Debug)
-                .AddConsole();
-        });
-        ILogger logger = loggerFactory.CreateLogger(nameof(FindDatabaseFullFilePath));
-
-        string ConnectionStringName = nameof(DbContexts.PhotoCtx);
-        string ConnectionString = configurationManager.GetConnectionString($"{ConnectionStringName}")
-            ?? throw new KeyNotFoundException($"Connection string '{ConnectionStringName}' not found.");
-        string FullFilePath = Path.GetFullPath(ConnectionString);
-
-        short MaxTries = 10;
-        while (!File.Exists(FullFilePath) && --MaxTries > 0)
-        {
-            if (logger.IsEnabled(LogLevel.Debug))
-                logger.LogDebug("Database file {FullFilePath} does not exists", FullFilePath);
-
-            FullFilePath = Path.GetFullPath(ConnectionString = ConnectionString.Insert(0, "../"));
-        }
-
-        if (!File.Exists(FullFilePath))
-            throw new FileNotFoundException("Database file not found.", FullFilePath);
-
-        if (logger.IsEnabled(LogLevel.Information))
-            logger.LogInformation("Using database file {FullFilePath}", FullFilePath);
-
-        return FullFilePath;
     }
 }

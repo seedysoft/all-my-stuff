@@ -11,6 +11,5 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\src\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
-        <ProjectReference Include="..\Infrastructure.Tests\Seedysoft.Libs.Infrastructure.Tests.csproj" />
     </ItemGroup>
 </Project>

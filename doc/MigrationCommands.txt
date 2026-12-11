@@ -6,6 +6,7 @@ $PrevMigrationName="Creating"
 $NextMigrationName="Creating"
 
 $Context="DbCtx"
+$Context="IdentityCtx"
 $Project=".\src\Libs\Infrastructure\Seedysoft.Libs.Infrastructure.csproj"
 
 $Context="PhotoCtx"

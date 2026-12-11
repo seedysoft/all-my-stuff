@@ -15,6 +15,8 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Libs\Infrastructure\Identity\Seedysoft.Libs.Infrastructure.Identity.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
         <ProjectReference Include="..\Lib\Seedysoft.Pvpc.Lib.csproj" />
     </ItemGroup>
 </Project>

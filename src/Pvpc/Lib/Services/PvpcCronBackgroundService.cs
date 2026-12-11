@@ -51,11 +51,11 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
         if (Logger.IsEnabled(LogLevel.Information))
             Logger.LogInformation("From {UrlString}", UrlString);
 
-        //Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
-        //Libs.Core.Entities.Subscriber[] subscribers = await dbCtx.Subscribers.ToArrayAsync(cancellationToken: stoppingToken);
+        //Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
+        //Libs.Infrastructure.Shared.Entities.Subscriber[] subscribers = await dbCtx.Subscribers.ToArrayAsync(cancellationToken: stoppingToken);
         //for (int i = 0; i < subscribers.Length; i++)
         //{
-        //    Libs.Core.Entities.Subscriber subscriber = subscribers[i];
+        //    Libs.Infrastructure.Shared.Entities.Subscriber subscriber = subscribers[i];
         //    _ = dbCtx.Subscribers.Update(subscriber);
         //}
 
@@ -68,7 +68,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             Included? PvpcIncluded = Response?.Included?.FirstOrDefault(x => x.Id == Settings.PvpcId);
 
             var NewEntities = PvpcIncluded?.Attributes?.Values?
-                .Select(x => new Libs.Core.Entities.Pvpc(x.Datetime.GetValueOrDefault(), (decimal)x.Val.GetValueOrDefault()))
+                .Select(x => new Libs.Infrastructure.Shared.Entities.Pvpc(x.Datetime.GetValueOrDefault(), (decimal)x.Val.GetValueOrDefault()))
                 .ToHashSet();
 
             int? HowManyPricesObtained = await ProcessPricesAsync(NewEntities, stoppingToken);
@@ -82,7 +82,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             Logger.LogInformation("End {ApplicationName}", AppName);
     }
 
-    private async Task<int?> ProcessPricesAsync(HashSet<Libs.Core.Entities.Pvpc>? NewEntities, CancellationToken stoppingToken)
+    private async Task<int?> ProcessPricesAsync(HashSet<Libs.Infrastructure.Shared.Entities.Pvpc>? NewEntities, CancellationToken stoppingToken)
     {
         if (NewEntities is null || NewEntities.Count == 0)
         {
@@ -91,17 +91,17 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             return null;
         }
 
-        Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
+        Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
 
         DateTimeOffset MinDateTimeOffset = NewEntities.Min(x => x.AtDateTimeOffset);
         DateTimeOffset MaxDateTimeOffset = NewEntities.Max(x => x.AtDateTimeOffset);
-        Libs.Core.Entities.Pvpc[] ExistingPvpcs = await dbCtx.Pvpcs
+        Libs.Infrastructure.Shared.Entities.Pvpc[] ExistingPvpcs = await dbCtx.Pvpcs
             .Where(p => p.AtDateTimeOffset >= MinDateTimeOffset && p.AtDateTimeOffset <= MaxDateTimeOffset)
             .ToArrayAsync(stoppingToken);
 
-        List<Libs.Core.Entities.PvpcBase> Prices = [with(24)];
-        foreach ((Libs.Core.Entities.Pvpc NewEntity, Libs.Core.Entities.Pvpc ExistingEntity) in
-            from Libs.Core.Entities.Pvpc NewEntity in NewEntities
+        List<Libs.Infrastructure.Shared.Entities.PvpcBase> Prices = [with(24)];
+        foreach ((Libs.Infrastructure.Shared.Entities.Pvpc NewEntity, Libs.Infrastructure.Shared.Entities.Pvpc ExistingEntity) in
+            from Libs.Infrastructure.Shared.Entities.Pvpc NewEntity in NewEntities
             let ExistingEntity = ExistingPvpcs.FirstOrDefault(x => x.AtDateTimeOffset == NewEntity.AtDateTimeOffset)
             select (NewEntity, ExistingEntity))
         {
@@ -121,9 +121,9 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
 
         if (dbCtx.ChangeTracker.HasChanges())
         {
-            Libs.Core.Entities.Outbox OutboxMessage = new(
-                Libs.Core.Enums.SubscriptionName.electricidad,
-                Prices.Cast<Libs.Core.Entities.Pvpc>().ToArray().ToJson());
+            Libs.Infrastructure.Shared.Entities.Outbox OutboxMessage = new(
+                Libs.Infrastructure.Shared.Entities.Subscription.Name.electricidad,
+                Prices.Cast<Libs.Infrastructure.Shared.Entities.Pvpc>().ToArray().ToJson());
             _ = await dbCtx.Outbox.AddAsync(OutboxMessage, stoppingToken);
 
             _ = await dbCtx.SaveChangesAsync(stoppingToken);
@@ -141,7 +141,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
     }
 
     internal static bool IsTimeToCharge(
-        Libs.Core.Entities.Pvpc[] pvpcs,
+        Libs.Infrastructure.Shared.Entities.Pvpc[] pvpcs,
         DateTimeOffset timeToCheckDateTimeOffset,
         Settings.TuyaManagerSettings tuyaManagerSettings,
         ILogger logger)
@@ -151,7 +151,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
 
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("Checking if it's time to charge at {timeToCheckDateTimeOffset}", timeToCheckDateTimeOffset);
-        Libs.Core.Entities.Pvpc CurrentHourPrice = pvpcs.OrderBy(x => x.AtDateTimeOffset).Last(x => x.AtDateTimeOffset <= timeToCheckDateTimeOffset);
+        Libs.Infrastructure.Shared.Entities.Pvpc CurrentHourPrice = pvpcs.OrderBy(x => x.AtDateTimeOffset).Last(x => x.AtDateTimeOffset <= timeToCheckDateTimeOffset);
         if (logger.IsEnabled(LogLevel.Information))
             logger.LogInformation("Current hour price: {CurrentHourPrice}", CurrentHourPrice);
 
@@ -186,7 +186,8 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             second: 0,
             offset: timeToCheckDateTimeOffset.Offset);
 
-        Libs.Core.Entities.Pvpc[] Pvpcs = await ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>().Pvpcs.AsNoTracking()
+        Libs.Infrastructure.Shared.Entities.Pvpc[] Pvpcs = await ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>()
+            .Pvpcs.AsNoTracking()
             .Where(x => x.AtDateTimeOffset >= dateToQueryDateTimeOffset)
             .Where(x => x.AtDateTimeOffset < dateToQueryDateTimeOffset.AddDays(1))
             .ToArrayAsync();
@@ -201,7 +202,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             timeToCheckDateTimeOffset.Hour, 0, 0,
             timeToCheckDateTimeOffset.Offset);
 
-        Libs.Core.Entities.Pvpc? pvpc = await ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>().Pvpcs
+        Libs.Infrastructure.Shared.Entities.Pvpc? pvpc = await ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>().Pvpcs
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.AtDateTimeOffset == timeToCheckDateTimeOffsetOclock);
 

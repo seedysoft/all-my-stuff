@@ -35,9 +35,9 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
 
         try
         {
-            Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
+            Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
 
-            Libs.Core.Entities.Outbox[] PendingMessages = await dbCtx.Outbox.Where(x => !x.SentAtDateTimeOffset.HasValue).ToArrayAsync(stoppingToken);
+            Libs.Infrastructure.Shared.Entities.Outbox[] PendingMessages = await dbCtx.Outbox.Where(x => !x.SentAtDateTimeOffset.HasValue).ToArrayAsync(stoppingToken);
 
             if (PendingMessages.Length == 0)
             {
@@ -49,7 +49,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                 if (Logger.IsEnabled(LogLevel.Information))
                     Logger.LogInformation("Obtained {PendingMessages} pending messages", PendingMessages.Length);
 
-                Libs.Core.Entities.Subscriber[]? AllSubscribers = await dbCtx.Subscribers
+                Libs.Infrastructure.Shared.Entities.Subscriber[]? AllSubscribers = await dbCtx.Subscribers
                     .Include(x => x.Subscriptions)
                     .AsNoTracking()
                     .ToArrayAsync(stoppingToken);
@@ -64,15 +64,15 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
 
                 for (int i = 0; i < PendingMessages.Length; i++)
                 {
-                    Libs.Core.Entities.Outbox PendingMessage = PendingMessages[i];
+                    Libs.Infrastructure.Shared.Entities.Outbox PendingMessage = PendingMessages[i];
 
-                    Libs.Core.Entities.Subscriber[] Subscribers = [.. AllSubscribers
+                    Libs.Infrastructure.Shared.Entities.Subscriber[] Subscribers = [.. AllSubscribers
                         .Where(x => x.Subscriptions.Any(s => s.SubscriptionName == PendingMessage.SubscriptionName))
                         .Where(x => PendingMessage.SubscriptionId is null || x.Subscriptions.Any(y => y.SubscriptionId == PendingMessage.SubscriptionId))];
 
                     for (int j = 0; j < Subscribers.Length; j++)
                     {
-                        Libs.Core.Entities.Subscriber subscriber = Subscribers[j];
+                        Libs.Infrastructure.Shared.Entities.Subscriber subscriber = Subscribers[j];
 
                         if (subscriber.TelegramUserId.HasValue)
                             await telegramHostedService.SendMessageToSubscriberAsync(PendingMessage, subscriber.TelegramUserId.Value, stoppingToken);
@@ -81,11 +81,11 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                         {
                             string Message = PendingMessage.SubscriptionName switch
                             {
-                                Libs.Core.Enums.SubscriptionName.electricidad => GetHtmlBodyMail(PendingMessage.Payload),
+                                Libs.Infrastructure.Shared.Entities.Subscription.Name.electricidad => GetHtmlBodyMail(PendingMessage.Payload),
 
-                                Libs.Core.Enums.SubscriptionName.webComparer => PendingMessage.Payload,
+                                Libs.Infrastructure.Shared.Entities.Subscription.Name.webComparer => PendingMessage.Payload,
 
-                                //Enums.SubscriptionName.amazon => ,
+                                //Subscription.Name.amazon => ,
 
                                 _ => throw new ApplicationException($"Unexpected SubscriptionName: '{PendingMessage.SubscriptionName}'"),
                             };
@@ -94,7 +94,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                                 to: subscriber.MailAddress,
                                 subject: PendingMessage.SubscriptionName.ToString(),
                                 body: Message,
-                                isBodyHtml: Libs.Core.Enums.SubscriptionName.electricidad == PendingMessage.SubscriptionName || Message.ContainsHtml(),
+                                isBodyHtml: Libs.Infrastructure.Shared.Entities.Subscription.Name.electricidad == PendingMessage.SubscriptionName || Message.ContainsHtml(),
                                 cancellationToken: stoppingToken);
                         }
                     }
@@ -123,7 +123,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
 
         static string GetHtmlBodyMail(string payload)
         {
-            IEnumerable<Libs.Core.Entities.Pvpc> entities = payload.FromJson<IEnumerable<Libs.Core.Entities.Pvpc>>()!;
+            IEnumerable<Libs.Infrastructure.Shared.Entities.Pvpc> entities = payload.FromJson<IEnumerable<Libs.Infrastructure.Shared.Entities.Pvpc>>()!;
             if (!entities.Any())
                 return string.Empty;
 

@@ -3,13 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Seedysoft.Photo.Lib.DbContexts;
 
 #nullable disable
 
 namespace Seedysoft.Photo.Lib.Migrations;
 
-[DbContext(typeof(PhotoCtx))]
+[DbContext(typeof(Data.PhotoCtx))]
 [Migration("20261203172356_Creating")]
 partial class _20261203172356_Creating
 {

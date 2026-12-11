@@ -16,8 +16,9 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\GasPrices\Lib\Seedysoft.GasPrices.Lib.csproj" />
         <ProjectReference Include="..\Core\Seedysoft.Libs.Core.csproj" />
-        <ProjectReference Include="..\GasStationPrices\Seedysoft.Libs.GasStationPrices.csproj" />
+        <ProjectReference Include="..\Travel\Seedysoft.Libs.Travel.csproj" />
     </ItemGroup>
 
     <ItemGroup>

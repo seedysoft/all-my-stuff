@@ -2,11 +2,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
-using Seedysoft.Libs.Infrastructure.Extensions;
+using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Outbox.ConsoleApp;
 
-public sealed class Program : Libs.Infrastructure.ProgramBase
+public sealed class Program : Libs.Infrastructure.Base.ProgramBase
 {
     [STAThread]
     public static async Task Main(string[] args)
@@ -14,7 +14,7 @@ public sealed class Program : Libs.Infrastructure.ProgramBase
         Microsoft.Extensions.Hosting.HostApplicationBuilder hostBuilder = CreateHostBuilder(args);
 
         _ = hostBuilder.AddAllMyDependencies();
-        Libs.Infrastructure.Dependencies.InfrastructureConfigurator.AddDbContexts(hostBuilder);
+        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(hostBuilder);
 
         Microsoft.Extensions.Hosting.IHost host = hostBuilder.Build();
 
@@ -36,7 +36,10 @@ public sealed class Program : Libs.Infrastructure.ProgramBase
 
             // Migrate and seed the database during startup. Must be synchronous.
             using (IServiceScope serviceScope = host.Services.CreateScope())
-                serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>().Database.Migrate();
+            {
+                serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdentityCtx>().Database.Migrate();
+                serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>().Database.Migrate();
+            }
 
             using CancellationTokenSource CancelTokenSource = new();
 

@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
@@ -41,14 +40,14 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
     {
         try
         {
-            Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
+            Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
 
-            IQueryable<Libs.Core.Entities.WebData> WebDatasWithSubscribers =
+            IQueryable<Libs.Infrastructure.Shared.Entities.WebData> WebDatasWithSubscribers =
                 from w in dbCtx.WebDatas
                 join s in dbCtx.Subscriptions on w.SubscriptionId equals s.SubscriptionId
                 where s.Subscribers.Count != 0
                 select w;
-            Libs.Core.Entities.WebData[] WebDatas = await WebDatasWithSubscribers
+            Libs.Infrastructure.Shared.Entities.WebData[] WebDatas = await WebDatasWithSubscribers
                 .Distinct()
                 .ToArrayAsync(cancellationToken);
 
@@ -60,7 +59,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
                 if (cancellationToken.IsCancellationRequested)
                     break;
 
-                Libs.Core.Entities.WebData webData = WebDatas[i];
+                Libs.Infrastructure.Shared.Entities.WebData webData = WebDatas[i];
 
                 try
                 {
@@ -78,7 +77,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
         finally { await Task.CompletedTask; }
     }
 
-    private async Task FindDataToSendAsync(Libs.Infrastructure.DbContexts.DbCtx dbCtx, Libs.Core.Entities.WebData webData, CancellationToken cancellationToken)
+    private async Task FindDataToSendAsync(Libs.Infrastructure.Shared.Data.DbCtx dbCtx, Libs.Infrastructure.Shared.Entities.WebData webData, CancellationToken cancellationToken)
     {
         string Content = await GetContentAsync(webData, cancellationToken);
 
@@ -89,8 +88,8 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
         {
             webData.UpdatedAtDateTimeOffset = webData.SeenAtDateTimeOffset;
 
-            Libs.Core.Entities.Outbox Message = new(
-                Libs.Core.Enums.SubscriptionName.webComparer,
+            Libs.Infrastructure.Shared.Entities.Outbox Message = new(
+                Libs.Infrastructure.Shared.Entities.Subscription.Name.webComparer,
                 $"Ha cambiado '{webData.Hyperlink}'.{Environment.NewLine}{webData.DataToSend}")
             {
                 SubscriptionId = webData.SubscriptionId,
@@ -104,7 +103,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
         /// <summary>
         /// Compares the current web content with the obtained string and returns the differences, if any.
         /// </summary>
-        static string? GetDifferencesOrNull(Libs.Core.Entities.WebData webData, string obtainedString)
+        static string? GetDifferencesOrNull(Libs.Infrastructure.Shared.Entities.WebData webData, string obtainedString)
         {
             if (string.IsNullOrWhiteSpace(obtainedString))
                 return null;
@@ -161,7 +160,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
             /// <summary>
             /// Determines whether the changes in the diff model should be ignored based on the web data's ignore criteria.
             /// </summary>
-            static bool ShouldIgnoreChanges(DiffPlex.DiffBuilder.Model.DiffPaneModel diffModel, Libs.Core.Entities.WebData webData)
+            static bool ShouldIgnoreChanges(DiffPlex.DiffBuilder.Model.DiffPaneModel diffModel, Libs.Infrastructure.Shared.Entities.WebData webData)
             {
                 if (!diffModel.HasDifferences)
                     return true;
@@ -183,7 +182,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
             /// <summary>
             /// Extracts the relevant data for email notifications from the web data and diff model.
             /// </summary>
-            static Dictionary<int, string> GetDataForMail(Libs.Core.Entities.WebData webData, DiffPlex.DiffBuilder.Model.DiffPaneModel DiffModel)
+            static Dictionary<int, string> GetDataForMail(Libs.Infrastructure.Shared.Entities.WebData webData, DiffPlex.DiffBuilder.Model.DiffPaneModel DiffModel)
             {
                 Dictionary<int, string> DataForMail = [with(DiffModel.Lines.Count)];
                 for (int RealLineIndex = 0; RealLineIndex < DiffModel.Lines.Count; RealLineIndex++)
@@ -243,7 +242,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
         }
     }
 
-    private async Task<string> GetContentAsync(Libs.Core.Entities.WebData webData, CancellationToken cancellationToken)
+    private async Task<string> GetContentAsync(Libs.Infrastructure.Shared.Entities.WebData webData, CancellationToken cancellationToken)
     {
         System.Text.StringBuilder ContentStringBuilder = new();
 
