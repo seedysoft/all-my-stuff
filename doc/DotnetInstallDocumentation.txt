@@ -87,7 +87,7 @@ dotnet workload update
 dotnet tool update -g --all
 dotnet tool update -g dotnet-ef
 # Keep .NET 8:
-dotnet tool install dotnet-ef -g --version 8.* --allow-downgrade
+# dotnet tool install dotnet-ef -g --version 8.* --allow-downgrade
 #
 #   ONLY WHEN SDK IS INSTALLED
 

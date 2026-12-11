@@ -2,11 +2,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
-using Seedysoft.Libs.Infrastructure.Extensions;
+using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Photo.ConsoleApp;
 
-public sealed class Program : Libs.Infrastructure.ProgramBase
+public sealed class Program : Libs.Infrastructure.Base.ProgramBase
 {
     [STAThread]
     public static async Task Main(string[] args)
@@ -36,7 +36,7 @@ public sealed class Program : Libs.Infrastructure.ProgramBase
 
             // Migrate and seed the database during startup. Must be synchronous.
             using (IServiceScope serviceScope = host.Services.CreateScope())
-                serviceScope.ServiceProvider.GetRequiredService<Lib.DbContexts.PhotoCtx>().Database.Migrate();
+                serviceScope.ServiceProvider.GetRequiredService<Lib.Data.PhotoCtx>().Database.Migrate();
 
             using CancellationTokenSource CancelTokenSource = new();
 

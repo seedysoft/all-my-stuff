@@ -1,6 +1,6 @@
 using ImageMagick;
 using Microsoft.EntityFrameworkCore;
-using Seedysoft.Libs.Infrastructure.Extensions;
+using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.BlazorWebApp.Server;
 
@@ -44,8 +44,9 @@ public class Program
 
         using (IServiceScope serviceScope = webApplication.Services.CreateScope())
         {
-            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>().Database.Migrate();
-            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.DbContexts.PhotoCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdentityCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoCtx>().Database.Migrate();
         }
 
         await webApplication.RunAsync();
@@ -53,9 +54,9 @@ public class Program
 
     private static WebApplicationBuilder CreateWebApplicationBuilder(string[] args)
     {
-        Libs.Infrastructure.ProgramBase.ObtainCommandLineArgs(args);
+        Libs.Infrastructure.Base.ProgramBase.ObtainCommandLineArgs(args);
 
-        if (Libs.Infrastructure.ProgramBase.Settings.AttachDebugger)
+        if (Libs.Infrastructure.Base.ProgramBase.Settings.AttachDebugger)
         {
             Console.WriteLine("Awaiting debugger connection...");
 
@@ -67,13 +68,13 @@ public class Program
 
         WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
 
-        _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.ProgramBase.Settings.Environment);
+        _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.Base.ProgramBase.Settings.Environment);
 
         // TODO         Learn how it works
-        //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.ProgramBase.Settings));
+        //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
 
         _ = webApplicationBuilder.AddAllMyDependencies();
-        Libs.Infrastructure.Dependencies.InfrastructureConfigurator.AddDbContexts(webApplicationBuilder);
+        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
         Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
 
         // Add services to the container.
@@ -107,7 +108,7 @@ public class Program
                 await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
 
         _ = webApplication.MapGet("/get-photo-tags",
-            static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
                 var tags = await photoCtx.Tags
                     .AsNoTracking()
@@ -119,7 +120,7 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photo-tags/{tagId:long}/photos",
-            static async (long tagId, Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (long tagId, Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
                 var photos = await photoCtx.Photos
                     .AsNoTracking()
@@ -133,7 +134,7 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photos",
-            static async (Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
                 List<Photo.Lib.Entities.Photo> photos = await photoCtx.PhotosWithTags
                     .AsNoTracking()
@@ -152,7 +153,7 @@ public class Program
             });
 
         _ = webApplication.MapPut("/get-photos/{photoId:long}",
-            static async (long photoId, Client.Models.PhotoUpdateRequest request, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Client.Models.PhotoUpdateRequest request, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
                 if (request.Year < 1
                     || string.IsNullOrWhiteSpace(request.FileName)
@@ -191,7 +192,7 @@ public class Program
             });
 
         _ = webApplication.MapDelete("/get-photos/{photoId:long}",
-            static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
             {
                 Photo.Lib.Entities.Photo? photo = await photoCtx.Photos
                     .FirstOrDefaultAsync(x => x.PhotoId == photoId, cancellationToken);
@@ -205,7 +206,7 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photo-thumbnail/{photoId:long}",
-            static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
                 string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
                 if (photoPath is null)
@@ -222,7 +223,7 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photo/{photoId:long}",
-            static async (long photoId, Photo.Lib.DbContexts.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
                 string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
 
@@ -234,7 +235,7 @@ public class Program
 
     private static async Task<string?> GetPhotoPathAsync(
         long photoId,
-        Photo.Lib.DbContexts.PhotoCtx photoCtx,
+        Photo.Lib.Data.PhotoCtx photoCtx,
         IConfiguration configuration,
         CancellationToken cancellationToken)
     {

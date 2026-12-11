@@ -1,11 +1,24 @@
 <Solution>
+  <Folder Name="/GasPrices/">
+    <Project Path="src/GasPrices/ConsoleApp/Seedysoft.GasPrices.ConsoleApp.csproj" />
+    <Project Path="src/GasPrices/Lib/Seedysoft.GasPrices.Lib.csproj" />
+    <Project Path="test/GasPrices/Lib.Tests/Seedysoft.GasPrices.Lib.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/" />
+  <Folder Name="/Infrastructure/Base/">
+    <Project Path="src/Libs/Infrastructure/Base/Seedysoft.Libs.Infrastructure.Base.csproj" />
+    <Project Path="test/Libs/Infrastructure.Tests/Shared/Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/Identity/">
+    <Project Path="src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/Shared/">
+    <Project Path="src/Libs/Infrastructure/Shared/Seedysoft.Libs.Infrastructure.Shared.csproj" />
+  </Folder>
   <Folder Name="/Libs/">
     <Project Path="src/Libs/BackgroundServices/Seedysoft.Libs.BackgroundServices.csproj" />
     <Project Path="src/Libs/Core/Seedysoft.Libs.Core.csproj" />
     <Project Path="src/Libs/Cryptography/Seedysoft.Libs.Cryptography.csproj" />
-    <Project Path="src/Libs/GasStationPrices.ConsoleApp/Seedysoft.Libs.GasStationPrices.ConsoleApp.csproj" />
-    <Project Path="src/Libs/GasStationPrices/Seedysoft.Libs.GasStationPrices.csproj" />
-    <Project Path="src/Libs/Infrastructure/Seedysoft.Libs.Infrastructure.csproj" />
     <Project Path="src/Libs/MapRazorClassLibrary/Seedysoft.Libs.MapRazorClassLibrary.csproj" />
     <Project Path="src/Libs/SmtpService/Seedysoft.Libs.SmtpService.csproj" />
     <Project Path="src/Libs/TelegramBot/Seedysoft.Libs.TelegramBot.csproj" />
@@ -13,8 +26,6 @@
     <Project Path="src/Libs/TuyaDeviceControl/Seedysoft.Libs.TuyaDeviceControl.csproj" />
     <Project Path="src/Libs/Update/Seedysoft.Libs.Update.csproj" />
     <Project Path="test/Libs/Cryptography.Tests/Seedysoft.Libs.Cryptography.Tests.csproj" />
-    <Project Path="test/Libs/GasStationPrices.Tests/Seedysoft.Libs.GasStationPrices.Tests.csproj" />
-    <Project Path="test/Libs/Infrastructure.Tests/Seedysoft.Libs.Infrastructure.Tests.csproj" />
     <Project Path="test/Libs/TelegramBot.Tests/Seedysoft.Libs.TelegramBot.Tests.csproj" />
     <Project Path="test/Libs/Travel.Tests/Seedysoft.Libs.Travel.Tests.csproj" />
     <Project Path="test/Libs/Update.Tests/Seedysoft.Libs.Update.Tests.csproj" />

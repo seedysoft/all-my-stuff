@@ -4,14 +4,14 @@ internal class Program
 {
     private static async Task Main(string[] args)
     {
-        var webAssemblyHostBuilder = Microsoft.AspNetCore.Components.WebAssembly.Hosting.WebAssemblyHostBuilder.CreateDefault(args);
+        var builder = Microsoft.AspNetCore.Components.WebAssembly.Hosting.WebAssemblyHostBuilder.CreateDefault(args);
+        _ = builder.Services.AddMudServices();
 
-        _ = webAssemblyHostBuilder.Services
-            .AddScoped(sp => new HttpClient { BaseAddress = new Uri(webAssemblyHostBuilder.HostEnvironment.BaseAddress) })
-            .AddMudServices()
-        ;
+        _ = builder.Services.AddAuthorizationCore();
+        _ = builder.Services.AddCascadingAuthenticationState();
+        _ = builder.Services.AddAuthenticationStateDeserialization();
 
-        await webAssemblyHostBuilder.Build().RunAsync()
-        ;
+        await builder.Build().RunAsync();
+
     }
 }

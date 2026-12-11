@@ -110,7 +110,7 @@ public partial class MapComponent
         }
     }
 
-    protected async Task OnMudToggleGroupValuesChangedAsync(IEnumerable<GasStationPrices.Constants.ProductoPetroliferoId> args)
+    protected async Task OnMudToggleGroupValuesChangedAsync(IEnumerable<GasPrices.Lib.Constants.ProductoPetroliferoId> args)
     {
         GasStationsQueryModel.PetroleumProductsSelectedIds = args;
         await LoadDataAsync();

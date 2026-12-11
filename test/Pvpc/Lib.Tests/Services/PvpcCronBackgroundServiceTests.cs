@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Seedysoft.Pvpc.Lib.Tests.Services;
 
-public sealed class PvpcCronBackgroundServiceTests : Libs.Infrastructure.Tests.InfrastructureTestBase, IDisposable
+public sealed class PvpcCronBackgroundServiceTests : Libs.Infrastructure.Shared.Tests.InfrastructureTestBase, IDisposable
 {
     private readonly Lib.Services.PvpcCronBackgroundService pvpcCronBackgroundService = default!;
-    private readonly Libs.Core.Entities.Pvpc[] Prices = default!;
+    private readonly Libs.Infrastructure.Shared.Entities.Pvpc[] Prices = default!;
     private readonly DateTimeOffset TimeToQuery = default!;
     private readonly decimal MinPriceAllowed = default!;
     private bool disposedValue;
@@ -37,7 +37,7 @@ public sealed class PvpcCronBackgroundServiceTests : Libs.Infrastructure.Tests.I
         TimeToQuery = DateTimeOffset.UtcNow;
         MinPriceAllowed = 0.07M;
         Prices = [.. Enumerable.Range(0, 24)
-            .Select(i => new Libs.Core.Entities.Pvpc(
+            .Select(i => new Libs.Infrastructure.Shared.Entities.Pvpc(
                 TimeToQuery.UtcDateTime.AddHours(i),
                 decimal.Divide(Random.Shared.Next(40_000, 220_000), 1_000M)))];
         Prices.Last(x => x.AtDateTimeOffset <= TimeToQuery).MWhPriceInEuros = 49M; // 0.049 KWhPriceInEuros

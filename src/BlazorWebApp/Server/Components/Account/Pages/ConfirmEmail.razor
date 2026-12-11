@@ -1,0 +1,14 @@
+﻿@page "/Account/ConfirmEmail"
+
+@using Microsoft.AspNetCore.Identity
+@using Seedysoft.Libs.Infrastructure.Identity.Entities
+
+@inject UserManager<AppUser> UserManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Confirm email</PageTitle>
+
+<h1>Confirm email</h1>
+<StatusMessage Message="@statusMessage" />
+
+

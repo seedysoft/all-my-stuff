@@ -18,7 +18,7 @@ internal sealed class TagEntityTypeConfiguration : IEntityTypeConfiguration<Enti
         _ = builder
             .Property(static x => x.TagGuid)
             .HasColumnType("BLOB")
-            .HasConversion(Libs.Infrastructure.ValueConverters.GuidBytes.GuidBytesValueConverter)
+            .HasConversion(Libs.Infrastructure.Base.ValueConverters.GuidBytes.GuidBytesValueConverter)
             .IsFixedLength();
 
         _ = builder

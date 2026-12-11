@@ -45,9 +45,9 @@ public sealed class TuyaManagerCronBackgroundService : Libs.BackgroundServices.C
 
         try
         {
-            Libs.Infrastructure.DbContexts.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.DbContexts.DbCtx>();
+            Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
 
-            Libs.Core.Entities.TuyaDevice[] Devices = await dbCtx.TuyaDevices.AsNoTracking().ToArrayAsync(stoppingToken);
+            Libs.Infrastructure.Shared.Entities.TuyaDevice[] Devices = await dbCtx.TuyaDevices.AsNoTracking().ToArrayAsync(stoppingToken);
 
             if (Devices.Length == 0)
             {
@@ -61,7 +61,7 @@ public sealed class TuyaManagerCronBackgroundService : Libs.BackgroundServices.C
             if (Logger.IsEnabled(LogLevel.Information))
                 Logger.LogInformation("Obtaining PVPCs from {dateToQueryDateTimeOffset} to {PlusDay}", dateToQueryDateTimeOffset, dateToQueryDateTimeOffset.AddDays(1));
 
-            Libs.Core.Entities.Pvpc[] PricesForDayPvpcs = await dbCtx.Pvpcs.AsNoTracking()
+            Libs.Infrastructure.Shared.Entities.Pvpc[] PricesForDayPvpcs = await dbCtx.Pvpcs.AsNoTracking()
                 .Where(x => x.AtDateTimeOffset >= dateToQueryDateTimeOffset)
                 .Where(x => x.AtDateTimeOffset < dateToQueryDateTimeOffset.AddDays(1))
                 .ToArrayAsync(stoppingToken);
@@ -72,7 +72,7 @@ public sealed class TuyaManagerCronBackgroundService : Libs.BackgroundServices.C
 
             for (int i = 0; i < Devices.Length; i++)
             {
-                Libs.Core.Entities.TuyaDevice tuyaDevice = Devices[i];
+                Libs.Infrastructure.Shared.Entities.TuyaDevice tuyaDevice = Devices[i];
                 var tuyaDeviceBase = tuyaDevice.ToTuyaDeviceBase();
                 //_ = tuyaDeviceBase.GetStatus();
 

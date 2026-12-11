@@ -48,6 +48,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="Extensions.MudBlazor.StaticInput" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
         <PackageReference Include="Microsoft.Extensions.DependencyModel" />
@@ -56,8 +57,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Libs\GasStationPrices\Seedysoft.Libs.GasStationPrices.csproj" />
-        <ProjectReference Include="..\..\Libs\Infrastructure\Seedysoft.Libs.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Identity\Seedysoft.Libs.Infrastructure.Identity.csproj" />
         <ProjectReference Include="..\..\Libs\Update\Seedysoft.Libs.Update.csproj" />
         <ProjectReference Include="..\..\Outbox\Lib\Seedysoft.Outbox.Lib.csproj" />
         <ProjectReference Include="..\..\Photo\Lib\Seedysoft.Photo.Lib.csproj" />

@@ -2,13 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Seedysoft.Photo.Lib.DbContexts;
 
 #nullable disable
 
 namespace Seedysoft.Photo.Lib.Migrations;
 
-[DbContext(typeof(PhotoCtx))]
+[DbContext(typeof(Data.PhotoCtx))]
 partial class PhotoCtxModelSnapshot : ModelSnapshot
 {
     // If you encounter a merge conflict in the line below, it means you need to

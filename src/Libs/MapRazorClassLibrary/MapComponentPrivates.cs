@@ -58,29 +58,29 @@ public partial class MapComponent
 
     [Inject] private ILogger<MapComponent> Logger { get; set; } = default!;
 
-    [Inject] private GasStationPrices.Services.GasStationPricesService GasStationPricesService { get; set; } = default!;
+    [Inject] private GasPrices.Lib.Services.GasPricesService GasPricesService { get; set; } = default!;
     [Inject] private Travel.Interfaces.IRoutingService RoutingService { get; set; } = default!;
 
     private readonly Travel.ViewModels.TravelQueryModelFluentValidator TravelQueryModelFluentValidator = new();
 
-    private GasStationPrices.ViewModels.GasStationsQueryModel GasStationsQueryModel { get; set; }
-        = GasStationPrices.ViewModels.GasStationsQueryModel.CreateDefault();
+    private GasPrices.Lib.ViewModels.GasStationsQueryModel GasStationsQueryModel { get; set; }
+        = GasPrices.Lib.ViewModels.GasStationsQueryModel.CreateDefault();
 
     private MapModels.Basic.LatLngBounds CurrentLatLngBounds = MapModels.Basic.LatLngBounds.Empty;
 
-    private GasStationPrices.Models.ProductLimits[] Prices { get; set; } =
-        [.. GasStationPrices.Models.Minetur.ProductoPetrolifero.Available.Select(static p => new GasStationPrices.Models.ProductLimits(p.IdProducto))];
+    private GasPrices.Lib.Models.ProductLimits[] Prices { get; set; } =
+        [.. GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available.Select(static p => new GasPrices.Lib.Models.ProductLimits(p.IdProducto))];
 
     private void SetPetroleumProductsSelectedIds(
-        System.Collections.Immutable.ImmutableSortedSet<GasStationPrices.Models.Minetur.ProductoPetrolifero>? fromWhat)
+        System.Collections.Immutable.ImmutableSortedSet<GasPrices.Lib.Models.Minetur.ProductoPetrolifero>? fromWhat)
         => GasStationsQueryModel.PetroleumProductsSelectedIds = [.. fromWhat?.Select(static x => x.IdProducto) ?? []];
 
-    private async Task<IReadOnlyList<GasStationPrices.ViewModels.GasStationModel>> LoadGasStationsAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel>> LoadGasStationsAsync(CancellationToken cancellationToken)
     {
         await ShowLoaderAsync();
 
-        IReadOnlyList<GasStationPrices.ViewModels.GasStationModel> gasStations = await
-            GasStationPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds());
+        IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations = await
+            GasPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds());
 
         if (gasStations.Count == 0)
         {
@@ -95,7 +95,7 @@ public partial class MapComponent
         return gasStations;
 
         async Task LoadGasStationDataIntoMapAsync(
-            IReadOnlyList<GasStationPrices.ViewModels.GasStationModel> gasStations,
+            IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations,
             CancellationToken cancellationToken)
         {
             for (int i = 0; i < gasStations.Count; i++)
@@ -103,9 +103,9 @@ public partial class MapComponent
                 if (cancellationToken.IsCancellationRequested)
                     break;
 
-                GasStationPrices.ViewModels.GasStationModel GasStation = gasStations[i];
+                GasPrices.Lib.ViewModels.GasStationModel GasStation = gasStations[i];
 
-                IReadOnlyList<(GasStationPrices.Constants.ProductoPetroliferoId IdProducto, decimal Value)> GasStationProducts =
+                IReadOnlyList<(GasPrices.Lib.Constants.ProductoPetroliferoId IdProducto, decimal Value)> GasStationProducts =
                     GasStation.AllProducts(GasStationsQueryModel.PetroleumProductsSelectedIds);
 
                 // TODO         Use colors, sizes, etc...
@@ -162,7 +162,7 @@ public partial class MapComponent
 
     private async Task LoadDataAsync()
     {
-        IReadOnlyList<GasStationPrices.ViewModels.GasStationModel> gasStations = await LoadGasStationsAsync(default);
+        IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations = await LoadGasStationsAsync(default);
         if (gasStations.Count == 0)
         {
             Array.ForEach(Prices, static x => x.SetPrices(null));
@@ -175,23 +175,23 @@ public partial class MapComponent
         }
     }
 
-    private async Task LoadProductsPricesAsync(IReadOnlyList<GasStationPrices.ViewModels.GasStationModel> gasStations)
+    private async Task LoadProductsPricesAsync(IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations)
     {
         await ShowLoaderAsync();
 
         // For each product, obtain min, average and max
-        GasStationPrices.Models.ProductLimits[] productLimits = [..
-            from p in GasStationPrices.Models.Minetur.ProductoPetrolifero.Available
+        GasPrices.Lib.Models.ProductLimits[] productLimits = [..
+            from p in GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available
             //where model.PetroleumProductsSelectedIds.Contains(p.IdProducto)
             let v = gasStations.Select(x => x.GetProdById(p.IdProducto))//.Where(x => x.HasValue)
-            select new GasStationPrices.Models.ProductLimits(
+            select new GasPrices.Lib.Models.ProductLimits(
                 p.IdProducto,
                 v?.Min(),
                 v?.Average(),
                 v?.Max()
             )];
 
-        foreach (GasStationPrices.Models.ProductLimits item in Prices)
+        foreach (GasPrices.Lib.Models.ProductLimits item in Prices)
             item.SetPrices(productLimits.FirstOrDefault(x => x.IdP == item.IdP));
 
         await HideLoaderAsync();
@@ -319,8 +319,8 @@ public partial class MapComponent
     {
         if (MapModule is not null)
         {
-            GasStationPrices.ViewModels.GasStationModel? GasStation =
-                await GasStationPricesService.GetGasStationAsync(args.ToLocation());
+            GasPrices.Lib.ViewModels.GasStationModel? GasStation =
+                await GasPricesService.GetGasStationAsync(args.ToLocation());
             if (GasStation is not null)
             {
                 try
@@ -333,7 +333,7 @@ public partial class MapComponent
             }
         }
 
-        string BuildPopupContent(GasStationPrices.ViewModels.GasStationModel GasStation)
+        string BuildPopupContent(GasPrices.Lib.ViewModels.GasStationModel GasStation)
         {
             // TODO                                                                 Include a link to Gas Station location
             System.Text.StringBuilder popupContent = new();
@@ -345,10 +345,10 @@ public partial class MapComponent
                 .Append("<div class='divTable'>")
                 .Append("<div class='divTableBody'>");
 
-            foreach (GasStationPrices.Constants.ProductoPetroliferoId item in GasStationsQueryModel.PetroleumProductsSelectedIds)
+            foreach (GasPrices.Lib.Constants.ProductoPetroliferoId item in GasStationsQueryModel.PetroleumProductsSelectedIds)
             {
-                GasStationPrices.Models.Minetur.ProductoPetrolifero productoPetrolifero =
-                    GasStationPrices.Models.Minetur.ProductoPetrolifero.Available.First(x => x.IdProducto == item);
+                GasPrices.Lib.Models.Minetur.ProductoPetrolifero productoPetrolifero =
+                    GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available.First(x => x.IdProducto == item);
 
                 decimal? GasVal = GasStation.GetProdById(productoPetrolifero.IdProducto);
                 if (!GasVal.HasValue)
@@ -356,7 +356,7 @@ public partial class MapComponent
 
 #pragma warning disable IDE0045 // Convert to conditional expression
                 string CssClass;
-                GasStationPrices.Models.ProductLimits? productLimits =
+                GasPrices.Lib.Models.ProductLimits? productLimits =
                     Prices.FirstOrDefault(p => p.IdP == productoPetrolifero.IdProducto);
                 if (GasVal.Value == (productLimits?.Min ?? decimal.Zero))
                     CssClass = "bgVerde";

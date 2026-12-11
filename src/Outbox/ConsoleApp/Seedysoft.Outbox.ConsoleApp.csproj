@@ -15,7 +15,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Libs\Infrastructure\Seedysoft.Libs.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Base\Seedysoft.Libs.Infrastructure.Base.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Identity\Seedysoft.Libs.Infrastructure.Identity.csproj" />
+        <ProjectReference Include="..\..\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
         <ProjectReference Include="..\..\Libs\SmtpService\Seedysoft.Libs.SmtpService.csproj" />
         <ProjectReference Include="..\Lib\Seedysoft.Outbox.Lib.csproj" />
     </ItemGroup>

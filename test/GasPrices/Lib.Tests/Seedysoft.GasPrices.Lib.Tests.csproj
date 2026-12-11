@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <IsTestProject>true</IsTestProject>
+        <OutputType>Exe</OutputType>
+        <UseTestingPlatform>true</UseTestingPlatform>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="TUnit" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\..\src\GasPrices\Lib\Seedysoft.GasPrices.Lib.csproj" />
+      <ProjectReference Include="..\..\Libs\Infrastructure.Tests\Shared\Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
+    </ItemGroup>
+</Project>

@@ -27,10 +27,7 @@ $version=(Get-Date).ToUniversalTime().ToString("yy.Mdd.Hmm.ss")
 
 Remove-Item -Path "$PublishDirectory*" -Recurse
 
-# export DOTNET_ENVIRONMENT=Development ;
-# /mnt/st/linux-x64/Seedysoft.Libs.GasStationPrices.ConsoleApp ;
-
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\Libs\GasStationPrices.ConsoleApp\Seedysoft.Libs.GasStationPrices.ConsoleApp.csproj"
+$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\GasPrices\ConsoleApp\Seedysoft.GasPrices.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
 $ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\Outbox\ConsoleApp\Seedysoft.Outbox.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
@@ -48,10 +45,10 @@ robocopy $PublishDirectory \\raspberrypi4\rp_st\Seedysoft\linux-arm64\	/MIR /MT 
 
 # version="$(date --utc +'%y.%-m%d.%-H%M.%-S')"
 
-# dotnet publish /mnt/wd/_prog/seedysoft/all-my-stuff/Seedysoft.Test.sln -p:PublishDir=/mnt/st/Seedysoft/linux-arm64/ -c $Configuration -r linux-arm64 -p:BlazorCacheBootResources=false -p:AssemblyVersion=$version --sc ;
+# dotnet publish /mnt/wd/_prog/seedysoft/all-my-stuff/Seedysoft.Test.slnx -p:PublishDir=/mnt/st/Seedysoft/linux-arm64/ -c $Configuration -r linux-arm64 -p:BlazorCacheBootResources=false -p:AssemblyVersion=$version --sc ;
 # cd /mnt/st/Seedysoft/linux-arm64 ;
 
-# dotnet publish /mnt/wd/_prog/seedysoft/all-my-stuff/Seedysoft.Test.sln -p:PublishDir=/mnt/st/Seedysoft/win-x64/ -c $Configuration -r win-x64 -p:BlazorCacheBootResources=false -p:AssemblyVersion=$version --sc ;
+# dotnet publish /mnt/wd/_prog/seedysoft/all-my-stuff/Seedysoft.Test.slnx -p:PublishDir=/mnt/st/Seedysoft/win-x64/ -c $Configuration -r win-x64 -p:BlazorCacheBootResources=false -p:AssemblyVersion=$version --sc ;
 
 # Para ver errores podemos añadir --verbosity
 

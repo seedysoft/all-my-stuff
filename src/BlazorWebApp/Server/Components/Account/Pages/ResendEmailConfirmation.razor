@@ -1,0 +1,34 @@
+﻿@page "/Account/ResendEmailConfirmation"
+
+@using Microsoft.AspNetCore.Identity
+@using Seedysoft.Libs.Infrastructure.Identity.Entities
+
+@inject UserManager<AppUser> UserManager
+@inject IEmailSender<AppUser> EmailSender
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Resend email confirmation</PageTitle>
+
+<MudText Typo="Typo.h3" GutterBottom="true">Resend email confirmation</MudText>
+
+<MudText Typo="Typo.body1" GutterBottom="true">Enter your email.</MudText>
+
+<StatusMessage Message="@message" />
+
+<EditForm Model="Input" FormName="resend-email-confirmation" OnValidSubmit="OnValidSubmitAsync" method="post">
+    <DataAnnotationsValidator />
+
+    <MudGrid>
+        <MudItem md="12">
+            <MudStaticTextField For="@(() => Input.Email)" @bind-Value="Input.Email"
+                                Label="Email" Placeholder="name@example.com"
+                                UserAttributes="@(new() { { "autocomplete", "username" }, { "aria-required", "true" } } )" />
+        </MudItem>
+        <MudItem md="12">
+            <MudStaticButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" FormAction="FormAction.Submit">Resend</MudStaticButton>
+        </MudItem>
+    </MudGrid>
+</EditForm>
+
+
