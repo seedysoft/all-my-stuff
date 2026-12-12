@@ -2,7 +2,7 @@
 
 namespace Seedysoft.Photo.Lib.Data;
 
-public partial class PhotoCtx : DbContext
+public sealed partial class PhotoCtx : DbContext
 {
     private PhotoCtx() : base() { }
     public PhotoCtx(DbContextOptions<PhotoCtx> options) : base(options) { }

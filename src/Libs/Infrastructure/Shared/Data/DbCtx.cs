@@ -2,7 +2,7 @@
 
 namespace Seedysoft.Libs.Infrastructure.Shared.Data;
 
-public partial class DbCtx : DbContext
+public sealed partial class DbCtx : DbContext
 {
     private DbCtx() : base() => ChangeTracker?.LazyLoadingEnabled = false;
     public DbCtx(DbContextOptions<DbCtx> options) : base(options) => ChangeTracker?.LazyLoadingEnabled = false;

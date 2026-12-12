@@ -32,7 +32,7 @@ public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.Confi
         SQLitePCL.Batteries.Init();
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "There is already a discard in methods")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "A discard has already been declared in the methods")]
     public static DbContextOptionsBuilder<Data.IdentityCtx> ConfigureIdentityCtxContextOptionsBuilder(
         DbContextOptionsBuilder<Data.IdentityCtx> dbContextOptionsBuilder)
     {

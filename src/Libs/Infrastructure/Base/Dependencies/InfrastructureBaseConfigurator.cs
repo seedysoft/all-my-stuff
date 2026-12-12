@@ -70,7 +70,8 @@ public sealed class InfrastructureBaseConfigurator : Core.Dependencies.Configura
     }
 
 #if DEBUG
-    public static DbContextOptionsBuilder<T> ConfigureDb<T>(DbContextOptionsBuilder<T>? optionsBuilder, string databasePath) where T : DbContext
+    public static DbContextOptionsBuilder<T> ConfigureDb<T>(DbContextOptionsBuilder<T>? optionsBuilder, string databasePath)
+        where T : DbContext
     {
         optionsBuilder ??= new();
 

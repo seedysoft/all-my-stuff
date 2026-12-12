@@ -2,18 +2,51 @@
 
 namespace Seedysoft.Photo.Lib.Data;
 
-public partial class PhotoCtx : DbContext
+public partial class PhotoCtx : Libs.Infrastructure.Base.Interfaces.ISaveChangesDbContext
 {
-    public Entities.Tag NoGeoLocationTag
-    {
-        get
-        {
-            field ??= Tags.First(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
+    public Entities.Tag NoGeoLocationTag => field ??= Tags.First(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
 
-            return field;
+    public override int SaveChanges() => SaveChanges(true);
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        int Retries = 2;
+
+        while (Retries > 0)
+        {
+            try
+            {
+                return base.SaveChanges(acceptAllChangesOnSuccess);
+            }
+            catch (DbUpdateException dbEx) when (dbEx.InnerException is Microsoft.Data.Sqlite.SqliteException se && se.SqliteErrorCode == 5)
+            {
+                Retries--;
+            }
         }
+
+        return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => SaveChangesAsync(true, cancellationToken);
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        int Retries = 2;
+
+        while (Retries > 0)
+        {
+            try
+            {
+                return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            }
+            catch (DbUpdateException dbEx) when (dbEx.InnerException is Microsoft.Data.Sqlite.SqliteException se && se.SqliteErrorCode == 5)
+            {
+                Retries--;
+            }
+        }
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    // Method Sample:
     //public async Task<Core.Entities.Subscriber?> GetSubscriberWithSubscriptionsAsync(long telegramUserId, CancellationToken cancellationToken)
     //{
     //    return await Subscribers
