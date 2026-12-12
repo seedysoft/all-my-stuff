@@ -16,7 +16,7 @@ public partial class ResetPassword
     [SupplyParameterFromQuery]
     private string? Code { get; set; }
 
-    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(static error => error.Description))}";
 
     protected override void OnInitialized()
     {

@@ -18,7 +18,7 @@ public partial class Register
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
 
-    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(static error => error.Description))}";
 
     protected override void OnInitialized() => Input ??= new();
 

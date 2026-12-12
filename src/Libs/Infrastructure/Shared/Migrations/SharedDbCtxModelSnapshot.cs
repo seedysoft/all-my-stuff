@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Seedysoft.Libs.Infrastructure.Shared.Migrations;
 
-[DbContext(typeof(Shared.Data.DbCtx))]
-partial class DbCtxModelSnapshot : ModelSnapshot
+[DbContext(typeof(Shared.Data.SharedDbCtx))]
+partial class SharedDbCtxModelSnapshot : ModelSnapshot
 {
     protected override void BuildModel(ModelBuilder modelBuilder)
     {

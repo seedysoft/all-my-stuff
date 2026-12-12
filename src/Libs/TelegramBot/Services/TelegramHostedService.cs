@@ -71,8 +71,12 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         Settings.CurrentBot.SetMe(await LocalTelegramBotClient.GetMe(stoppingToken));
 
         if (myCommands is not null)
+        {
             //TelegramBotClient.DeleteMyCommandsAsync
-            await LocalTelegramBotClient.SetMyCommands(commands: myCommands, cancellationToken: stoppingToken);
+            await LocalTelegramBotClient.SetMyCommands(
+                commands: myCommands,
+                cancellationToken: stoppingToken);
+        }
 
         // StartReceiving does not block the caller thread. Receiving is done on the ThreadPool.
         ReceiverOptions OptionsReceiver = new()
@@ -235,11 +239,11 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private static async Task<Infrastructure.Shared.Entities.Subscriber> SubscriberWithSubscriptionsGetOrCreateAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         User user,
         CancellationToken cancellationToken)
     {
-        Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(user.Id, cancellationToken);
+        Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await sharedDbCtx.GetSubscriberWithSubscriptionsAsync(user.Id, cancellationToken);
         if (SubscriberWithSubscriptions is null)
         {
             SubscriberWithSubscriptions = new Infrastructure.Shared.Entities.Subscriber()
@@ -247,7 +251,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
                 Firstname = user.Username ?? user.FirstName,
                 TelegramUserId = user.Id,
             };
-            _ = await dbCtx.Subscribers.AddAsync(SubscriberWithSubscriptions, cancellationToken);
+            _ = await sharedDbCtx.Subscribers.AddAsync(SubscriberWithSubscriptions, cancellationToken);
         }
 
         return SubscriberWithSubscriptions;
@@ -289,23 +293,23 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
 
         async Task<string?> ParseResponseTextAsync(CallbackQuery callbackQuery, CancellationToken cancellationToken)
         {
-            await SubscriberSetEmailAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.DbCtx>(), callbackQuery.Message!, null, cancellationToken);
+            await SubscriberSetEmailAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.SharedDbCtx>(), callbackQuery.Message!, null, cancellationToken);
 
             return "Se ha borrado su correo electrónico";
         }
     }
 
     private static async Task SubscriberSetEmailAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         System.Net.Mail.MailAddress? mailAddress,
         CancellationToken cancellationToken)
     {
-        Infrastructure.Shared.Entities.Subscriber TheSubscriber = await SubscriberWithSubscriptionsGetOrCreateAsync(dbCtx, message.From!, cancellationToken);
+        Infrastructure.Shared.Entities.Subscriber TheSubscriber = await SubscriberWithSubscriptionsGetOrCreateAsync(sharedDbCtx, message.From!, cancellationToken);
 
         TheSubscriber.MailAddress = mailAddress?.Address;
 
-        _ = await dbCtx.SaveChangesAsync(cancellationToken);
+        _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
     }
 
     private async Task BotOnChosenInlineResultReceivedAsync(
@@ -412,11 +416,11 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         if (FirstWordReceived.StartsWith('/') &&
             Enum.TryParse(FirstWordReceived[1..].ToLowerInvariant(), out Enums.BotActionName ReceivedCommand))
         {
-            await ManageCommandReceivedAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.DbCtx>(), message, ReceivedCommand, cancellationToken);
+            await ManageCommandReceivedAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.SharedDbCtx>(), message, ReceivedCommand, cancellationToken);
         }
         else if (FirstWordReceived.StartsWith("http", StringComparison.InvariantCultureIgnoreCase))
         {
-            await ManageNewSubscriptionAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.DbCtx>(), message, FirstWordReceived, cancellationToken);
+            await ManageNewSubscriptionAsync(ServiceProvider.GetRequiredService<Infrastructure.Shared.Data.SharedDbCtx>(), message, FirstWordReceived, cancellationToken);
         }
         else
         {
@@ -425,7 +429,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task<Message> PvpcGetAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
@@ -446,7 +450,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         await ServiceProvider.GetRequiredService<Pvpc.Lib.Services.PvpcCronBackgroundService>()
             .GetPvpcFromReeForDateAsync(dateTimeToObtain, cancellationToken);
 
-        Infrastructure.Shared.Entities.Pvpc[]? Prices = await dbCtx.Pvpcs.AsNoTracking()
+        Infrastructure.Shared.Entities.Pvpc[]? Prices = await sharedDbCtx.Pvpcs.AsNoTracking()
             .Where(x => x.AtDateTimeOffset >= dateTimeToObtain)
             .Where(x => x.AtDateTimeOffset < dateTimeToObtain.AddDays(1))
             .ToArrayAsync(cancellationToken);
@@ -459,7 +463,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task<Message> MailSetAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
@@ -479,7 +483,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         {
             // TODO         MailSetAsync
             long TelegramUserId = message.From!.Id;
-            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
+            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await sharedDbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
             if (SubscriberWithSubscriptions is null)
                 return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
@@ -492,7 +496,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
             //{
             //    _ = SubscriberWithSubscriptions.Subscriptions.Remove(Subscription);
 
-            //    _ = await dbCtx.SaveChangesAsync(cancellationToken);
+            //    _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
 
             ResponseText = $"Usted se ha dado de baja correctamente";
             //}
@@ -502,13 +506,13 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task<Message> MailShowAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
         long TelegramUserId = message.From!.Id;
 
-        Infrastructure.Shared.Entities.Subscriber? Subscriber = await dbCtx.Subscribers.FirstOrDefaultAsync(x => x.TelegramUserId == TelegramUserId, cancellationToken);
+        Infrastructure.Shared.Entities.Subscriber? Subscriber = await sharedDbCtx.Subscribers.FirstOrDefaultAsync(x => x.TelegramUserId == TelegramUserId, cancellationToken);
 
         if (Subscriber is null)
             return await MessageSendUsageAsync(message.Chat.Id, cancellationToken);
@@ -519,25 +523,25 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task ManageCommandReceivedAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         Enums.BotActionName receivedCommand,
         CancellationToken cancellationToken)
     {
         Task<Message> NextAction = receivedCommand switch
         {
-            Enums.BotActionName.start => StartAsync(dbCtx, message, cancellationToken),
+            Enums.BotActionName.start => StartAsync(sharedDbCtx, message, cancellationToken),
             Enums.BotActionName.version => ShowVersionAsync(message, cancellationToken),
 
-            Enums.BotActionName.email_show => MailShowAsync(dbCtx, message, cancellationToken),
-            Enums.BotActionName.email_edit => MailSetAsync(dbCtx, message, cancellationToken),
+            Enums.BotActionName.email_show => MailShowAsync(sharedDbCtx, message, cancellationToken),
+            Enums.BotActionName.email_edit => MailSetAsync(sharedDbCtx, message, cancellationToken),
 
-            Enums.BotActionName.pvpc_fill => PvpcGetAsync(dbCtx, message, cancellationToken),
+            Enums.BotActionName.pvpc_fill => PvpcGetAsync(sharedDbCtx, message, cancellationToken),
 
-            Enums.BotActionName.amaz_find => AmazFindAsync(dbCtx, message, cancellationToken),
+            Enums.BotActionName.amaz_find => AmazFindAsync(sharedDbCtx, message, cancellationToken),
 
-            Enums.BotActionName.subs_list => SubscriptionsListAsync(dbCtx, message, cancellationToken),
-            Enums.BotActionName.subs_quit => UnsubscribeAsync(dbCtx, message, cancellationToken),
+            Enums.BotActionName.subs_list => SubscriptionsListAsync(sharedDbCtx, message, cancellationToken),
+            Enums.BotActionName.subs_quit => UnsubscribeAsync(sharedDbCtx, message, cancellationToken),
 
             _ => MessageSendUsageAsync(message.Chat.Id, cancellationToken)
         };
@@ -549,7 +553,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private Task<Message> AmazFindAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
@@ -559,35 +563,35 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task ManageNewSubscriptionAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         string FirstWordReceived,
         CancellationToken cancellationToken)
     {
         long SenderChatId = message.Chat.Id;
 
-        Infrastructure.Shared.Entities.WebData? webData = await dbCtx.WebDatas.FirstOrDefaultAsync(x => x.WebUrl == FirstWordReceived, cancellationToken);
+        Infrastructure.Shared.Entities.WebData? webData = await sharedDbCtx.WebDatas.FirstOrDefaultAsync(x => x.WebUrl == FirstWordReceived, cancellationToken);
         if (webData is null)
         {
             webData = new Infrastructure.Shared.Entities.WebData(FirstWordReceived, $"{Core.Constants.Strings.TextForNewSubscription}{message.Date}");
-            _ = await dbCtx.WebDatas.AddAsync(webData, cancellationToken);
+            _ = await sharedDbCtx.WebDatas.AddAsync(webData, cancellationToken);
 
             _ = await MessageSendSimpleTextAsync(SenderChatId, "Añadida URL para seguimiento", cancellationToken);
         }
 
-        _ = await dbCtx.SaveChangesAsync(cancellationToken);
+        _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
 
-        Infrastructure.Shared.Entities.Subscriber TheSubscriber = await SubscriberWithSubscriptionsGetOrCreateAsync(dbCtx, message.From!, cancellationToken);
-        if (dbCtx.ChangeTracker.Entries().FirstOrDefault(x => x.Entity == TheSubscriber)?.State == EntityState.Added)
+        Infrastructure.Shared.Entities.Subscriber TheSubscriber = await SubscriberWithSubscriptionsGetOrCreateAsync(sharedDbCtx, message.From!, cancellationToken);
+        if (sharedDbCtx.ChangeTracker.Entries().FirstOrDefault(x => x.Entity == TheSubscriber)?.State == EntityState.Added)
             _ = await MessageSendSimpleTextAsync(SenderChatId, "Gracias por usar este bot", cancellationToken);
 
         Infrastructure.Shared.Entities.Subscription? TheSubscription =
-            await dbCtx.Subscriptions
+            await sharedDbCtx.Subscriptions
             .FirstOrDefaultAsync(x => x.SubscriptionId == webData.SubscriptionId && x.SubscriptionName == Infrastructure.Shared.Entities.Subscription.Name.webComparer, cancellationToken);
         if (TheSubscription is null)
         {
             TheSubscription = new Infrastructure.Shared.Entities.Subscription(Infrastructure.Shared.Entities.Subscription.Name.webComparer) { SubscriptionId = webData.SubscriptionId };
-            _ = await dbCtx.Subscriptions.AddAsync(TheSubscription, cancellationToken);
+            _ = await sharedDbCtx.Subscriptions.AddAsync(TheSubscription, cancellationToken);
         }
 
         if (!TheSubscriber!.Subscriptions.Any(x => x.SubscriptionId == webData.SubscriptionId))
@@ -601,7 +605,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
             _ = await MessageSendSimpleTextAsync(SenderChatId, "Usted ya está recibiendo actualizaciones", cancellationToken);
         }
 
-        _ = await dbCtx.SaveChangesAsync(cancellationToken);
+        _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
     }
 
     private async Task ManageNoCommandReceivedAsync(
@@ -624,7 +628,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
             cancellationToken: cancellationToken);
 
     private async Task<Message> StartAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
@@ -632,7 +636,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         if (data.Length < 2 || !System.Net.Mail.MailAddress.TryCreate(data[1], out System.Net.Mail.MailAddress? mailAddress))
             mailAddress = null;
 
-        await SubscriberSetEmailAsync(dbCtx, message, mailAddress, cancellationToken);
+        await SubscriberSetEmailAsync(sharedDbCtx, message, mailAddress, cancellationToken);
 
         string responseText = $"Bienvenid@ {message.From!.Username ?? message.From!.FirstName}";
 
@@ -640,13 +644,13 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task<Message> SubscriptionsListAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
         long TelegramUserId = message.From!.Id;
 
-        string[]? Subscriptions = await SubscriberGetWebUrlsAsync(dbCtx, TelegramUserId, cancellationToken);
+        string[]? Subscriptions = await SubscriberGetWebUrlsAsync(sharedDbCtx, TelegramUserId, cancellationToken);
         if (Subscriptions is null)
             return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
@@ -657,15 +661,15 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         return await MessageSendTextAsync(TelegramUserId, TextToSend, null, cancellationToken);
 
         static async Task<string[]?> SubscriberGetWebUrlsAsync(
-            Infrastructure.Shared.Data.DbCtx dbCtx,
+            Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
             long telegramUserId,
             CancellationToken cancellationToken)
         {
-            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(telegramUserId, cancellationToken);
+            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await sharedDbCtx.GetSubscriberWithSubscriptionsAsync(telegramUserId, cancellationToken);
             if (SubscriberWithSubscriptions is null)
                 return null;
 
-            string[]? WebUrls = await dbCtx.WebDatas
+            string[]? WebUrls = await sharedDbCtx.WebDatas
                 .Where(x => SubscriberWithSubscriptions.Subscriptions.Select(y => y.SubscriptionId).Contains(x.SubscriptionId))
                 .OrderBy(x => x.SubscriptionId)
                 .Select(x => $"{x.SubscriptionId} ({x.WebUrl})")
@@ -690,7 +694,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
     }
 
     private async Task<Message> UnsubscribeAsync(
-        Infrastructure.Shared.Data.DbCtx dbCtx,
+        Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx,
         Message message,
         CancellationToken cancellationToken)
     {
@@ -704,7 +708,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
         else
         {
             long TelegramUserId = message.From!.Id;
-            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await dbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
+            Infrastructure.Shared.Entities.Subscriber? SubscriberWithSubscriptions = await sharedDbCtx.GetSubscriberWithSubscriptionsAsync(TelegramUserId, cancellationToken);
             if (SubscriberWithSubscriptions is null)
                 return await MessageSendUsageAsync(TelegramUserId, cancellationToken);
 
@@ -717,7 +721,7 @@ public class TelegramHostedService : Core.NonBackgroundServiceBase, Microsoft.Ex
             {
                 _ = SubscriberWithSubscriptions.Subscriptions.Remove(Subscription);
 
-                _ = await dbCtx.SaveChangesAsync(cancellationToken);
+                _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
 
                 ResponseText = $"Usted se ha dado de baja correctamente";
             }

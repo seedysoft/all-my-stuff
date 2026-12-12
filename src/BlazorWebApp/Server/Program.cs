@@ -1,5 +1,6 @@
 using ImageMagick;
 using Microsoft.EntityFrameworkCore;
+using Seedysoft.BlazorWebApp.Server.Components.Account;
 using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.BlazorWebApp.Server;
@@ -14,21 +15,13 @@ public class Program
         WebApplication webApplication = webApplicationBuilder.Build();
 
         // Configure the HTTP request pipeline.
-        if (!webApplication.Environment.IsDevelopment())
-            _ = webApplication.UseExceptionHandler("/Error");
+        _ = webApplication.Environment.IsDevelopment()
+            ? webApplication.UseMigrationsEndPoint()
+            : webApplication.UseExceptionHandler("/Error");
 
-        // https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/security-considerations?view=aspnetcore-10.0#security-checklist
-        _ = webApplication.UseHostFiltering();      // Validate Host header
-        // Try to use a reverse proxy
-        //_ = webApplication.UseHttpsRedirection();   // Redirect HTTP -> HTTPS
-        //_ = webApplication.UseHsts();               // Add Strict-Transport-Security
-        //_ = webApplication.UseCors();               // CORS (if needed)
-        //_ = webApplication.UseAuthentication();
-        //_ = webApplication.UseAuthorization();
+        _ = webApplication.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
-        _ = webApplication
-            .UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true)
-            .UseAntiforgery();
+        _ = webApplication.UseAntiforgery();
 
         _ = webApplication.MapStaticAssets();
 
@@ -40,13 +33,16 @@ public class Program
                 typeof(Client._Imports).Assembly,
             ]);
 
+        // Add additional endpoints required by the Identity /Account Razor components.
+        _ = webApplication.MapAdditionalIdentityEndpoints();
+
         ConfigureMaps(webApplication);
 
         using (IServiceScope serviceScope = webApplication.Services.CreateScope())
         {
-            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdentityCtx>().Database.Migrate();
-            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>().Database.Migrate();
-            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdDbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
         }
 
         await webApplication.RunAsync();
@@ -74,6 +70,7 @@ public class Program
         //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
 
         _ = webApplicationBuilder.AddAllMyDependencies();
+        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
         Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
         Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
 
@@ -108,9 +105,9 @@ public class Program
                 await pvpcCronBackgroundService.GetPvpc(DateTimeOffset.Now));
 
         _ = webApplication.MapGet("/get-photo-tags",
-            static async (Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (Photo.Lib.Data.PhotoDbCtx photoDbCtx, CancellationToken cancellationToken) =>
             {
-                var tags = await photoCtx.Tags
+                var tags = await photoDbCtx.Tags
                     .AsNoTracking()
                     .OrderBy(static tag => tag.Text)
                     .Select(static tag => new { tag.TagId, tag.Text, PhotoCount = tag.Photos.Count })
@@ -120,9 +117,9 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photo-tags/{tagId:long}/photos",
-            static async (long tagId, Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (long tagId, Photo.Lib.Data.PhotoDbCtx photoDbCtx, CancellationToken cancellationToken) =>
             {
-                var photos = await photoCtx.Photos
+                var photos = await photoDbCtx.Photos
                     .AsNoTracking()
                     .Where(photo => photo.Tags.Any(tag => tag.TagId == tagId))
                     .OrderByDescending(static photo => photo.Year)
@@ -134,9 +131,10 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photos",
-            static async (Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (Photo.Lib.Data.PhotoDbCtx photoDbCtx, CancellationToken cancellationToken) =>
             {
-                List<Photo.Lib.Entities.Photo> photos = await photoCtx.PhotosWithTags
+                List<Photo.Lib.Entities.Photo> photos = await photoDbCtx.Photos
+                    .Include(x => x.Tags)
                     .AsNoTracking()
                     .OrderByDescending(static photo => photo.Year)
                     .ThenBy(static photo => photo.FileName)
@@ -153,7 +151,7 @@ public class Program
             });
 
         _ = webApplication.MapPut("/get-photos/{photoId:long}",
-            static async (long photoId, Client.Models.PhotoUpdateRequest request, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Client.Models.PhotoUpdateRequest request, Photo.Lib.Data.PhotoDbCtx photoDbCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
                 if (request.Year < 1
                     || string.IsNullOrWhiteSpace(request.FileName)
@@ -167,13 +165,14 @@ public class Program
                     return Results.BadRequest();
                 }
 
-                Photo.Lib.Entities.Photo? photo = await photoCtx.PhotosWithTags
+                Photo.Lib.Entities.Photo? photo = await photoDbCtx.Photos
+                    .Include(x => x.Tags)
                     .FirstOrDefaultAsync(x => x.PhotoId == photoId, cancellationToken);
                 if (photo is null)
                     return Results.NotFound();
 
                 var requestedTagTexts = request.Tags.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                List<Photo.Lib.Entities.Tag> tags = await photoCtx.Tags
+                List<Photo.Lib.Entities.Tag> tags = await photoDbCtx.Tags
                     .Where(tag => requestedTagTexts.Contains(tag.Text))
                     .ToListAsync(cancellationToken);
 
@@ -186,29 +185,29 @@ public class Program
                 foreach (Photo.Lib.Entities.Tag tag in tags)
                     photo.Tags.Add(tag);
 
-                _ = await photoCtx.SaveChangesAsync(cancellationToken);
+                _ = await photoDbCtx.SaveChangesAsync(cancellationToken);
 
                 return Results.NoContent();
             });
 
         _ = webApplication.MapDelete("/get-photos/{photoId:long}",
-            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoDbCtx photoDbCtx, CancellationToken cancellationToken) =>
             {
-                Photo.Lib.Entities.Photo? photo = await photoCtx.Photos
+                Photo.Lib.Entities.Photo? photo = await photoDbCtx.Photos
                     .FirstOrDefaultAsync(x => x.PhotoId == photoId, cancellationToken);
                 if (photo is null)
                     return Results.NotFound();
 
-                _ = photoCtx.Photos.Remove(photo);
-                _ = await photoCtx.SaveChangesAsync(cancellationToken);
+                _ = photoDbCtx.Photos.Remove(photo);
+                _ = await photoDbCtx.SaveChangesAsync(cancellationToken);
 
                 return Results.NoContent();
             });
 
         _ = webApplication.MapGet("/get-photo-thumbnail/{photoId:long}",
-            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoDbCtx photoDbCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
-                string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
+                string? photoPath = await GetPhotoPathAsync(photoId, photoDbCtx, configuration, cancellationToken);
                 if (photoPath is null)
                     return Results.NotFound();
 
@@ -223,9 +222,9 @@ public class Program
             });
 
         _ = webApplication.MapGet("/get-photo/{photoId:long}",
-            static async (long photoId, Photo.Lib.Data.PhotoCtx photoCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
+            static async (long photoId, Photo.Lib.Data.PhotoDbCtx photoDbCtx, IConfiguration configuration, CancellationToken cancellationToken) =>
             {
-                string? photoPath = await GetPhotoPathAsync(photoId, photoCtx, configuration, cancellationToken);
+                string? photoPath = await GetPhotoPathAsync(photoId, photoDbCtx, configuration, cancellationToken);
 
                 return photoPath is null
                     ? Results.NotFound()
@@ -235,11 +234,11 @@ public class Program
 
     private static async Task<string?> GetPhotoPathAsync(
         long photoId,
-        Photo.Lib.Data.PhotoCtx photoCtx,
+        Photo.Lib.Data.PhotoDbCtx photoDbCtx,
         IConfiguration configuration,
         CancellationToken cancellationToken)
     {
-        var photo = await photoCtx.Photos
+        var photo = await photoDbCtx.Photos
             .AsNoTracking()
             .Where(photo => photo.PhotoId == photoId)
             .Select(static photo => new { photo.Year, photo.FileName })

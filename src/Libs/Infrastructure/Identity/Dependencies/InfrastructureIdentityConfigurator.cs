@@ -17,14 +17,14 @@ public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.Confi
 
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        string IdentityCtxFullFilePath = default!;
-        _ = hostApplicationBuilder.Services.AddDbContext<Data.IdentityCtx>(dbContextOptionsBuilder =>
+        string IdDbCtxFullFilePath = default!;
+        _ = hostApplicationBuilder.Services.AddDbContext<Data.IdDbCtx>(dbContextOptionsBuilder =>
         {
-            if (string.IsNullOrEmpty(IdentityCtxFullFilePath))
-                IdentityCtxFullFilePath = Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.IdentityCtx));
+            if (string.IsNullOrEmpty(IdDbCtxFullFilePath))
+                IdDbCtxFullFilePath = Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.IdDbCtx));
 
-            dbContextOptionsBuilder = ConfigureIdentityCtxContextOptionsBuilder((DbContextOptionsBuilder<Data.IdentityCtx>)dbContextOptionsBuilder)
-                .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{IdentityCtxFullFilePath}");
+            dbContextOptionsBuilder = ConfigureIdDbCtxContextOptionsBuilder((DbContextOptionsBuilder<Data.IdDbCtx>)dbContextOptionsBuilder)
+                .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{IdDbCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
         ServiceLifetime.Transient);
@@ -33,14 +33,14 @@ public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.Confi
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "A discard has already been declared in the methods")]
-    public static DbContextOptionsBuilder<Data.IdentityCtx> ConfigureIdentityCtxContextOptionsBuilder(
-        DbContextOptionsBuilder<Data.IdentityCtx> dbContextOptionsBuilder)
+    public static DbContextOptionsBuilder<Data.IdDbCtx> ConfigureIdDbCtxContextOptionsBuilder(
+        DbContextOptionsBuilder<Data.IdDbCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
             .UseAsyncSeeding(static async (context, _, cancellationToken) =>
             {
-                Entities.AppRole? admin = await context.Set<Entities.AppRole>().FirstOrDefaultAsync(r => r.Name == "Admin", cancellationToken);
+                Entities.AppRole? admin = await context.Set<Entities.AppRole>().FirstOrDefaultAsync(static r => r.Name == "Admin", cancellationToken);
                 if (admin is null)
                 {
                     context.Set<Entities.AppRole>().Add(new Entities.AppRole { Name = "Admin" });
@@ -49,7 +49,7 @@ public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.Confi
             })
             .UseSeeding(static (context, _) =>
             {
-                Entities.AppRole? admin = context.Set<Entities.AppRole>().FirstOrDefault(r => r.Name == "Admin");
+                Entities.AppRole? admin = context.Set<Entities.AppRole>().FirstOrDefault(static r => r.Name == "Admin");
                 if (admin is null)
                 {
                     context.Set<Entities.AppRole>().Add(new Entities.AppRole { Name = "Admin" });

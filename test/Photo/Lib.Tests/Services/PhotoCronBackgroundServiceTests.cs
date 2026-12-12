@@ -5,7 +5,7 @@ namespace Seedysoft.Photo.Lib.Tests.Services;
 
 public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.Tests.InfrastructureTestBase, IDisposable
 {
-    private readonly DbContextOptions<Data.PhotoCtx> options;
+    private readonly DbContextOptions<Data.PhotoDbCtx> options;
 
     private Lib.Services.PhotoCronBackgroundService photoCronBackgroundService = default!;
 
@@ -13,11 +13,11 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.T
     {
         Connection.Open();
 
-        options = Dependencies.PhotoLibConfigurator.ConfigurePhotoCtxtOptionsBuilder(new())
+        options = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxtOptionsBuilder(new())
             .UseSqlite(Connection)
             .Options;
 
-        using Data.PhotoCtx ctx = new(options);
+        using Data.PhotoDbCtx ctx = new(options);
         _ = ctx.Database.EnsureCreated();
     }
 
@@ -28,9 +28,9 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.T
     // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void SetupTest()
     {
-        _ = AppBuilder.Services.AddDbContext<Data.PhotoCtx>(dbContextOptionsBuilder =>
+        _ = AppBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
-            dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
                 .UseSqlite(Connection);
         },
         ServiceLifetime.Transient,

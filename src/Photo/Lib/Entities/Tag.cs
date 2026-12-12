@@ -1,7 +1,7 @@
 ﻿namespace Seedysoft.Photo.Lib.Entities;
 
 [System.Diagnostics.DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
-public sealed class Tag
+public partial class Tag
 {
     internal static readonly Tag NoGeoLocation = new()
     {

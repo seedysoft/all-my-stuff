@@ -1,9 +1,11 @@
 ﻿{
+  "context": "IdDbCtx",
+  "project": "src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj",
   "configuration": "Debug",
-  "context": "PhotoCtx",
   "framework": "net11.0",
   "noColor": false,
   "prefixOutput": false,
+  "runtime": "win-x64",
   "startupProject": "src/BlazorWebApp/Server/Seedysoft.BlazorWebApp.Server.csproj",
   "verbose": true
 }

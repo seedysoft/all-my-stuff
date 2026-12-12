@@ -1,7 +1,7 @@
 ﻿namespace Seedysoft.Photo.Lib.Entities;
 
 [System.Diagnostics.DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
-public sealed class Photo
+public partial class Photo
 {
     public const string FolderPathFormat = "Photos from {0}";
 
@@ -22,12 +22,12 @@ public sealed class Photo
                 ? new(Latitude.Value, Longitude.Value, Altitude)
                 : null;
         }
-        set
-        {
-            Latitude = value?.Latitude;
-            Longitude = value?.Longitude;
-            Altitude = value?.Altitude;
-        }
+    }
+    internal void SetLocation(Libs.Core.Models.Location? location)
+    {
+        Latitude = location?.Latitude;
+        Longitude = location?.Longitude;
+        Altitude = location?.Altitude;
     }
 
     public ICollection<Tag> Tags { get; set; } = [];

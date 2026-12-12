@@ -1,3 +1,10 @@
-﻿//"context": "DbCtx|PhotoCtx",
-//"project": "src/App.Infrastructure",
-//"runtime": "win-x64",
+﻿https://learn.microsoft.com/en-us/ef/core/cli/dotnet#configuration-file
+
+//"context": "IdDbCtx",
+//"project": "src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj",
+
+//"context": "PhotoDbCtx",
+//"project": "src/Photo/Lib/Seedysoft.Photo.Lib.csproj",
+
+//"context": "SharedDbCtx",
+//"project": "src/Libs/Infrastructure/Shared/Seedysoft.Libs.Infrastructure.Shared.csproj",

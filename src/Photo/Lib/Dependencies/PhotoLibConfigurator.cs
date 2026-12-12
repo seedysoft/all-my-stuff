@@ -23,14 +23,14 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
 
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        string PhotoCtxFullFilePath = default!;
-        _ = hostApplicationBuilder.Services.AddDbContext<Data.PhotoCtx>(dbContextOptionsBuilder =>
+        string PhotoDbCtxFullFilePath = default!;
+        _ = hostApplicationBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
-            if (string.IsNullOrEmpty(PhotoCtxFullFilePath))
-                PhotoCtxFullFilePath = Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.PhotoCtx));
+            if (string.IsNullOrEmpty(PhotoDbCtxFullFilePath))
+                PhotoDbCtxFullFilePath = Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.PhotoDbCtx));
 
-            dbContextOptionsBuilder = ConfigurePhotoCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoCtx>)dbContextOptionsBuilder)
-                .UseSqlite($"{Libs.Core.Constants.DatabaseStrings.DataSource}{PhotoCtxFullFilePath}");
+            dbContextOptionsBuilder = ConfigurePhotoDbCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
+                .UseSqlite($"{Libs.Core.Constants.DatabaseStrings.DataSource}{PhotoDbCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
         ServiceLifetime.Transient);
@@ -39,14 +39,14 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "A discard has already been declared in the methods")]
-    public static DbContextOptionsBuilder<Data.PhotoCtx> ConfigurePhotoCtxtOptionsBuilder(
-        DbContextOptionsBuilder<Data.PhotoCtx> dbContextOptionsBuilder)
+    public static DbContextOptionsBuilder<Data.PhotoDbCtx> ConfigurePhotoDbCtxtOptionsBuilder(
+        DbContextOptionsBuilder<Data.PhotoDbCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
             .UseAsyncSeeding(static async (context, _, cancellationToken) =>
             {
-                Entities.Tag? NoGeoLocationTag = await ((Data.PhotoCtx)context).Tags.FirstOrDefaultAsync(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid, cancellationToken);
+                Entities.Tag? NoGeoLocationTag = await ((Data.PhotoDbCtx)context).Tags.FirstOrDefaultAsync(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid, cancellationToken);
 
                 if (NoGeoLocationTag is null)
                 {
@@ -56,7 +56,7 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
             })
             .UseSeeding(static (context, _) =>
             {
-                Entities.Tag? NoGeoLocationTag = ((Data.PhotoCtx)context).Set<Entities.Tag>().FirstOrDefault(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
+                Entities.Tag? NoGeoLocationTag = ((Data.PhotoDbCtx)context).Set<Entities.Tag>().FirstOrDefault(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
 
                 if (NoGeoLocationTag is null)
                 {

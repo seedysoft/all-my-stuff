@@ -35,12 +35,19 @@ internal sealed class PhotoEntityTypeConfiguration : IEntityTypeConfiguration<En
             .HasKey(static x => x.PhotoId);
 
         _ = builder
-            .HasMany(static s => s.Tags)
-            .WithMany(static s => s.Photos)
-            .UsingEntity<Entities.PhotoTag>(
-                static s => s.HasOne<Entities.Tag>().WithMany().HasForeignKey(static e => e.TagId).OnDelete(DeleteBehavior.Cascade),
-                static s => s.HasOne<Entities.Photo>().WithMany().HasForeignKey(static e => e.PhotoId).OnDelete(DeleteBehavior.Cascade),
-                static s => s.ToTable($"{nameof(Entities.Photo)}{nameof(Entities.Tag)}").HasKey(static e => new { e.PhotoId, e.TagId }));
+            .HasMany(static d => d.Tags)
+            .WithMany(static p => p.Photos)
+            .UsingEntity<Dictionary<string, object>>(
+                $"{nameof(Entities.Photo)}{nameof(Entities.Tag)}",
+                static r => r.HasOne<Entities.Tag>().WithMany().HasForeignKey(nameof(Entities.Tag.TagId)).OnDelete(DeleteBehavior.Cascade),
+                static l => l.HasOne<Entities.Photo>().WithMany().HasForeignKey(nameof(Entities.Photo.PhotoId)).OnDelete(DeleteBehavior.Cascade),
+                static j =>
+                {
+                    _ = j.HasKey(nameof(Entities.Photo.PhotoId), nameof(Entities.Tag.TagId));
+                    _ = j.HasIndex([nameof(Entities.Tag.TagId)], "IX_PhotoTag_TagId");
+                    _ = j.IndexerProperty<long>(nameof(Entities.Photo.PhotoId));
+                    _ = j.IndexerProperty<long>(nameof(Entities.Tag.TagId));
+                });
 
         _ = builder
             .Navigation(static e => e.Tags);

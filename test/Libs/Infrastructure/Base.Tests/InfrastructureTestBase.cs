@@ -40,9 +40,9 @@ public abstract class InfrastructureTestBase
 
         _ = AppBuilder.AddAllMyDependencies();
 
-        _ = AppBuilder.Services.AddDbContext<Shared.Data.DbCtx>(static dbContextOptionsBuilder =>
+        _ = AppBuilder.Services.AddDbContext<Shared.Data.SharedDbCtx>(static dbContextOptionsBuilder =>
         {
-            dbContextOptionsBuilder = ((DbContextOptionsBuilder<Shared.Data.DbCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = ((DbContextOptionsBuilder<Shared.Data.SharedDbCtx>)dbContextOptionsBuilder)
                 .UseSqlite("Filename=:memory:");
         },
         ServiceLifetime.Transient,

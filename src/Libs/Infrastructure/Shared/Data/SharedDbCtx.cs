@@ -2,10 +2,10 @@
 
 namespace Seedysoft.Libs.Infrastructure.Shared.Data;
 
-public sealed partial class DbCtx : DbContext
+public sealed partial class SharedDbCtx : DbContext
 {
-    private DbCtx() : base() => ChangeTracker?.LazyLoadingEnabled = false;
-    public DbCtx(DbContextOptions<DbCtx> options) : base(options) => ChangeTracker?.LazyLoadingEnabled = false;
+    private SharedDbCtx() : base() => ChangeTracker?.LazyLoadingEnabled = false;
+    public SharedDbCtx(DbContextOptions<SharedDbCtx> options) : base(options) => ChangeTracker?.LazyLoadingEnabled = false;
 
     public DbSet<Entities.Outbox> Outbox { get; set; } = default!;
 

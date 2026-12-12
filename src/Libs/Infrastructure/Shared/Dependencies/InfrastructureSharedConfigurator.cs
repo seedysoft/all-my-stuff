@@ -17,15 +17,15 @@ public sealed class InfrastructureSharedConfigurator : Core.Dependencies.Configu
 
     public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
-        string DbCtxFullFilePath = default!;
-        _ = hostApplicationBuilder.Services.AddDbContext<Data.DbCtx>(dbContextOptionsBuilder =>
+        string SharedDbCtxFullFilePath = default!;
+        _ = hostApplicationBuilder.Services.AddDbContext<Data.SharedDbCtx>(dbContextOptionsBuilder =>
         {
-            if (string.IsNullOrEmpty(DbCtxFullFilePath))
-                DbCtxFullFilePath = Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.DbCtx));
+            if (string.IsNullOrEmpty(SharedDbCtxFullFilePath))
+                SharedDbCtxFullFilePath = Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.SharedDbCtx));
 
             _ = dbContextOptionsBuilder
                 .ConfigureDebugOptions()
-                .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{DbCtxFullFilePath}");
+                .UseSqlite($"{Core.Constants.DatabaseStrings.DataSource}{SharedDbCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
         ServiceLifetime.Transient);

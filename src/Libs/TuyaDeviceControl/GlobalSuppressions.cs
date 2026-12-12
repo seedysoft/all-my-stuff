@@ -5,4 +5,4 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "API definitions", Scope = "namespaceanddescendants", Target = $"~N:{nameof(Seedysoft)}.{nameof(Seedysoft.Libs)}.{nameof(Seedysoft.Libs.TuyaDeviceControl)}")]
+[assembly: SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores", Justification = "API definitions", Scope = "namespaceanddescendants", Target = $"~N:Seedysoft.Libs.TuyaDeviceControl")]

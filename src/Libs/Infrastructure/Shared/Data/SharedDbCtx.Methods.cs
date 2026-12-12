@@ -1,9 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace Seedysoft.Libs.Infrastructure.Identity.Data;
+namespace Seedysoft.Libs.Infrastructure.Shared.Data;
 
-public partial class IdentityCtx : Base.Interfaces.ISaveChangesDbContext
+public partial class SharedDbCtx : Base.Interfaces.ISaveChangesDbContext
 {
+    public async Task<Entities.Subscriber?> GetSubscriberWithSubscriptionsAsync(long telegramUserId, CancellationToken cancellationToken)
+    {
+        return await Subscribers
+            .Include(x => x.Subscriptions)
+            .FirstOrDefaultAsync(x => x.TelegramUserId == telegramUserId, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

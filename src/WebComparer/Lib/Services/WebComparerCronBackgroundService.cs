@@ -41,11 +41,11 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
     {
         try
         {
-            Libs.Infrastructure.Shared.Data.DbCtx dbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.DbCtx>();
+            Libs.Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>();
 
             IQueryable<Libs.Infrastructure.Shared.Entities.WebData> WebDatasWithSubscribers =
-                from w in dbCtx.WebDatas
-                join s in dbCtx.Subscriptions on w.SubscriptionId equals s.SubscriptionId
+                from w in sharedDbCtx.WebDatas
+                join s in sharedDbCtx.Subscriptions on w.SubscriptionId equals s.SubscriptionId
                 where s.Subscribers.Count != 0
                 select w;
             Libs.Infrastructure.Shared.Entities.WebData[] WebDatas = await WebDatasWithSubscribers
@@ -64,7 +64,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
 
                 try
                 {
-                    await FindDataToSendAsync(dbCtx, webData, cancellationToken);
+                    await FindDataToSendAsync(sharedDbCtx, webData, cancellationToken);
 
                     if (!System.Diagnostics.Debugger.IsAttached)
                         await Task.Delay(FiveSecondsTimeSpan, cancellationToken);
@@ -78,7 +78,7 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
         finally { await Task.CompletedTask; }
     }
 
-    private async Task FindDataToSendAsync(Libs.Infrastructure.Shared.Data.DbCtx dbCtx, Libs.Infrastructure.Shared.Entities.WebData webData, CancellationToken cancellationToken)
+    private async Task FindDataToSendAsync(Libs.Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx, Libs.Infrastructure.Shared.Entities.WebData webData, CancellationToken cancellationToken)
     {
         string Content = await GetContentAsync(webData, cancellationToken);
 
@@ -96,10 +96,10 @@ public sealed class WebComparerCronBackgroundService : Libs.BackgroundServices.C
                 SubscriptionId = webData.SubscriptionId,
             };
 
-            _ = await dbCtx.Outbox.AddAsync(Message, cancellationToken);
+            _ = await sharedDbCtx.Outbox.AddAsync(Message, cancellationToken);
         }
 
-        _ = await dbCtx.SaveChangesAsync(cancellationToken);
+        _ = await sharedDbCtx.SaveChangesAsync(cancellationToken);
 
         /// <summary>
         /// Compares the current web content with the obtained string and returns the differences, if any.

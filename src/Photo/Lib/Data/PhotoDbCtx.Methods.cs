@@ -2,9 +2,16 @@
 
 namespace Seedysoft.Photo.Lib.Data;
 
-public partial class PhotoCtx : Libs.Infrastructure.Base.Interfaces.ISaveChangesDbContext
+public partial class PhotoDbCtx : Libs.Infrastructure.Base.Interfaces.ISaveChangesDbContext
 {
     public Entities.Tag NoGeoLocationTag => field ??= Tags.First(static x => x.TagGuid == Entities.Tag.NoGeoLocation.TagGuid);
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        _ = modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
+    }
 
     public override int SaveChanges() => SaveChanges(true);
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

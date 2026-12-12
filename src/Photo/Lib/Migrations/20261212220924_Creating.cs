@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Seedysoft.Photo.Lib.Migrations;
 
 /// <inheritdoc />
-public partial class _20261203172356_Creating : Migration
+public partial class _20261212220924_Creating : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

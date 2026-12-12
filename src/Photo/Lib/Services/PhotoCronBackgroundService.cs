@@ -45,7 +45,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 return;
             }
 
-            Data.PhotoCtx photoCtx = ServiceProvider.GetRequiredService<Data.PhotoCtx>();
+            Data.PhotoDbCtx photoDbCtx = ServiceProvider.GetRequiredService<Data.PhotoDbCtx>();
 
             DirectoryInfo directoryInfo = new(Settings.PhotoRootPath);
 
@@ -63,7 +63,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 if (!int.TryParse(subDirectory.Name.AsSpan(subDirectory.Name.Length - 4), out int photoYear))
                     continue;
 
-                await photoCtx.PhotosWithTags.Where(x => x.Year == photoYear).LoadAsync(stoppingToken);
+                await photoDbCtx.Photos.Include(x => x.Tags).Where(x => x.Year == photoYear).LoadAsync(stoppingToken);
 
                 FileInfo[] photoFileInfos = subDirectory.GetFiles(/*"*.jp*g"*/);
 
@@ -83,7 +83,8 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                         continue;
                     }
 
-                    Entities.Photo? photoWithTags = await photoCtx.PhotosWithTags
+                    Entities.Photo? photoWithTags = await photoDbCtx.Photos
+                        .Include(static x => x.Tags)
                         .FirstOrDefaultAsync(x => x.FileName == photoFileInfo.Name, stoppingToken);
                     if (photoWithTags is null)
                     {
@@ -92,7 +93,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                             FileName = photoFileInfo.Name,
                             Year = photoYear,
                         };
-                        _ = await photoCtx.AddAsync(photoWithTags, stoppingToken);
+                        _ = await photoDbCtx.AddAsync(photoWithTags, stoppingToken);
                     }
 
                     DateTime? photoDateTime = TryToGetDate(exifProfile, photoFileInfo.FullName);
@@ -104,29 +105,29 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                     if (photoWithTags.Location is not null)
                         continue;
 
-                    photoWithTags.Location = TryToGetLocation(exifProfile, photoFileInfo.FullName);
+                    photoWithTags.SetLocation(TryToGetLocation(exifProfile, photoFileInfo.FullName));
 
-                    await AddTagsToPhotoAndSaveChangesAsync(photoWithTags, photoCtx, stoppingToken);
+                    await AddTagsToPhotoAndSaveChangesAsync(photoWithTags, photoDbCtx, stoppingToken);
                 }
 
-                _ = await photoCtx.SaveChangesAsync(stoppingToken);
+                _ = await photoDbCtx.SaveChangesAsync(stoppingToken);
             }
 
-            int[] allYears = await photoCtx.Photos.Select(x => x.Year).Distinct().ToArrayAsync(stoppingToken);
+            int[] allYears = await photoDbCtx.Photos.Select(x => x.Year).Distinct().ToArrayAsync(stoppingToken);
             for (int i = 0; i < allYears.Length; i++)
             {
                 int y = allYears[i];
 
                 await foreach (Entities.Photo? p in
-                    from Entities.Photo p in photoCtx.Photos.Where(p => p.Year == y).AsAsyncEnumerable()
+                    from Entities.Photo p in photoDbCtx.Photos.Where(p => p.Year == y).AsAsyncEnumerable()
                     where !File.Exists(Path.Join(Settings.PhotoRootPath, string.Format(Entities.Photo.FolderPathFormat, p.Year), p.FileName))
                     select p)
                 {
-                    _ = photoCtx.Remove(p);
+                    _ = photoDbCtx.Remove(p);
                 }
             }
 
-            _ = await photoCtx.SaveChangesAsync(stoppingToken);
+            _ = await photoDbCtx.SaveChangesAsync(stoppingToken);
         }
         catch (Exception e) when (Logger.LogAndHandle(e, "Unexpected error")) { }
         finally { await Task.CompletedTask; }
@@ -295,12 +296,12 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
             }
         }
 
-        async Task AddTagsToPhotoAndSaveChangesAsync(Entities.Photo photoWithTags, Data.PhotoCtx photoCtx, CancellationToken cancellationToken)
+        async Task AddTagsToPhotoAndSaveChangesAsync(Entities.Photo photoWithTags, Data.PhotoDbCtx photoDbCtx, CancellationToken cancellationToken)
         {
             if (photoWithTags.Location is null)
             {
-                if (!photoWithTags.Tags.Contains(photoCtx.NoGeoLocationTag))
-                    photoWithTags.Tags.Add(photoCtx.NoGeoLocationTag);
+                if (!photoWithTags.Tags.Contains(photoDbCtx.NoGeoLocationTag))
+                    photoWithTags.Tags.Add(photoDbCtx.NoGeoLocationTag);
             }
             else
             {
@@ -309,22 +310,22 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
 
                 if (placeDescriptions.Length == 0)
                 {
-                    if (!photoWithTags.Tags.Contains(photoCtx.NoGeoLocationTag))
-                        photoWithTags.Tags.Add(photoCtx.NoGeoLocationTag);
+                    if (!photoWithTags.Tags.Contains(photoDbCtx.NoGeoLocationTag))
+                        photoWithTags.Tags.Add(photoDbCtx.NoGeoLocationTag);
                 }
                 else
                 {
-                    _ = photoWithTags.Tags.Remove(photoCtx.NoGeoLocationTag);
+                    _ = photoWithTags.Tags.Remove(photoDbCtx.NoGeoLocationTag);
 
                     for (int i = 0; i < placeDescriptions.Length; i++)
                     {
                         string tagText = placeDescriptions[i].Trim();
 
-                        Entities.Tag? dataTag = await photoCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
+                        Entities.Tag? dataTag = await photoDbCtx.Tags.FirstOrDefaultAsync(x => x.Text == tagText, cancellationToken);
                         if (dataTag is null)
                         {
                             dataTag = new Entities.Tag() { TagGuid = Guid.NewGuid(), Text = tagText };
-                            _ = await photoCtx.Tags.AddAsync(dataTag, cancellationToken);
+                            _ = await photoDbCtx.Tags.AddAsync(dataTag, cancellationToken);
                         }
 
                         photoWithTags.Tags.Add(dataTag);
@@ -332,7 +333,7 @@ public sealed class PhotoCronBackgroundService : Libs.BackgroundServices.Cron
                 }
             }
 
-            _ = await photoCtx.SaveChangesAsync(cancellationToken);
+            _ = await photoDbCtx.SaveChangesAsync(cancellationToken);
         }
     }
 }

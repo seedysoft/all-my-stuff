@@ -44,7 +44,7 @@ public partial class ChangePassword
         IdentityResult changePasswordResult = await UserManager.ChangePasswordAsync(user, Input.OldPassword, Input.NewPassword);
         if (!changePasswordResult.Succeeded)
         {
-            message = $"Error: {string.Join(",", changePasswordResult.Errors.Select(error => error.Description))}";
+            message = $"Error: {string.Join(",", changePasswordResult.Errors.Select(static error => error.Description))}";
             return;
         }
 

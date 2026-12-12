@@ -2,23 +2,39 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Seedysoft.Photo.Lib.Data;
 
 #nullable disable
 
 namespace Seedysoft.Photo.Lib.Migrations;
 
-[DbContext(typeof(Data.PhotoCtx))]
-partial class PhotoCtxModelSnapshot : ModelSnapshot
+[DbContext(typeof(PhotoDbCtx))]
+partial class PhotoDbCtxModelSnapshot : ModelSnapshot
 {
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203172356_Creating";
+    public override string LastMigrationId => "20261212220924_Creating";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("PhotoTag", b =>
+            {
+                b.Property<long>("PhotoId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("TagId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("PhotoId", "TagId");
+
+                b.HasIndex(new[] { "TagId" }, "IX_PhotoTag_TagId");
+
+                b.ToTable("PhotoTag");
+            });
 
         modelBuilder.Entity("Seedysoft.Photo.Lib.Entities.Photo", b =>
             {
@@ -47,21 +63,6 @@ partial class PhotoCtxModelSnapshot : ModelSnapshot
                 b.ToTable("Photo");
             });
 
-        modelBuilder.Entity("Seedysoft.Photo.Lib.Entities.PhotoTag", b =>
-            {
-                b.Property<long>("PhotoId")
-                    .HasColumnType("INTEGER");
-
-                b.Property<long>("TagId")
-                    .HasColumnType("INTEGER");
-
-                b.HasKey("PhotoId", "TagId");
-
-                b.HasIndex("TagId");
-
-                b.ToTable("PhotoTag");
-            });
-
         modelBuilder.Entity("Seedysoft.Photo.Lib.Entities.Tag", b =>
             {
                 b.Property<long>("TagId")
@@ -82,7 +83,7 @@ partial class PhotoCtxModelSnapshot : ModelSnapshot
                 b.ToTable("Tag");
             });
 
-        modelBuilder.Entity("Seedysoft.Photo.Lib.Entities.PhotoTag", b =>
+        modelBuilder.Entity("PhotoTag", b =>
             {
                 b.HasOne("Seedysoft.Photo.Lib.Entities.Photo", null)
                     .WithMany()

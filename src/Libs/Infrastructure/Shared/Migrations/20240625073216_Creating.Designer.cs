@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Seedysoft.Libs.Infrastructure.Shared.Migrations;
 
-[DbContext(typeof(Shared.Data.DbCtx))]
+[DbContext(typeof(Shared.Data.SharedDbCtx))]
 [Migration("20240625073216_Creating")]
 partial class Creating
 {
