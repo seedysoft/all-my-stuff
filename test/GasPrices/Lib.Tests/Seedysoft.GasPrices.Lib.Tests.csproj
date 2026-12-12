@@ -11,6 +11,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\..\src\GasPrices\Lib\Seedysoft.GasPrices.Lib.csproj" />
-      <ProjectReference Include="..\..\Libs\Infrastructure.Tests\Shared\Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
+      <ProjectReference Include="..\..\Libs\Infrastructure.Tests\Base\Seedysoft.Libs.Infrastructure.Base.Tests.csproj" />
     </ItemGroup>
 </Project>

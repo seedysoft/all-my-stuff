@@ -11,6 +11,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\..\src\Libs\TelegramBot\Seedysoft.Libs.TelegramBot.csproj" />
-        <ProjectReference Include="..\Infrastructure.Tests\Shared\Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
+        <ProjectReference Include="..\Infrastructure.Tests\Base\Seedysoft.Libs.Infrastructure.Base.Tests.csproj" />
     </ItemGroup>
 </Project>

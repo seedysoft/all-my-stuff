@@ -3,7 +3,7 @@ using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Libs.TelegramBot.Tests.Services;
 
-public sealed class TelegramHostedServiceTests : Infrastructure.Shared.Tests.InfrastructureTestBase
+public sealed class TelegramHostedServiceTests : Libs.Infrastructure.Base.Tests.InfrastructureTestBase
 {
     private readonly TelegramBot.Services.TelegramHostedService telegramHostedService = default!;
 

@@ -2,7 +2,7 @@
 
 namespace Seedysoft.GasPrices.Lib.Tests.Services;
 
-public sealed class GasPricesServiceTests : Libs.Infrastructure.Shared.Tests.InfrastructureTestBase
+public sealed class GasPricesServiceTests : Libs.Infrastructure.Base.Tests.InfrastructureTestBase
 {
     private readonly Lib.Services.GasPricesService GasPricesService = default!;
 

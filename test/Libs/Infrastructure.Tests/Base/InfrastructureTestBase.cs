@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
-namespace Seedysoft.Libs.Infrastructure.Shared.Tests;
+namespace Seedysoft.Libs.Infrastructure.Base.Tests;
 
 public abstract class InfrastructureTestBase
 {
@@ -40,9 +40,9 @@ public abstract class InfrastructureTestBase
 
         _ = AppBuilder.AddAllMyDependencies();
 
-        _ = AppBuilder.Services.AddDbContext<Data.DbCtx>(static dbContextOptionsBuilder =>
+        _ = AppBuilder.Services.AddDbContext<Shared.Data.DbCtx>(static dbContextOptionsBuilder =>
         {
-            dbContextOptionsBuilder = ((DbContextOptionsBuilder<Data.DbCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = ((DbContextOptionsBuilder<Shared.Data.DbCtx>)dbContextOptionsBuilder)
                 .UseSqlite("Filename=:memory:");
         },
         ServiceLifetime.Transient,

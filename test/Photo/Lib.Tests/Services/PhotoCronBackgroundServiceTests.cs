@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Seedysoft.Photo.Lib.Tests.Services;
 
-public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Shared.Tests.InfrastructureTestBase, IDisposable
+public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.Tests.InfrastructureTestBase, IDisposable
 {
     private readonly DbContextOptions<Data.PhotoCtx> options;
 

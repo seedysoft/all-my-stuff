@@ -2,7 +2,7 @@
 
 namespace Seedysoft.Libs.Update.Tests.Services;
 
-public sealed class UpdaterCronBackgroundServiceTests : Infrastructure.Shared.Tests.InfrastructureTestBase
+public sealed class UpdaterCronBackgroundServiceTests : Libs.Infrastructure.Base.Tests.InfrastructureTestBase
 {
     private Update.Services.UpdaterCronBackgroundService updaterCronBackgroundService = default!;
 

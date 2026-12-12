@@ -7,7 +7,7 @@
   <Folder Name="/Infrastructure/" />
   <Folder Name="/Infrastructure/Base/">
     <Project Path="src/Libs/Infrastructure/Base/Seedysoft.Libs.Infrastructure.Base.csproj" />
-    <Project Path="test/Libs/Infrastructure.Tests/Shared/Seedysoft.Libs.Infrastructure.Shared.Tests.csproj" />
+    <Project Path="test/Libs/Infrastructure.Tests/Base/Seedysoft.Libs.Infrastructure.Base.Tests.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/Identity/">
     <Project Path="src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj" />
