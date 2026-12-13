@@ -11,8 +11,8 @@ using Seedysoft.Libs.Infrastructure.Identity.Data;
 namespace Seedysoft.Libs.Infrastructure.Identity.Migrations;
 
 [DbContext(typeof(IdDbCtx))]
-[Migration("20261212230645_Creating")]
-partial class _20261212230645_Creating
+[Migration("20261213142825_InitialCreate")]
+partial class _20261213142825_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

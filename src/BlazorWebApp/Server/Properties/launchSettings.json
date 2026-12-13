@@ -3,7 +3,7 @@
   "profiles": {
     "http": {
       "applicationUrl": "http://localhost:5364",
-      "commandLineArgs": "-d 2 -e d",
+      "commandLineArgs": "-d 0 -e d",
       "commandName": "Project",
       "dotnetRunMessages": true,
       "environmentVariables": {

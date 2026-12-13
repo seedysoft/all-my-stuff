@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Seedysoft.Libs.Infrastructure.Identity.Migrations;
 
 /// <inheritdoc />
-public partial class _20261212230645_Creating : Migration
+public partial class _20261213142825_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

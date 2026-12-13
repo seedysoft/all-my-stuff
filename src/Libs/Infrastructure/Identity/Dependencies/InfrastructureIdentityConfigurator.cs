@@ -38,21 +38,22 @@ public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.Confi
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
             .UseAsyncSeeding(static async (context, _, cancellationToken) =>
             {
-                Entities.AppRole? admin = await context.Set<Entities.AppRole>().FirstOrDefaultAsync(static r => r.Name == "Admin", cancellationToken);
+                Entities.AppRole? admin = await context.Set<Entities.AppRole>().FirstOrDefaultAsync(static r => r.Id == Entities.AppRole.AdminRole.Id, cancellationToken);
                 if (admin is null)
                 {
-                    context.Set<Entities.AppRole>().Add(new Entities.AppRole { Name = "Admin" });
+                    context.Set<Entities.AppRole>().Add(Entities.AppRole.AdminRole);
                     await context.SaveChangesAsync(cancellationToken);
                 }
             })
             .UseSeeding(static (context, _) =>
             {
-                Entities.AppRole? admin = context.Set<Entities.AppRole>().FirstOrDefault(static r => r.Name == "Admin");
+                Entities.AppRole? admin = context.Set<Entities.AppRole>().FirstOrDefault(static r => r.Id == Entities.AppRole.AdminRole.Id);
                 if (admin is null)
                 {
-                    context.Set<Entities.AppRole>().Add(new Entities.AppRole { Name = "Admin" });
+                    context.Set<Entities.AppRole>().Add(Entities.AppRole.AdminRole);
                     context.SaveChanges();
                 }
             })

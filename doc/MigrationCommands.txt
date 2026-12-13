@@ -2,10 +2,10 @@
 dotnet tool update --global dotnet-ef
 
 # SET VARIABLES (PS>):
-$PrevMigrationName="Creating"
-$NextMigrationName="Fix"
+$PrevMigrationName="InitialCreate"
+$NextMigrationName="InitialCreate"
 
-$StartupProject=".\src\BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server.csproj"
+$tartupProject=".\src\BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server.csproj"
 
 $Context="IdDbCtx"
 $Project=".\src\Libs\Infrastructure\Identity\Seedysoft.Libs.Infrastructure.Identity.csproj"
@@ -17,48 +17,52 @@ $Context="SharedDbCtx"
 $Project=".\src\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj"
 
 # Add a migration:
-dotnet ef migrations add $NextMigrationName -v -c $Context -o .\Migrations -p $Project -s $StartupProject
+dotnet ef migrations add $NextMigrationName -v -c $Context -o .\Migrations -p $Project -s $tartupProject
 
-Add-Migration $NextMigrationName -Verbose -Context $Context -OutputDir .\Migrations -Project $Project -StartupProject BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server
+Add-Migration $NextMigrationName -Verbose -Context $Context -OutputDir .\Migrations -Project $Project -project-startup BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server
 ```
 
 # Remove latest migration:
 dotnet ef migrations remove -v -c $Context -p $Project
 
-Remove-Migration -Verbose -Context $Context -Project $Project -StartupProject Libs\Seedysoft.Libs.Infrastructure
+Remove-Migration -Verbose -Context $Context -Project $Project -project-startup Libs\Seedysoft.Libs.Infrastructure
 ```
 
 # List all existent migrations:
-dotnet ef migrations list --no-build -v -c $Context -p $Project
+--no-build
+dotnet ef migrations list -v -c $Context -p $Project
 
 Get-Migration -Verbose -Context $Context -Project Libs\Seedysoft.Libs.Infrastructure
 ```
 
+dotnet ef migrations has-pending-model-changes
+
 # Execute a migration:
-dotnet ef database update $NextMigrationName --no-build -v -c $Context -p $Project -s $StartupProject
+dotnet ef database update $NextMigrationName --no-build -v -c $Context -p $Project -s $tartupProject
 
 Update-Database $NextMigrationName -Verbose -Context $Context -Project Libs\Seedysoft.Libs.Infrastructure
 ```
 
 # Execute a previous migration:
-dotnet ef database update $PrevMigrationName --no-build -v -c $Context -p $Project -s $StartupProject
+dotnet ef database update $PrevMigrationName --no-build -v -c $Context -p $Project -s $tartupProject
 
 Update-Database $PrevMigrationName -Verbose -Context $Context -Project Libs\Seedysoft.Libs.Infrastructure
 ```
 
 # Obtain script
 # From no migrations use: $PrevMigrationName=0
-dotnet ef migrations script $PrevMigrationName $NextMigrationName -v -p $Project -s $StartupProject
-dotnet ef migrations script $NextMigrationName $PrevMigrationName -v -p $Project -s $StartupProject
-dotnet ef migrations script $PrevMigrationName $NextMigrationName -v -c $Context -p $Project -s $StartupProject
-dotnet ef migrations script $NextMigrationName $PrevMigrationName -v -c $Context -p $Project -s $StartupProject
+dotnet ef migrations script $PrevMigrationName $NextMigrationName -v -p $Project -s $tartupProject
+dotnet ef migrations script $NextMigrationName $PrevMigrationName -v -p $Project -s $tartupProject
+dotnet ef migrations script $PrevMigrationName $NextMigrationName -v -c $Context -p $Project -s $tartupProject
+dotnet ef migrations script $NextMigrationName $PrevMigrationName -v -c $Context -p $Project -s $tartupProject
 ```
 
 $ConnectionString="Data Source=.\databases\db.sqlite3"
 $ConnectionString="Data Source=.\databases\id.sqlite3"
+$ConnectionString="Data Source=C:\Users\amt\_prog\seedysoft\all-my-stuff\databases\id.sqlite3"
 $ConnectionString="Data Source=.\databases\photo.sqlite3"
 $ConnectionString="Data Source=C:\Users\amt\_prog\seedysoft\all-my-stuff\databases\photo.sqlite3"
-$StartupProject=".\src\Photo\ConsoleApp\Seedysoft.Photo.ConsoleApp.csproj"
+$tartupProject=".\src\Photo\ConsoleApp\Seedysoft.Photo.ConsoleApp.csproj"
 # Scaffold
-dotnet ef dbcontext scaffold $ConnectionString Microsoft.EntityFrameworkCore.Sqlite -c $Context --context-dir Data -o Entities -p $Project -s $StartupProject --no-pluralize --use-database-names -v
+dotnet ef dbcontext scaffold $ConnectionString Microsoft.EntityFrameworkCore.Sqlite -c $Context --context-dir Data -o Entities -p $Project -s $tartupProject --no-pluralize --use-database-names -v
 ```

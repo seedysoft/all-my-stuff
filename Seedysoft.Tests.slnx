@@ -4,17 +4,6 @@
     <Project Path="src/GasPrices/Lib/Seedysoft.GasPrices.Lib.csproj" />
     <Project Path="test/GasPrices/Lib.Tests/Seedysoft.GasPrices.Lib.Tests.csproj" />
   </Folder>
-  <Folder Name="/Infrastructure/" />
-  <Folder Name="/Infrastructure/Base/">
-    <Project Path="src/Libs/Infrastructure/Base/Seedysoft.Libs.Infrastructure.Base.csproj" />
-    <Project Path="test/Libs/Infrastructure/Base.Tests/Seedysoft.Libs.Infrastructure.Base.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Infrastructure/Identity/">
-    <Project Path="src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj" />
-  </Folder>
-  <Folder Name="/Infrastructure/Shared/">
-    <Project Path="src/Libs/Infrastructure/Shared/Seedysoft.Libs.Infrastructure.Shared.csproj" />
-  </Folder>
   <Folder Name="/Libs/">
     <Project Path="src/Libs/BackgroundServices/Seedysoft.Libs.BackgroundServices.csproj" />
     <Project Path="src/Libs/Core/Seedysoft.Libs.Core.csproj" />
@@ -29,6 +18,17 @@
     <Project Path="test/Libs/TelegramBot.Tests/Seedysoft.Libs.TelegramBot.Tests.csproj" />
     <Project Path="test/Libs/Travel.Tests/Seedysoft.Libs.Travel.Tests.csproj" />
     <Project Path="test/Libs/Update.Tests/Seedysoft.Libs.Update.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Libs/Infrastructure/" />
+  <Folder Name="/Libs/Infrastructure/Base/">
+    <Project Path="src/Libs/Infrastructure/Base/Seedysoft.Libs.Infrastructure.Base.csproj" />
+    <Project Path="test/Libs/Infrastructure/Base.Tests/Seedysoft.Libs.Infrastructure.Base.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Libs/Infrastructure/Identity/">
+    <Project Path="src/Libs/Infrastructure/Identity/Seedysoft.Libs.Infrastructure.Identity.csproj" />
+  </Folder>
+  <Folder Name="/Libs/Infrastructure/Shared/">
+    <Project Path="src/Libs/Infrastructure/Shared/Seedysoft.Libs.Infrastructure.Shared.csproj" />
   </Folder>
   <Folder Name="/Outbox/">
     <Project Path="src/Outbox/ConsoleApp/Seedysoft.Outbox.ConsoleApp.csproj" />
