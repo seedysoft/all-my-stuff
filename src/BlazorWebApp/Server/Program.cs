@@ -1,5 +1,7 @@
 using ImageMagick;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MudBlazor.Services;
 using Seedysoft.BlazorWebApp.Server.Components.Account;
 using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
@@ -20,11 +22,7 @@ public class Program
             : webApplication.UseExceptionHandler("/Error");
 
         _ = webApplication.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-
-        _ = webApplication.UseAntiforgery();
-
         _ = webApplication.MapStaticAssets();
-
         _ = webApplication.MapRazorComponents<Components.App>()
             .AddInteractiveServerRenderMode()
             .AddInteractiveWebAssemblyRenderMode()
@@ -45,7 +43,8 @@ public class Program
             serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
         }
 
-        await webApplication.RunAsync();
+        //await webApplication.RunAsync();
+        webApplication.Run();
     }
 
     private static WebApplicationBuilder CreateWebApplicationBuilder(string[] args)
@@ -70,22 +69,59 @@ public class Program
         //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
 
         _ = webApplicationBuilder.AddAllMyDependencies();
-        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
-        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
-        Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
+
+        _ = webApplicationBuilder.Services
+            .AddMudServices()
+            .AddSystemd()
+        ;
 
         // Add services to the container.
         _ = webApplicationBuilder.Services
-            .AddRazorComponents()
-            .AddInteractiveServerComponents()
-            .AddInteractiveWebAssemblyComponents();
+            .AddRazorComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
+            .AddInteractiveServerComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
+            .AddInteractiveWebAssemblyComponents()
+            .AddAuthenticationStateSerialization(c => { });
 
-        _ = webApplicationBuilder.Services.ConfigureHttpJsonOptions(static configureOptions =>
-        {
-            configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
-            configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
-            configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
-        });
+        _ = webApplicationBuilder.Services
+            .AddCascadingAuthenticationState();
+        _ = webApplicationBuilder.Services
+            .AddScoped<IdentityRedirectManager>();
+        _ = webApplicationBuilder.Services
+            .AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+        _ = webApplicationBuilder.Services
+            .AddAuthentication(options =>
+            {
+                options.DefaultScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+            })
+            .AddIdentityCookies();
+
+        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
+        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
+        Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
+        _ = webApplicationBuilder.Services
+            .AddDatabaseDeveloperPageExceptionFilter();
+
+        _ = webApplicationBuilder.Services
+            .AddIdentityCore<Libs.Infrastructure.Identity.Entities.AppUser>(static options =>
+            {
+                options.SignIn.RequireConfirmedAccount = true;
+                options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+            })
+            .AddEntityFrameworkStores<Libs.Infrastructure.Identity.Data.IdDbCtx>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
+
+        _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityNoOpEmailSender>();
+
+//         _ = webApplicationBuilder.Services
+//             .ConfigureHttpJsonOptions(static configureOptions =>
+//             {
+//                 configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+//                 configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+//                 configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
+//             });
 
         return webApplicationBuilder;
     }

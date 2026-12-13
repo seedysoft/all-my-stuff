@@ -93,3 +93,6 @@ dotnet tool update -g dotnet-ef
 
 # MudBlazor Templates
 dotnet new install MudBlazor.Templates
+
+# Update installed templates
+dotnet new update

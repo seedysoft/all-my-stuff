@@ -4,6 +4,7 @@
         <StartupObject>Seedysoft.BlazorWebApp.Server.Program</StartupObject>
         <UserSecretsId>953853f7-9384-457c-a3c0-3492059196ab</UserSecretsId>
         <WasmBuildNative>true</WasmBuildNative>
+        <PlatformTarget>AnyCPU</PlatformTarget>
     </PropertyGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">

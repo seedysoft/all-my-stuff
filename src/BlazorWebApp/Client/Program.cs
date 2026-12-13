@@ -1,5 +1,7 @@
 using MudBlazor.Services;
 
+namespace Seedysoft.BlazorWebApp.Client;
+
 internal class Program
 {
     private static async Task Main(string[] args)
