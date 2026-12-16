@@ -1,29 +1,26 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
     <PropertyGroup>
         <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
         <RuntimeIdentifiers></RuntimeIdentifiers>
+        <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
         <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+        <UseMonoRuntime>false</UseMonoRuntime>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Extensions.MudBlazor.StaticInput" />
         <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+        <PackageReference Include="MudBlazor" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Libs\MapRazorClassLibrary\Seedysoft.Libs.MapRazorClassLibrary.csproj" />
-        <ProjectReference Include="..\..\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
+      <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
+      <ProjectReference Include="..\..\Libs\MapRazorClassLibrary\Seedysoft.Libs.MapRazorClassLibrary.csproj" />
+      <ProjectReference Include="..\..\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Content Remove="libman.json" />
-        <None Include="libman.json">
-            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
-        </None>
-    </ItemGroup>
 </Project>

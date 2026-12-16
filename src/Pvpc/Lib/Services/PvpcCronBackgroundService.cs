@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
+using System.Net.Http.Json;
 
 namespace Seedysoft.Pvpc.Lib.Services;
 
@@ -99,7 +100,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             .Where(p => p.AtDateTimeOffset >= MinDateTimeOffset && p.AtDateTimeOffset <= MaxDateTimeOffset)
             .ToArrayAsync(stoppingToken);
 
-        List<Libs.Infrastructure.Shared.Entities.PvpcBase> Prices = [with(24)];
+        List<Libs.Infrastructure.Shared.Entities.PvpcBase> Prices = new(24);
         foreach ((Libs.Infrastructure.Shared.Entities.Pvpc NewEntity, Libs.Infrastructure.Shared.Entities.Pvpc ExistingEntity) in
             from Libs.Infrastructure.Shared.Entities.Pvpc NewEntity in NewEntities
             let ExistingEntity = ExistingPvpcs.FirstOrDefault(x => x.AtDateTimeOffset == NewEntity.AtDateTimeOffset)

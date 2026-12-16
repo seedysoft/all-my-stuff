@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+    
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
@@ -38,6 +39,7 @@
     <ItemGroup>
         <PackageReference Include="DiffPlex" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Selenium.WebDriver" />
     </ItemGroup>
 
@@ -46,4 +48,5 @@
         <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\..\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
     </ItemGroup>
+    
 </Project>

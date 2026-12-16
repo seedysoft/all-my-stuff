@@ -1,10 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="CommandLineParser" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     </ItemGroup>
 
     <ItemGroup>
@@ -14,4 +17,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.Core.Tests" />
     </ItemGroup>
+
 </Project>

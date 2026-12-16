@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
@@ -12,6 +13,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Octokit" />
     </ItemGroup>
 
@@ -24,4 +26,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.Update.Tests" />
     </ItemGroup>
+
 </Project>

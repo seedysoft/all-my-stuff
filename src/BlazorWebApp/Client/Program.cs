@@ -14,6 +14,5 @@ internal class Program
         _ = builder.Services.AddAuthenticationStateDeserialization();
 
         await builder.Build().RunAsync();
-
     }
 }

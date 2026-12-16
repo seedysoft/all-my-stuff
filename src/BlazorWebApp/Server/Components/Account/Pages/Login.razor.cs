@@ -49,7 +49,7 @@ public partial class Login
         else
         {
             // If doing a password sign-in, validate the form.
-            if (!await editContext.ValidateAsync())
+            if (!editContext.Validate())
                 return;
 
             // This doesn't count login failures towards account lockout
