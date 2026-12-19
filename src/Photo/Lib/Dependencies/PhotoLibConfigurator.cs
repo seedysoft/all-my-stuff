@@ -21,6 +21,8 @@ public sealed class PhotoLibConfigurator
 
         hostApplicationBuilder.Services.TryAddSingleton<Services.PhotoCronBackgroundService>();
 
+        Libs.Travel.Dependencies.TravelConfigurator.AddMyDependencies(hostApplicationBuilder);
+
         _ = hostApplicationBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
             if (string.IsNullOrEmpty(PhotoDbCtxFullFilePath))
