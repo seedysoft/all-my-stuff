@@ -7,19 +7,16 @@ using Serilog;
 
 namespace Seedysoft.Libs.Infrastructure.Base.Dependencies;
 
-public sealed class InfrastructureBaseConfigurator : Core.Dependencies.ConfiguratorBase
+public sealed class InfrastructureBaseConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
 
         _ = hostApplicationBuilder.Configuration
             .AddJsonFile($"appsettings.{nameof(Serilog)}.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(Serilog)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
         _ = hostApplicationBuilder.Services
             .AddLogging(iLoggingBuilder =>
             {
@@ -97,34 +94,5 @@ public sealed class InfrastructureBaseConfigurator : Core.Dependencies.Configura
 
         return optionsBuilder;
     }
-
-    //public static DbContextOptionsBuilder<DbContext> ConfigureDb(DbContextOptionsBuilder<DbContext>? optionsBuilder, string databasePath)
-    //{
-    //    optionsBuilder ??= new();
-
-    //    if (!optionsBuilder.IsConfigured)
-    //    {
-    //        string FullFilePath = Path.GetFullPath(databasePath);
-
-    //        while (!File.Exists(FullFilePath))
-    //        {
-    //            FullFilePath = Path.GetFullPath(databasePath = databasePath.Insert(0, "../"));
-    //            Console.Write("{0,-200}", $"\rTry to find '{FullFilePath}'");
-    //            Thread.Sleep(TimeSpan.FromSeconds(1));
-    //        }
-
-    //        if (!File.Exists(FullFilePath))
-    //            throw new FileNotFoundException("Database file not found.", FullFilePath);
-
-    //        string ConnectionString = $"{Core.Constants.DatabaseStrings.DataSource}{FullFilePath}";
-    //        Console.WriteLine(ConnectionString);
-
-    //        _ = optionsBuilder
-    //            .ConfigureDebugOptions()
-    //            .UseSqlite(ConnectionString);
-    //    }
-
-    //    return optionsBuilder;
-    //}
 #endif
 }

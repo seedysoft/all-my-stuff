@@ -3,16 +3,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Seedysoft.Libs.Update.Dependencies;
 
-public sealed class UpdateConfigurator : Core.Dependencies.ConfiguratorBase
+public sealed class UpdateConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         _ = hostApplicationBuilder.Configuration
             .AddJsonFile($"appsettings.{nameof(Settings.UpdateSettings)}.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
         hostApplicationBuilder.Services.TryAddSingleton(
             hostApplicationBuilder.Configuration.GetSection(nameof(Settings.UpdateSettings)).Get<Settings.UpdateSettings>()!);
 

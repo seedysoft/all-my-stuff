@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
-using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Photo.ConsoleApp;
 
@@ -13,8 +12,7 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
     {
         Microsoft.Extensions.Hosting.HostApplicationBuilder hostBuilder = CreateHostBuilder(args);
 
-        _ = hostBuilder.AddAllMyDependencies();
-        Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(hostBuilder);
+        Lib.Dependencies.PhotoLibConfigurator.AddMyDependencies(hostBuilder);
 
         Microsoft.Extensions.Hosting.IHost host = hostBuilder.Build();
 

@@ -54,13 +54,10 @@ public class Program
                 options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
             }).AddIdentityCookies();
 
-        //_ = webApplicationBuilder.AddAllMyDependencies();
-        _ = webApplicationBuilder.Configuration.AddJsonFile($"bin/Debug/appsettings.idConnectionString.json", optional: false, reloadOnChange: true);
-        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
-        //Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
-        //Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
-        //_ = webApplicationBuilder.Services
-        //    .AddDatabaseDeveloperPageExceptionFilter();
+        Dependencies.BlazorWebAppServerConfigurator.AddMyDependencies(webApplicationBuilder);
+
+        _ = webApplicationBuilder.Services
+            .AddDatabaseDeveloperPageExceptionFilter();
 
         _ = webApplicationBuilder.Services
             .AddIdentityCore<Libs.Infrastructure.Identity.Entities.AppUser>(static options =>
@@ -74,13 +71,13 @@ public class Program
 
         _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityNoOpEmailSender>();
 
-        //         _ = webApplicationBuilder.Services
-        //             .ConfigureHttpJsonOptions(static configureOptions =>
-        //             {
-        //                 configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
-        //                 configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
-        //                 configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
-        //             });
+        //_ = webApplicationBuilder.Services
+        //    .ConfigureHttpJsonOptions(static configureOptions =>
+        //    {
+        //        configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+        //        configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        //        configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
+        //    });
 
         WebApplication webApplication = webApplicationBuilder.Build();
 
@@ -102,17 +99,17 @@ public class Program
         // Add additional endpoints required by the Identity /Account Razor components.
         _ = webApplication.MapAdditionalIdentityEndpoints();
 
-        //ConfigureMaps(webApplication);
+        ConfigureMaps(webApplication);
 
         using (IServiceScope serviceScope = webApplication.Services.CreateScope())
         {
             serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdDbCtx>().Database.Migrate();
-            //serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
-            //serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
+            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
         }
 
-        //await webApplication.RunAsync();
-        webApplication.Run();
+        await webApplication.RunAsync();
+        //webApplication.Run();
     }
 
     private static void ConfigureMaps(WebApplication webApplication)

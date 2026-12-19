@@ -71,8 +71,7 @@ public partial class MapComponent
     private GasPrices.Lib.Models.ProductLimits[] Prices { get; set; } =
         [.. GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available.Select(static p => new GasPrices.Lib.Models.ProductLimits(p.IdProducto))];
 
-    private void SetPetroleumProductsSelectedIds(
-        System.Collections.Immutable.ImmutableSortedSet<GasPrices.Lib.Models.Minetur.ProductoPetrolifero>? fromWhat)
+    private void SetPetroleumProductsSelectedIds(System.Collections.Immutable.ImmutableSortedSet<GasPrices.Lib.Models.Minetur.ProductoPetrolifero>? fromWhat)
         => GasStationsQueryModel.PetroleumProductsSelectedIds = [.. fromWhat?.Select(static x => x.IdProducto) ?? []];
 
     private async Task<IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel>> LoadGasStationsAsync(CancellationToken cancellationToken)
@@ -80,7 +79,7 @@ public partial class MapComponent
         await ShowLoaderAsync();
 
         IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations = await
-            GasPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds());
+            GasPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds(), cancellationToken);
 
         if (gasStations.Count == 0)
         {
@@ -237,9 +236,7 @@ public partial class MapComponent
             {
                 await MapModule.InvokeVoidAsync("addPolyline", polyline);
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
         }
     }
 
@@ -259,9 +256,7 @@ public partial class MapComponent
             {
                 await MapModule.InvokeVoidAsync($"addOrUpdateCircleMarker", circleMarker, popup?.Value, tooltip?.Value);
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
         }
     }
 
@@ -273,9 +268,7 @@ public partial class MapComponent
             {
                 await MapModule.InvokeVoidAsync("removeRoutes");
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
         }
     }
 
@@ -296,9 +289,7 @@ public partial class MapComponent
             {
                 await MapModule.InvokeVoidAsync("showLoader");
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
         }
     }
     private async Task HideLoaderAsync()
@@ -309,9 +300,7 @@ public partial class MapComponent
             {
                 await MapModule.InvokeVoidAsync("hideLoader");
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
         }
     }
 
@@ -320,16 +309,14 @@ public partial class MapComponent
         if (MapModule is not null)
         {
             GasPrices.Lib.ViewModels.GasStationModel? GasStation =
-                await GasPricesService.GetGasStationAsync(args.ToLocation());
+                await GasPricesService.GetGasStationAsync(args.ToLocation(), CancellationToken.None);
             if (GasStation is not null)
             {
                 try
                 {
                     await MapModule.InvokeVoidAsync("showGasStationPopup", BuildPopupContent(GasStation), args);
                 }
-                catch (Exception)
-                {
-                }
+                catch (Exception) { }
             }
         }
 

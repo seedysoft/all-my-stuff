@@ -13,6 +13,8 @@ public sealed class UpdaterCronBackgroundServiceTests : Infrastructure.Base.Test
     // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void SetupTest()
     {
+        Dependencies.UpdateConfigurator.AddMyDependencies(AppBuilder);
+
         base.SetupTest();
 
         updaterCronBackgroundService = ServiceProvider.GetRequiredService<Update.Services.UpdaterCronBackgroundService>();

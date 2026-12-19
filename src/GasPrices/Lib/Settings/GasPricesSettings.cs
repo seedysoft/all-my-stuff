@@ -19,7 +19,7 @@ public readonly record struct Urls
 
     public required string EstacionesTerrestresEndPoint { get; init; }
 
-    public Uri GetUri() => new(Base + EstacionesTerrestresEndPoint);
+    public Uri GetUri() => new(new Uri(Base), EstacionesTerrestresEndPoint);
 
     //public required string EstacionesTerrestresFiltroProductoQuery { get; init; }
 

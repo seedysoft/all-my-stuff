@@ -3,9 +3,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Seedysoft.Pvpc.Lib.Dependencies;
 
-public sealed class PvpcLibConfigurator : Libs.Core.Dependencies.ConfiguratorBase
+public sealed class PvpcLibConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
 
@@ -13,10 +13,7 @@ public sealed class PvpcLibConfigurator : Libs.Core.Dependencies.ConfiguratorBas
             .AddJsonFile($"appsettings.{nameof(Settings.PvpcSettings)}.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(Settings.PvpcSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(Settings.TuyaManagerSettings)}.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
         hostApplicationBuilder.Services.TryAddSingleton(
             hostApplicationBuilder.Configuration.GetSection(nameof(Settings.PvpcSettings)).Get<Settings.PvpcSettings>()!);
 
@@ -25,5 +22,7 @@ public sealed class PvpcLibConfigurator : Libs.Core.Dependencies.ConfiguratorBas
 
         hostApplicationBuilder.Services.TryAddSingleton<Services.PvpcCronBackgroundService>();
         hostApplicationBuilder.Services.TryAddSingleton<Services.TuyaManagerCronBackgroundService>();
+
+        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddMyDependencies(hostApplicationBuilder);
     }
 }

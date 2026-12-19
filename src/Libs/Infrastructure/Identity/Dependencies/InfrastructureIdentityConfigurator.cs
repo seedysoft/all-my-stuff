@@ -5,19 +5,15 @@ using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Libs.Infrastructure.Identity.Dependencies;
 
-public sealed class InfrastructureIdentityConfigurator : Core.Dependencies.ConfiguratorBase
+public sealed class InfrastructureIdentityConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    private static string IdDbCtxFullFilePath = default!;
+
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         _ = hostApplicationBuilder.Configuration
             .AddJsonFile($"appsettings.idConnectionString.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { }
-
-    public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
-        string IdDbCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<Data.IdDbCtx>(dbContextOptionsBuilder =>
         {
             if (string.IsNullOrEmpty(IdDbCtxFullFilePath))

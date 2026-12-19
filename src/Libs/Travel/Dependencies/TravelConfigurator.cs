@@ -3,11 +3,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Seedysoft.Libs.Travel.Dependencies;
 
-public sealed class TravelConfigurator : Core.Dependencies.ConfiguratorBase
+public sealed class TravelConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No JsonFiles */ }
-
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         IHttpClientBuilder httpClientBuilder;
         httpClientBuilder = hostApplicationBuilder.Services.AddHttpClient<Interfaces.IGeocodingService, Services.NominatimService>();

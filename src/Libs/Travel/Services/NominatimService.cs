@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
-using System.Net.Http.Json;
 
 namespace Seedysoft.Libs.Travel.Services;
 

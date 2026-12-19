@@ -1,5 +1,3 @@
-using System.Net.Http.Json;
-
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
 public partial class PhotoTags

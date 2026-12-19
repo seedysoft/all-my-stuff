@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Libs.TelegramBot.Tests.Services;
 
@@ -10,7 +9,7 @@ public sealed class TelegramHostedServiceTests : Infrastructure.Base.Tests.Infra
     public TelegramHostedServiceTests() : base()
     {
         Microsoft.Extensions.Hosting.HostApplicationBuilder appBuilder = new();
-        _ = appBuilder.AddAllMyDependencies();
+        Dependencies.TelegramBotConfigurator.AddMyDependencies(appBuilder);
         ServiceProvider serviceProvider = appBuilder.Services.BuildServiceProvider();
 
         telegramHostedService = serviceProvider.GetRequiredService<TelegramBot.Services.TelegramHostedService>();

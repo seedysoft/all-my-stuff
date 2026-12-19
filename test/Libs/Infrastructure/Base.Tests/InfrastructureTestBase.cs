@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Libs.Infrastructure.Base.Tests;
 
@@ -37,8 +36,6 @@ public abstract class InfrastructureTestBase
         CancellationTokenSource = new CancellationTokenSource();
 
         Connection.Open();
-
-        _ = AppBuilder.AddAllMyDependencies();
 
         _ = AppBuilder.Services.AddDbContext<Shared.Data.SharedDbCtx>(static dbContextOptionsBuilder =>
         {

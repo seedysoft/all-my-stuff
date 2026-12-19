@@ -3,11 +3,9 @@ using MudBlazor.Services;
 
 namespace Seedysoft.Libs.MapRazorClassLibrary.Dependencies;
 
-public sealed class MapRazorClassLibraryConfigurator : Core.Dependencies.ConfiguratorBase
+public sealed class MapRazorClassLibraryConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { /* No JsonFiles */ }
-
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         _ = hostApplicationBuilder.Services.Configure<System.Text.Json.JsonSerializerOptions>(static jsonSerializerOptions
             => jsonSerializerOptions.Converters.Add(new OneOf.Serialization.SystemTextJson.OneOfJsonConverter()));

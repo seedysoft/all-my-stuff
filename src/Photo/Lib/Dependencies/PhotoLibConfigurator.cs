@@ -6,9 +6,11 @@ using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.Photo.Lib.Dependencies;
 
-public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBase
+public sealed class PhotoLibConfigurator
 {
-    protected override void AddJsonFiles(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
+    private static string PhotoDbCtxFullFilePath = default!;
+
+    public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
         string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
 
@@ -16,14 +18,9 @@ public sealed class PhotoLibConfigurator : Libs.Core.Dependencies.ConfiguratorBa
             .AddJsonFile($"appsettings.photoConnectionString.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(Settings.PhotoSettings)}.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(Settings.PhotoSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-        => hostApplicationBuilder.Services.TryAddSingleton<Services.PhotoCronBackgroundService>();
+        hostApplicationBuilder.Services.TryAddSingleton<Services.PhotoCronBackgroundService>();
 
-    public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
-    {
-        string PhotoDbCtxFullFilePath = default!;
         _ = hostApplicationBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
             if (string.IsNullOrEmpty(PhotoDbCtxFullFilePath))

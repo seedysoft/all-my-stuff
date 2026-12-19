@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Seedysoft.Libs.Core.Extensions;
-using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.GasPrices.ConsoleApp;
 
@@ -13,8 +12,7 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
     {
         Microsoft.Extensions.Hosting.HostApplicationBuilder hostBuilder = CreateHostBuilder(args);
 
-        _ = hostBuilder.AddAllMyDependencies();
-        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(hostBuilder);
+        Lib.Dependencies.GasPricesConfigurator.AddMyDependencies(hostBuilder);
 
         Microsoft.Extensions.Hosting.IHost host = hostBuilder.Build();
 
@@ -55,11 +53,8 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
                     new Libs.Core.Models.Location(Libs.Travel.Constants.Earth.Burgos.Latitude, Libs.Travel.Constants.Earth.Burgos.Longitude),
                     new Libs.Core.Models.Location(Libs.Travel.Constants.Earth.Brazuelo.Latitude, Libs.Travel.Constants.Earth.Brazuelo.Longitude));
 
-                //IReadOnlyList<ViewModels.GasStationModel> Result =
-                //    await gasPricesService.GetNearGasStationsAsync(
-                //        bounds: bounds,
-                //        maxDistanceInKm: 10,
-                //        cancellationToken: CancelTokenSource.Token);
+                IReadOnlyList<Lib.ViewModels.GasStationModel> Result =
+                    await gasPricesService.GetNearGasStationsAsync(bounds, CancelTokenSource.Token);
 
                 await Task.Delay(TimeSpan.FromMinutes(3));
             }

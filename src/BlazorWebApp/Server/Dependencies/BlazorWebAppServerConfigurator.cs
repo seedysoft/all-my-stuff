@@ -1,23 +1,32 @@
 ﻿namespace Seedysoft.BlazorWebApp.Server.Dependencies;
 
-public sealed class BlazorWebAppServerConfigurator : Libs.Core.Dependencies.ConfiguratorBase
+public sealed class BlazorWebAppServerConfigurator
 {
-    protected override void AddJsonFiles(IHostApplicationBuilder hostApplicationBuilder)
+    public static void AddMyDependencies(IHostApplicationBuilder hostApplicationBuilder)
     {
         string CurrentEnvironmentName = hostApplicationBuilder.Environment.EnvironmentName;
 
         _ = hostApplicationBuilder.Configuration
             .AddJsonFile($"appsettings.{nameof(BlazorWebApp)}.{nameof(Server)}.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{nameof(BlazorWebApp)}.{nameof(Server)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
-    }
 
-    protected override void AddMyServices(IHostApplicationBuilder hostApplicationBuilder)
-    {
         Settings.BlazorWebAppServerSettings BlazorWebAppServerSettings = hostApplicationBuilder.Configuration
             .GetSection(nameof(Settings.BlazorWebAppServerSettings)).Get<Settings.BlazorWebAppServerSettings>()!;
 
         // Uncomment if needed outside here
         // hostApplicationBuilder.Services.TryAddSingleton(BlazorWebAppServerSettings);
+
+        Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        Photo.Lib.Dependencies.PhotoLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        Pvpc.Lib.Dependencies.PvpcLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        Libs.TelegramBot.Dependencies.TelegramBotConfigurator.AddMyDependencies(hostApplicationBuilder);
+        Libs.Update.Dependencies.UpdateConfigurator.AddMyDependencies(hostApplicationBuilder);
+        WebComparer.Lib.Dependencies.WebComparerLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+
+        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         if (BlazorWebAppServerSettings.UseOutbox)
             _ = hostApplicationBuilder.Services.AddHostedService<Outbox.Lib.Services.OutboxCronBackgroundService>();
