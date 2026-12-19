@@ -18,8 +18,7 @@ public static class IHostApplicationBuilderExtensions
                 _ = hostApplicationBuilder.Configuration.SetBasePath(Path.GetDirectoryName(entryAssembly.Location)!);
             }
 
-            _ = hostApplicationBuilder.Configuration
-                .AddEnvironmentVariables();
+            _ = hostApplicationBuilder.Configuration.AddEnvironmentVariables();
 
             IReadOnlyList<System.Reflection.Assembly> referencedAssemblies = GetAllReferencedAssembliesSorted(entryAssembly);
 

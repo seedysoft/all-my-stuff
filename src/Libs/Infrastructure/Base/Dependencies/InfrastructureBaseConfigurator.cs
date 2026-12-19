@@ -35,8 +35,6 @@ public sealed class InfrastructureBaseConfigurator : Core.Dependencies.Configura
             });
     }
 
-    public static void AddDbContexts(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder) { }
-
     public static string FindDatabaseFullFilePath(IConfigurationManager configurationManager, string connectionStringName)
     {
         using ILoggerFactory loggerFactory = LoggerFactory.Create(static builder =>

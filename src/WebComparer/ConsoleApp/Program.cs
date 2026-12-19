@@ -14,7 +14,7 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
         Microsoft.Extensions.Hosting.HostApplicationBuilder hostBuilder = CreateHostBuilder(args);
 
         _ = hostBuilder.AddAllMyDependencies();
-        Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.AddDbContexts(hostBuilder);
+        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(hostBuilder);
 
         Microsoft.Extensions.Hosting.IHost host = hostBuilder.Build();
 

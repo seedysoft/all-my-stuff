@@ -100,7 +100,7 @@ public sealed class PvpcCronBackgroundService : Libs.BackgroundServices.Cron
             .Where(p => p.AtDateTimeOffset >= MinDateTimeOffset && p.AtDateTimeOffset <= MaxDateTimeOffset)
             .ToArrayAsync(stoppingToken);
 
-        List<Libs.Infrastructure.Shared.Entities.PvpcBase> Prices = new(24);
+        List<Libs.Infrastructure.Shared.Entities.PvpcBase> Prices = [with(24)];
         foreach ((Libs.Infrastructure.Shared.Entities.Pvpc NewEntity, Libs.Infrastructure.Shared.Entities.Pvpc ExistingEntity) in
             from Libs.Infrastructure.Shared.Entities.Pvpc NewEntity in NewEntities
             let ExistingEntity = ExistingPvpcs.FirstOrDefault(x => x.AtDateTimeOffset == NewEntity.AtDateTimeOffset)

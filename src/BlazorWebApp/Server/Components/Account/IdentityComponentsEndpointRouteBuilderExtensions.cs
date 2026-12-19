@@ -10,7 +10,9 @@ using Seedysoft.BlazorWebApp.Server.Components.Account.Pages.Manage;
 using System.Security.Claims;
 using System.Text.Json;
 
-namespace Seedysoft.BlazorWebApp.Server.Components.Account;
+#pragma warning disable IDE0130 // Namespace does not match folder structure
+namespace Microsoft.AspNetCore.Routing;
+#pragma warning restore IDE0130 // Namespace does not match folder structure
 
 internal static class IdentityComponentsEndpointRouteBuilderExtensions
 {
@@ -23,7 +25,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
 
         _ = accountGroup.MapPost("/PerformExternalLogin", (
             HttpContext context,
-            [FromServices] SignInManager<Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
+            [FromServices] SignInManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
             [FromForm] string provider,
             [FromForm] string returnUrl) =>
         {
@@ -42,22 +44,25 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
 
         _ = accountGroup.MapPost("/Logout", async (
             ClaimsPrincipal user,
-            [FromServices] SignInManager<Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
+            [FromServices] SignInManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
             [FromForm] string returnUrl) =>
         {
             await signInManager.SignOutAsync();
             return TypedResults.LocalRedirect($"~/{returnUrl}");
         });
 
-        _ = accountGroup.MapPost("/PasskeyCreationOptions", async (
+        _ = accountGroup.MapPost("/PasskeyCreationOptions", [RequireAntiforgeryToken] async (
             HttpContext context,
-            [FromServices] UserManager<Libs.Infrastructure.Identity.Entities.AppUser> userManager,
-            [FromServices] SignInManager<Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
-            [FromServices] IAntiforgery antiforgery) =>
+            [FromServices] UserManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> userManager,
+            [FromServices] SignInManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> signInManager) =>
         {
-            await antiforgery.ValidateRequestAsync(context);
+            IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
+            if (antiforgeryValidationFeature is not { IsValid: true })
+            {
+                return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
+            }
 
-            Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
+            Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
             if (user is null)
             {
                 return Results.NotFound($"Unable to load user with ID '{userManager.GetUserId(context.User)}'.");
@@ -74,16 +79,19 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             return TypedResults.Content(optionsJson, contentType: "application/json");
         });
 
-        _ = accountGroup.MapPost("/PasskeyRequestOptions", async (
+        _ = accountGroup.MapPost("/PasskeyRequestOptions", [RequireAntiforgeryToken] async (
             HttpContext context,
-            [FromServices] UserManager<Libs.Infrastructure.Identity.Entities.AppUser> userManager,
-            [FromServices] SignInManager<Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
-            [FromServices] IAntiforgery antiforgery,
+            [FromServices] UserManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> userManager,
+            [FromServices] SignInManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
             [FromQuery] string? username) =>
         {
-            await antiforgery.ValidateRequestAsync(context);
+            IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
+            if (antiforgeryValidationFeature is not { IsValid: true })
+            {
+                return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
+            }
 
-            Libs.Infrastructure.Identity.Entities.AppUser? user = string.IsNullOrEmpty(username) ? null : await userManager.FindByNameAsync(username);
+            Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = string.IsNullOrEmpty(username) ? null : await userManager.FindByNameAsync(username);
             string optionsJson = await signInManager.MakePasskeyRequestOptionsAsync(user);
             return TypedResults.Content(optionsJson, contentType: "application/json");
         });
@@ -92,7 +100,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
 
         _ = manageGroup.MapPost("/LinkExternalLogin", async (
             HttpContext context,
-            [FromServices] SignInManager<Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
+            [FromServices] SignInManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> signInManager,
             [FromForm] string provider) =>
         {
             // Clear the existing external cookie to ensure a clean login process
@@ -110,12 +118,18 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         ILoggerFactory loggerFactory = endpoints.ServiceProvider.GetRequiredService<ILoggerFactory>();
         ILogger downloadLogger = loggerFactory.CreateLogger("DownloadPersonalData");
 
-        _ = manageGroup.MapPost("/DownloadPersonalData", async (
+        _ = manageGroup.MapPost("/DownloadPersonalData", [RequireAntiforgeryToken] async (
             HttpContext context,
-            [FromServices] UserManager<Libs.Infrastructure.Identity.Entities.AppUser> userManager,
+            [FromServices] UserManager<Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser> userManager,
             [FromServices] AuthenticationStateProvider authenticationStateProvider) =>
         {
-            Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
+            IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
+            if (antiforgeryValidationFeature is not { IsValid: true })
+            {
+                return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
+            }
+
+            Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
             if (user is null)
             {
                 return Results.NotFound($"Unable to load user with ID '{userManager.GetUserId(context.User)}'.");
@@ -127,7 +141,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
 
             // Only include personal data for download
             var personalData = new Dictionary<string, string>();
-            IEnumerable<System.Reflection.PropertyInfo> personalDataProps = typeof(Libs.Infrastructure.Identity.Entities.AppUser).GetProperties().Where(
+            IEnumerable<System.Reflection.PropertyInfo> personalDataProps = typeof(Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser).GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PersonalDataAttribute)));
             foreach (System.Reflection.PropertyInfo? p in personalDataProps)
             {

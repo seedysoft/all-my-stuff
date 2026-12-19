@@ -12,7 +12,75 @@ public class Program
     [STAThread]
     public static async Task Main(string[] args)
     {
-        WebApplicationBuilder webApplicationBuilder = CreateWebApplicationBuilder(args);
+        Libs.Infrastructure.Base.ProgramBase.ObtainCommandLineArgs(args);
+
+        if (Libs.Infrastructure.Base.ProgramBase.Settings.AttachDebugger)
+        {
+            Console.WriteLine("Awaiting debugger connection...");
+
+            while (!System.Diagnostics.Debugger.IsAttached)
+                Thread.Sleep(TimeSpan.FromSeconds(1));
+
+            Console.WriteLine("...debugger connected!");
+        }
+
+        WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
+
+        _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.Base.ProgramBase.Settings.Environment);
+
+        // TODO         Learn how it works
+        //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
+
+        _ = webApplicationBuilder.Services
+            .AddMudServices()
+            .AddSystemd()
+        ;
+
+        _ = webApplicationBuilder.Services
+            .AddRazorComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
+            .AddInteractiveServerComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
+            .AddInteractiveWebAssemblyComponents()
+            .AddAuthenticationStateSerialization(c => { });
+
+        _ = webApplicationBuilder.Services
+            .AddCascadingAuthenticationState()
+            .AddScoped<IdentityRedirectManager>()
+            .AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+
+        _ = webApplicationBuilder.Services
+            .AddAuthentication(options =>
+            {
+                options.DefaultScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+            }).AddIdentityCookies();
+
+        //_ = webApplicationBuilder.AddAllMyDependencies();
+        _ = webApplicationBuilder.Configuration.AddJsonFile($"bin/Debug/appsettings.idConnectionString.json", optional: false, reloadOnChange: true);
+        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
+        //Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
+        //Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
+        //_ = webApplicationBuilder.Services
+        //    .AddDatabaseDeveloperPageExceptionFilter();
+
+        _ = webApplicationBuilder.Services
+            .AddIdentityCore<Libs.Infrastructure.Identity.Entities.AppUser>(static options =>
+            {
+                options.SignIn.RequireConfirmedAccount = true;
+                options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
+            })
+            .AddEntityFrameworkStores<Libs.Infrastructure.Identity.Data.IdDbCtx>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
+
+        _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityNoOpEmailSender>();
+
+        //         _ = webApplicationBuilder.Services
+        //             .ConfigureHttpJsonOptions(static configureOptions =>
+        //             {
+        //                 configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+        //                 configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        //                 configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
+        //             });
 
         WebApplication webApplication = webApplicationBuilder.Build();
 
@@ -34,96 +102,17 @@ public class Program
         // Add additional endpoints required by the Identity /Account Razor components.
         _ = webApplication.MapAdditionalIdentityEndpoints();
 
-        ConfigureMaps(webApplication);
+        //ConfigureMaps(webApplication);
 
         using (IServiceScope serviceScope = webApplication.Services.CreateScope())
         {
             serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdDbCtx>().Database.Migrate();
-            serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
-            serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
+            //serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
+            //serviceScope.ServiceProvider.GetRequiredService<Photo.Lib.Data.PhotoDbCtx>().Database.Migrate();
         }
 
         //await webApplication.RunAsync();
         webApplication.Run();
-    }
-
-    private static WebApplicationBuilder CreateWebApplicationBuilder(string[] args)
-    {
-        Libs.Infrastructure.Base.ProgramBase.ObtainCommandLineArgs(args);
-
-        if (Libs.Infrastructure.Base.ProgramBase.Settings.AttachDebugger)
-        {
-            Console.WriteLine("Awaiting debugger connection...");
-
-            while (!System.Diagnostics.Debugger.IsAttached)
-                Thread.Sleep(TimeSpan.FromSeconds(1));
-
-            Console.WriteLine("...debugger connected!");
-        }
-
-        WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(args);
-
-        _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.Base.ProgramBase.Settings.Environment);
-
-        // TODO         Learn how it works
-        //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
-
-        _ = webApplicationBuilder.AddAllMyDependencies();
-
-        _ = webApplicationBuilder.Services
-            .AddMudServices()
-            .AddSystemd()
-        ;
-
-        // Add services to the container.
-        _ = webApplicationBuilder.Services
-            .AddRazorComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
-            .AddInteractiveServerComponents(opts => opts.DetailedErrors = webApplicationBuilder.Environment.IsDevelopment())
-            .AddInteractiveWebAssemblyComponents()
-            .AddAuthenticationStateSerialization(c => { });
-
-        _ = webApplicationBuilder.Services
-            .AddCascadingAuthenticationState();
-        _ = webApplicationBuilder.Services
-            .AddScoped<IdentityRedirectManager>();
-        _ = webApplicationBuilder.Services
-            .AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
-
-        _ = webApplicationBuilder.Services
-            .AddAuthentication(options =>
-            {
-                options.DefaultScheme = IdentityConstants.ApplicationScheme;
-                options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-            })
-            .AddIdentityCookies();
-
-        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddDbContexts(webApplicationBuilder);
-        Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddDbContexts(webApplicationBuilder);
-        Photo.Lib.Dependencies.PhotoLibConfigurator.AddDbContexts(webApplicationBuilder);
-        _ = webApplicationBuilder.Services
-            .AddDatabaseDeveloperPageExceptionFilter();
-
-        _ = webApplicationBuilder.Services
-            .AddIdentityCore<Libs.Infrastructure.Identity.Entities.AppUser>(static options =>
-            {
-                options.SignIn.RequireConfirmedAccount = true;
-                options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
-            })
-            .AddEntityFrameworkStores<Libs.Infrastructure.Identity.Data.IdDbCtx>()
-            .AddSignInManager()
-            .AddDefaultTokenProviders();
-
-        _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityNoOpEmailSender>();
-
-//         _ = webApplicationBuilder.Services
-//             .ConfigureHttpJsonOptions(static configureOptions =>
-//             {
-//                 configureOptions.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
-//                 configureOptions.SerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
-//                 configureOptions.SerializerOptions.ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip;
-//             });
-
-        return webApplicationBuilder;
     }
 
     private static void ConfigureMaps(WebApplication webApplication)
