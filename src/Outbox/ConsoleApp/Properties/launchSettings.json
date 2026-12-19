@@ -3,7 +3,7 @@
   "profiles": {
     "OutboxConsoleApp": {
       "commandName": "Project",
-      "commandLineArgs": "-d 10",
+      "commandLineArgs": "-d 5",
       "environmentVariables": {
         "DOTNET_ENVIRONMENT": "Development"
       }

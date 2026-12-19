@@ -1,20 +1,15 @@
 <Project>
-
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     </PropertyGroup>
-
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.1" />
     </ItemGroup>
-
     <ItemGroup>
         <PackageVersion Include="CommandLineParser" Version="2.9.1" />
         <PackageVersion Include="Cronos" Version="0.13.0" />
         <PackageVersion Include="DiffPlex" Version="1.9.0" />
-        <PackageVersion Include="EFCore.BulkExtensions" Version="11.0.0" />
-        <PackageVersion Include="EFCore.BulkExtensions.Sqlite" Version="11.*" />
         <PackageVersion Include="EfCore.SchemaCompare" Version="10.*" />
         <PackageVersion Include="Extensions.MudBlazor.StaticInput" Version="4.2.0" />
         <PackageVersion Include="FluentValidation" Version="12.2.0" />
@@ -60,5 +55,4 @@
         <PackageVersion Include="TUnit" Version="1.95.7" />
         <PackageVersion Include="Telegram.Bot" Version="22.10.5.2" />
     </ItemGroup>
-
 </Project>

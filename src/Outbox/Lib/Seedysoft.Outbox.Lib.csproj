@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
@@ -32,12 +33,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="EFCore.BulkExtensions" />
-    </ItemGroup>
-
-    <ItemGroup>
         <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\..\Libs\SmtpService\Seedysoft.Libs.SmtpService.csproj" />
         <ProjectReference Include="..\..\Libs\TelegramBot\Seedysoft.Libs.TelegramBot.csproj" />
     </ItemGroup>
+
 </Project>

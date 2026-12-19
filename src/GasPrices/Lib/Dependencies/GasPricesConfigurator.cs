@@ -17,7 +17,6 @@ public sealed class GasPricesConfigurator
 
         hostApplicationBuilder.Services.TryAddSingleton<Services.GasPricesService>();
 
-        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddMyDependencies(hostApplicationBuilder);
         Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         IHttpClientBuilder httpClientBuilder = hostApplicationBuilder.Services.AddHttpClient(nameof(GasPrices),

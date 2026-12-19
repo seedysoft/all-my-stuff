@@ -26,7 +26,7 @@ public sealed class PhotoLibConfigurator
             if (string.IsNullOrEmpty(PhotoDbCtxFullFilePath))
                 PhotoDbCtxFullFilePath = Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.FindDatabaseFullFilePath(hostApplicationBuilder.Configuration, nameof(Data.PhotoDbCtx));
 
-            dbContextOptionsBuilder = ConfigurePhotoDbCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = ConfigurePhotoDbCtxOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
                 .UseSqlite($"{Libs.Core.Constants.DatabaseStrings.DataSource}{PhotoDbCtxFullFilePath}");
         },
         ServiceLifetime.Transient,
@@ -36,7 +36,7 @@ public sealed class PhotoLibConfigurator
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0058:Expression value is never used", Justification = "A discard has already been declared in the methods")]
-    public static DbContextOptionsBuilder<Data.PhotoDbCtx> ConfigurePhotoDbCtxtOptionsBuilder(
+    public static DbContextOptionsBuilder<Data.PhotoDbCtx> ConfigurePhotoDbCtxOptionsBuilder(
         DbContextOptionsBuilder<Data.PhotoDbCtx> dbContextOptionsBuilder)
     {
         _ = dbContextOptionsBuilder

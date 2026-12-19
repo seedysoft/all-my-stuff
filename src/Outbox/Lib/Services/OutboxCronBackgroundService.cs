@@ -1,5 +1,4 @@
-﻿using EFCore.BulkExtensions;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -35,9 +34,11 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
 
         try
         {
-            Libs.Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx = ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>();
+            Libs.Infrastructure.Shared.Data.SharedDbCtx sharedDbCtx =
+                ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>();
 
-            Libs.Infrastructure.Shared.Entities.Outbox[] PendingMessages = await sharedDbCtx.Outbox.Where(x => !x.SentAtDateTimeOffset.HasValue).ToArrayAsync(stoppingToken);
+            Libs.Infrastructure.Shared.Entities.Outbox[] PendingMessages =
+                await sharedDbCtx.Outbox.Where(x => !x.SentAtDateTimeOffset.HasValue).ToArrayAsync(stoppingToken);
 
             if (PendingMessages.Length == 0)
             {
@@ -105,15 +106,14 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                 }
             }
 
-            try
-            {
-                const int KeepDays = 20;
-                DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow.AddDays(-KeepDays);
-                await sharedDbCtx.BulkDeleteAsync(sharedDbCtx.Outbox.Where(x => x.SentAtDateTimeOffset < dateTimeOffset), cancellationToken: stoppingToken);
-                if (Logger.IsEnabled(LogLevel.Debug))
-                    Logger.LogDebug("Removed {Entities} old entities", await sharedDbCtx.SaveChangesAsync(stoppingToken));
-            }
-            catch (Exception BulkDeleteAsyncException) when (Logger.LogAndHandle(BulkDeleteAsyncException, "Error deleting old outbox messages")) { }
+            const int KeepDays = 20;
+            DateTimeOffset dateTimeOffset = DateTimeOffset.UtcNow.AddDays(-KeepDays);
+            sharedDbCtx.RemoveRange(sharedDbCtx.Outbox.Where(x => x.SentAtDateTimeOffset < dateTimeOffset));
+            _ = await sharedDbCtx.SaveChangesAsync(stoppingToken);
+
+            if (Logger.IsEnabled(LogLevel.Debug))
+                Logger.LogDebug("Removed {Entities} old entities", await sharedDbCtx.SaveChangesAsync(stoppingToken));
+
         }
         catch (Exception e) when (Logger.LogAndHandle(e, "Unexpected error")) { }
         finally { await Task.CompletedTask; }

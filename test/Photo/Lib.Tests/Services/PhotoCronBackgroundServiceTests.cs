@@ -13,7 +13,7 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.T
     {
         Connection.Open();
 
-        options = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxtOptionsBuilder(new())
+        options = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxOptionsBuilder(new())
             .UseSqlite(Connection)
             .Options;
 
@@ -30,7 +30,7 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.T
     {
         _ = AppBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
-            dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxtOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
+            dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)
                 .UseSqlite(Connection);
         },
         ServiceLifetime.Transient,
