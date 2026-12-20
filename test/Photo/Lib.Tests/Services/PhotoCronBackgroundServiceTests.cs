@@ -28,6 +28,8 @@ public sealed class PhotoCronBackgroundServiceTests : Libs.Infrastructure.Base.T
     // Remove the attribute from the override — the base class hook will still call through to the override via virtual dispatch.
     public override void SetupTest()
     {
+        Dependencies.PhotoLibConfigurator.AddMyDependencies(AppBuilder);
+
         _ = AppBuilder.Services.AddDbContext<Data.PhotoDbCtx>(dbContextOptionsBuilder =>
         {
             dbContextOptionsBuilder = Dependencies.PhotoLibConfigurator.ConfigurePhotoDbCtxOptionsBuilder((DbContextOptionsBuilder<Data.PhotoDbCtx>)dbContextOptionsBuilder)

@@ -35,7 +35,6 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
             // Migrate and seed the database during startup. Must be synchronous.
             using (IServiceScope serviceScope = host.Services.CreateScope())
             {
-                serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Identity.Data.IdDbCtx>().Database.Migrate();
                 serviceScope.ServiceProvider.GetRequiredService<Libs.Infrastructure.Shared.Data.SharedDbCtx>().Database.Migrate();
             }
 

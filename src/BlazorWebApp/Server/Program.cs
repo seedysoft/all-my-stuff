@@ -28,6 +28,16 @@ public class Program
 
         _ = webApplicationBuilder.SetEnvFromArgs(Libs.Infrastructure.Base.ProgramBase.Settings.Environment);
 
+        System.Reflection.Assembly entryAssembly = System.Reflection.Assembly.GetEntryAssembly()!;
+
+        if (System.Diagnostics.Debugger.IsAttached)
+        {
+            _ = webApplicationBuilder.Logging.AddConsole();
+            _ = webApplicationBuilder.Configuration.SetBasePath(Path.GetDirectoryName(entryAssembly.Location)!);
+        }
+
+        _ = webApplicationBuilder.Configuration.AddEnvironmentVariables();
+
         // TODO         Learn how it works
         //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
 

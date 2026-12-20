@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
@@ -51,15 +52,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Core\Seedysoft.Libs.Core.csproj" />
+        <ProjectReference Include="..\Base\Seedysoft.Libs.Infrastructure.Base.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.Infrastructure.Tests" />
     </ItemGroup>
 
-    <ItemGroup>
-      <ProjectReference Include="..\..\Core\Seedysoft.Libs.Core.csproj" />
-      <ProjectReference Include="..\Base\Seedysoft.Libs.Infrastructure.Base.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Migrations\" />
-    </ItemGroup>
 </Project>

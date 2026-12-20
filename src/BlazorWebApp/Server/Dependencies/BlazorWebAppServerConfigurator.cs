@@ -16,17 +16,14 @@ public sealed class BlazorWebAppServerConfigurator
         // Uncomment if needed outside here
         // hostApplicationBuilder.Services.TryAddSingleton(BlazorWebAppServerSettings);
 
+        Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddMyDependencies(hostApplicationBuilder);
+
         Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
         Photo.Lib.Dependencies.PhotoLibConfigurator.AddMyDependencies(hostApplicationBuilder);
         Pvpc.Lib.Dependencies.PvpcLibConfigurator.AddMyDependencies(hostApplicationBuilder);
         Libs.TelegramBot.Dependencies.TelegramBotConfigurator.AddMyDependencies(hostApplicationBuilder);
         Libs.Update.Dependencies.UpdateConfigurator.AddMyDependencies(hostApplicationBuilder);
         WebComparer.Lib.Dependencies.WebComparerLibConfigurator.AddMyDependencies(hostApplicationBuilder);
-
-        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
-        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
-        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
-        //Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         if (BlazorWebAppServerSettings.UseOutbox)
             _ = hostApplicationBuilder.Services.AddHostedService<Outbox.Lib.Services.OutboxCronBackgroundService>();

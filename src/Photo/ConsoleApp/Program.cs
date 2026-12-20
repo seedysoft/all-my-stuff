@@ -34,7 +34,9 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
 
             // Migrate and seed the database during startup. Must be synchronous.
             using (IServiceScope serviceScope = host.Services.CreateScope())
+            {
                 serviceScope.ServiceProvider.GetRequiredService<Lib.Data.PhotoDbCtx>().Database.Migrate();
+            }
 
             using CancellationTokenSource CancelTokenSource = new();
 

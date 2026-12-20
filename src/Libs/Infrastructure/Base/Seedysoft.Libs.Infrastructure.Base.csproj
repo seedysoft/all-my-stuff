@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <IsPublishable>False</IsPublishable>
     </PropertyGroup>
@@ -67,6 +68,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Core\Seedysoft.Libs.Core.csproj" />
+        <ProjectReference Include="..\..\Core\Seedysoft.Libs.Core.csproj" />
     </ItemGroup>
+
 </Project>

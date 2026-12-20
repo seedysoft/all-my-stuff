@@ -5,13 +5,13 @@
 
     <ItemGroup>
         <Content Include="appsettings.photoConnectionString.json">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
         <Content Include="appsettings.PhotoSettings.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
     </ItemGroup>
-    
+
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
         <PackageReference Include="EfCore.SchemaCompare" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
