@@ -1,10 +1,6 @@
 ﻿@page "/Account/Register"
 
-@using System.ComponentModel.DataAnnotations
-@using System.Text
-@using System.Text.Encodings.Web
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
 @using Seedysoft.Libs.Infrastructure.Identity.Entities
 
 @inject UserManager<AppUser> UserManager
@@ -51,7 +47,6 @@
     </MudItem>
     <MudItem md="6">
         <MudText Typo="Typo.body1" GutterBottom="true">Use another service to register.</MudText>
-        <ExternalLoginPicker />
     </MudItem>
 </MudGrid>
 

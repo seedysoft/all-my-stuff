@@ -18,6 +18,9 @@ public partial class ExternalLogin
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    [Microsoft.AspNetCore.Components.Web.SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
@@ -34,18 +37,22 @@ public partial class ExternalLogin
 
     protected override async Task OnInitializedAsync()
     {
+        message = IdentityStatusMessage;
+        IdentityStatusMessage = null;
         Input ??= new();
 
         if (RemoteError is not null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", $"Error from external provider: {RemoteError}", HttpContext);
+            IdentityStatusMessage = $"Error from external provider: {RemoteError}";
+            RedirectManager.RedirectTo("Account/Login");
             return;
         }
 
         ExternalLoginInfo? info = await SignInManager.GetExternalLoginInfoAsync();
         if (info is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
+            IdentityStatusMessage = "Error loading external login information.";
+            RedirectManager.RedirectTo("Account/Login");
             return;
         }
 
@@ -69,7 +76,8 @@ public partial class ExternalLogin
     {
         if (externalLoginInfo is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information.", HttpContext);
+            IdentityStatusMessage = "Error loading external login information.";
+            RedirectManager.RedirectTo("Account/Login");
             return;
         }
 
@@ -85,12 +93,12 @@ public partial class ExternalLogin
             if (Logger.IsEnabled(LogLevel.Information))
             {
                 Logger.LogInformation(
-                    "{Name} logged in with {LoginProvider} provider.",
-                    externalLoginInfo.Principal.Identity?.Name,
-                    externalLoginInfo.LoginProvider);
-                RedirectManager.RedirectTo(ReturnUrl);
+                "{Name} logged in with {LoginProvider} provider.",
+                externalLoginInfo.Principal.Identity?.Name,
+                externalLoginInfo.LoginProvider);
             }
 
+            RedirectManager.RedirectTo(ReturnUrl);
             return;
         }
         else if (result.IsLockedOut)
@@ -100,7 +108,7 @@ public partial class ExternalLogin
         }
 
         // If the user does not have an account, then ask the user to create an account.
-        if (externalLoginInfo.Principal.HasClaim(static c => c.Type == ClaimTypes.Email))
+        if (externalLoginInfo.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
         {
             Input.Email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email) ?? "";
         }
@@ -110,7 +118,8 @@ public partial class ExternalLogin
     {
         if (externalLoginInfo is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Login", "Error loading external login information during confirmation.", HttpContext);
+            IdentityStatusMessage = "Error loading external login information during confirmation.";
+            RedirectManager.RedirectTo("Account/Login");
             return;
         }
 
@@ -127,9 +136,7 @@ public partial class ExternalLogin
             if (result.Succeeded)
             {
                 if (Logger.IsEnabled(LogLevel.Information))
-                {
                     Logger.LogInformation("User created an account using {Name} provider.", externalLoginInfo.LoginProvider);
-                }
 
                 string userId = await UserManager.GetUserIdAsync(user);
                 string code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
@@ -140,8 +147,8 @@ public partial class ExternalLogin
                     new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code });
                 await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
 
-                // If account confirmation is required, we need to show the link if we don't have a real email sender
-                if (UserManager.Options.SignIn.RequireConfirmedAccount)
+                // If confirmation is required, we need to show the link if we don't have a real email sender
+                if (!await SignInManager.CanSignInAsync(user))
                 {
                     RedirectManager.RedirectTo("Account/RegisterConfirmation", new() { ["email"] = Input.Email });
                 }
@@ -154,7 +161,7 @@ public partial class ExternalLogin
         }
         else
         {
-            message = $"Error: {string.Join(",", result.Errors.Select(static error => error.Description))}";
+            message = $"Error: {string.Join(",", result.Errors.Select(error => error.Description))}";
         }
     }
 

@@ -14,6 +14,9 @@ public partial class Login
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    [Microsoft.AspNetCore.Components.Web.SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = default!;
 
@@ -22,7 +25,10 @@ public partial class Login
 
     protected override async Task OnInitializedAsync()
     {
+        errorMessage = IdentityStatusMessage;
+        IdentityStatusMessage = null;
         Input ??= new();
+
         editContext = new EditContext(Input);
 
         if (HttpMethods.IsGet(HttpContext.Request.Method))
@@ -50,7 +56,9 @@ public partial class Login
         {
             // If doing a password sign-in, validate the form.
             if (!await editContext.ValidateAsync())
+            {
                 return;
+            }
 
             // This doesn't count login failures towards account lockout
             // To enable password failures to trigger account lockout, set lockoutOnFailure: true
@@ -83,10 +91,12 @@ public partial class Login
     {
         [Required]
         [EmailAddress]
+        [Display(Name = "Email")]
         public string Email { get; set; } = "";
 
         [Required]
         [DataType(DataType.Password)]
+        [Display(Name = "Password")]
         public string Password { get; set; } = "";
 
         [Display(Name = "Remember me?")]

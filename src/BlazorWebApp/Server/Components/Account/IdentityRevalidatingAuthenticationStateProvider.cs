@@ -21,6 +21,7 @@ internal sealed class IdentityRevalidatingAuthenticationStateProvider(
         // Get the user manager from a new scope to ensure it fetches fresh data
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         UserManager<Libs.Infrastructure.Identity.Entities.AppUser> userManager = scope.ServiceProvider.GetRequiredService<UserManager<Libs.Infrastructure.Identity.Entities.AppUser>>();
+
         return await ValidateSecurityStampAsync(userManager, authenticationState.User);
     }
 

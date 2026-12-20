@@ -21,6 +21,7 @@ public partial class LoginWith2fa
     protected override async Task OnInitializedAsync()
     {
         Input ??= new();
+
         // Ensure the user has gone through the username & password screen first
         user = await SignInManager.GetTwoFactorAuthenticationUserAsync() ??
             throw new InvalidOperationException("Unable to load two-factor authentication user.");
@@ -40,14 +41,12 @@ public partial class LoginWith2fa
         }
         else if (result.IsLockedOut)
         {
-            if (Logger.IsEnabled(LogLevel.Warning))
-                Logger.LogWarning("User with ID '{UserId}' account locked out.", userId);
+            Logger.LogWarning("User with ID '{UserId}' account locked out.", userId);
             RedirectManager.RedirectTo("Account/Lockout");
         }
         else
         {
-            if (Logger.IsEnabled(LogLevel.Warning))
-                Logger.LogWarning("Invalid authenticator code entered for user with ID '{UserId}'.", userId);
+            Logger.LogWarning("Invalid authenticator code entered for user with ID '{UserId}'.", userId);
             message = "Error: Invalid authenticator code.";
         }
     }

@@ -31,7 +31,13 @@ public partial class ForgotPassword
             NavigationManager.ToAbsoluteUri("Account/ResetPassword").AbsoluteUri,
             new Dictionary<string, object?> { ["code"] = code });
 
-        await EmailSender.SendPasswordResetLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
+        string? storedEmail = await UserManager.GetEmailAsync(user);
+        if (string.IsNullOrEmpty(storedEmail))
+        {
+            throw new InvalidOperationException("Users must have an email.");
+        }
+
+        await EmailSender.SendPasswordResetLinkAsync(user, storedEmail, HtmlEncoder.Default.Encode(callbackUrl));
 
         RedirectManager.RedirectTo("Account/ForgotPasswordConfirmation");
     }
@@ -40,6 +46,7 @@ public partial class ForgotPassword
     {
         [Required]
         [EmailAddress]
+        [Display(Name = "Email")]
         public string Email { get; set; } = "";
     }
 }

@@ -1,8 +1,6 @@
-﻿@if (!string.IsNullOrEmpty(DisplayMessage))
+﻿@if (!string.IsNullOrEmpty(Message))
 {
-    var severity = DisplayMessage.StartsWith("Error") ? Severity.Error : Severity.Success;
+    var severity = Message.StartsWith("Error") ? Severity.Error : Severity.Success;
 
-    <MudAlert Variant="Variant.Outlined" Severity="@severity">@DisplayMessage</MudAlert>
+    <MudAlert Variant="Variant.Outlined" Severity="@severity">@Message</MudAlert>
 }
-
-

@@ -39,6 +39,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
                 QueryString.Create(query));
 
             AuthenticationProperties properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+
             return TypedResults.Challenge(properties, [provider]);
         });
 
@@ -48,6 +49,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             [FromForm] string returnUrl) =>
         {
             await signInManager.SignOutAsync();
+
             return TypedResults.LocalRedirect($"~/{returnUrl}");
         });
 
@@ -58,15 +60,11 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         {
             IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
             if (antiforgeryValidationFeature is not { IsValid: true })
-            {
                 return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
-            }
 
             Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
             if (user is null)
-            {
                 return Results.NotFound($"Unable to load user with ID '{userManager.GetUserId(context.User)}'.");
-            }
 
             string userId = await userManager.GetUserIdAsync(user);
             string userName = await userManager.GetUserNameAsync(user) ?? "User";
@@ -76,6 +74,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
                 Name = userName,
                 DisplayName = userName
             });
+
             return TypedResults.Content(optionsJson, contentType: "application/json");
         });
 
@@ -87,12 +86,11 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         {
             IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
             if (antiforgeryValidationFeature is not { IsValid: true })
-            {
                 return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
-            }
 
             Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = string.IsNullOrEmpty(username) ? null : await userManager.FindByNameAsync(username);
             string optionsJson = await signInManager.MakePasskeyRequestOptionsAsync(user);
+
             return TypedResults.Content(optionsJson, contentType: "application/json");
         });
 
@@ -112,6 +110,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
                 QueryString.Create("Action", ExternalLogins.LinkLoginCallbackAction));
 
             AuthenticationProperties properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl, signInManager.UserManager.GetUserId(context.User));
+
             return TypedResults.Challenge(properties, [provider]);
         });
 
@@ -125,15 +124,11 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         {
             IAntiforgeryValidationFeature? antiforgeryValidationFeature = context.Features.Get<IAntiforgeryValidationFeature>();
             if (antiforgeryValidationFeature is not { IsValid: true })
-            {
                 return Results.BadRequest(antiforgeryValidationFeature?.Error?.Message ?? "Antiforgery validation failed.");
-            }
 
             Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser? user = await userManager.GetUserAsync(context.User);
             if (user is null)
-            {
                 return Results.NotFound($"Unable to load user with ID '{userManager.GetUserId(context.User)}'.");
-            }
 
             string userId = await userManager.GetUserIdAsync(user);
             if (downloadLogger.IsEnabled(LogLevel.Information))
@@ -144,20 +139,17 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             IEnumerable<System.Reflection.PropertyInfo> personalDataProps = typeof(Seedysoft.Libs.Infrastructure.Identity.Entities.AppUser).GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PersonalDataAttribute)));
             foreach (System.Reflection.PropertyInfo? p in personalDataProps)
-            {
                 personalData.Add(p.Name, p.GetValue(user)?.ToString() ?? "null");
-            }
 
             IList<UserLoginInfo> logins = await userManager.GetLoginsAsync(user);
             foreach (UserLoginInfo l in logins)
-            {
                 personalData.Add($"{l.LoginProvider} external login provider key", l.ProviderKey);
-            }
 
             personalData.Add("Authenticator Key", (await userManager.GetAuthenticatorKeyAsync(user))!);
             byte[] fileBytes = JsonSerializer.SerializeToUtf8Bytes(personalData);
 
             _ = context.Response.Headers.TryAdd("Content-Disposition", "attachment; filename=PersonalData.json");
+
             return TypedResults.File(fileBytes, contentType: "application/json", fileDownloadName: "PersonalData.json");
         });
 

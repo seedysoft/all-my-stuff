@@ -12,6 +12,9 @@ public partial class ConfirmEmailChange
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    [Microsoft.AspNetCore.Components.Web.SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
     [SupplyParameterFromQuery]
     private string? UserId { get; set; }
 
@@ -23,17 +26,20 @@ public partial class ConfirmEmailChange
 
     protected override async Task OnInitializedAsync()
     {
+        message = IdentityStatusMessage;
+        IdentityStatusMessage = null;
+
         if (UserId is null || Email is null || Code is null)
         {
-            RedirectManager.RedirectToWithStatus(
-                "Account/Login", "Error: Invalid email change confirmation link.", HttpContext);
+            IdentityStatusMessage = "Error: Invalid email change confirmation link.";
+            RedirectManager.RedirectTo("Account/Login");
             return;
         }
 
         Libs.Infrastructure.Identity.Entities.AppUser? user = await UserManager.FindByIdAsync(UserId);
         if (user is null)
         {
-            message = "Unable to find user with Id '{userId}'";
+            message = $"Error: Unable to find user with Id '{UserId}'";
             return;
         }
 

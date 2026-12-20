@@ -19,13 +19,13 @@ $Project=".\src\Libs\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.
 # Add a migration:
 dotnet ef migrations add $NextMigrationName -v -c $Context -o .\Migrations -p $Project -s $tartupProject
 
-Add-Migration $NextMigrationName -Verbose -Context $Context -OutputDir .\Migrations -Project $Project -project-startup BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server
+Add-Migration $NextMigrationName -Verbose -Context $Context -OutputDir .\Migrations -Project $Project -StartupProject $tartupProject
 ```
 
 # Remove latest migration:
 dotnet ef migrations remove -v -c $Context -p $Project
 
-Remove-Migration -Verbose -Context $Context -Project $Project -project-startup Libs\Seedysoft.Libs.Infrastructure
+Remove-Migration -Offline -Verbose -Context $Context -Project $Project -StartupProject $tartupProject -Args "-d 2"
 ```
 
 # List all existent migrations:

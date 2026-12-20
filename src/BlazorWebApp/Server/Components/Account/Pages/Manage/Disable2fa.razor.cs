@@ -1,21 +1,29 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Identity;
 
 namespace Seedysoft.BlazorWebApp.Server.Components.Account.Pages.Manage;
 
 public partial class Disable2fa
 {
+    private string? message;
     private Libs.Infrastructure.Identity.Entities.AppUser? user;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        message = IdentityStatusMessage;
+        IdentityStatusMessage = null;
+
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -29,7 +37,7 @@ public partial class Disable2fa
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -42,9 +50,7 @@ public partial class Disable2fa
         string userId = await UserManager.GetUserIdAsync(user);
         if (Logger.IsEnabled(LogLevel.Information))
             Logger.LogInformation("User with ID '{UserId}' has disabled 2fa.", userId);
-        RedirectManager.RedirectToWithStatus(
-            "Account/Manage/TwoFactorAuthentication",
-            "2fa has been disabled. You can reenable 2fa when you setup an authenticator app",
-            HttpContext);
+        IdentityStatusMessage = "2fa has been disabled. You can reenable 2fa when you setup an authenticator app";
+        RedirectManager.RedirectTo("Account/Manage/TwoFactorAuthentication");
     }
 }

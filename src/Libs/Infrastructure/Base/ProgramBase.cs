@@ -18,18 +18,19 @@ public class ProgramBase
             text.Copyright = " ";
             text.Heading = $"All My Stuff {System.Reflection.Assembly.GetExecutingAssembly().GetName().Version}";
             Console.WriteLine(text);
-            Environment.Exit(1);
+            // Environment.Exit(1);
         });
 
         Core.Models.Config.ConsoleOptions consoleOptions = new();
         _ = parserResult.WithParsed(options =>
         {
-            //if (string.IsNullOrEmpty(options.Client))
-            //    options.Client = DotNetCoreUtil.IsRunningOnDotNetCore ? "httpclient2" : "httpclient";
+            if (!string.IsNullOrEmpty(options.Environment))
+                Console.WriteLine($"Environment argument value = '{options.Environment}'");
 
-            Settings = options.ToRunTimeSettings();
             consoleOptions = options;
         });
+
+        Settings = consoleOptions.ToRunTimeSettings();
 
         // https://learn.microsoft.com/en-us/dotnet/standard/base-types/formatting-types#composite-formatting
         for (int i = Settings.SecondsToDelayWebApplicationStart; i > 0; --i)

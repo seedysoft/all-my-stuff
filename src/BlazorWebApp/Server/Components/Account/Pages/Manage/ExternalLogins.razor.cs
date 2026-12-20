@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Identity;
 using MudBlazor;
 
@@ -9,6 +10,7 @@ public partial class ExternalLogins
 {
     public const string LinkLoginCallbackAction = "LinkLoginCallback";
 
+    private string? message;
     private Libs.Infrastructure.Identity.Entities.AppUser? user;
     private IList<UserLoginInfo>? currentLogins;
     private IList<AuthenticationScheme>? otherLogins;
@@ -16,6 +18,9 @@ public partial class ExternalLogins
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
 
     [SupplyParameterFromForm]
     private string? LoginProvider { get; set; }
@@ -28,10 +33,13 @@ public partial class ExternalLogins
 
     protected override async Task OnInitializedAsync()
     {
+        message = IdentityStatusMessage;
+        IdentityStatusMessage = null;
+
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -56,19 +64,21 @@ public partial class ExternalLogins
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
         IdentityResult result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The external login was not removed.", HttpContext);
+            IdentityStatusMessage = "Error: The external login was not removed.";
+            RedirectManager.RedirectToCurrentPage();
         }
         else
         {
             await SignInManager.RefreshSignInAsync(user);
-            RedirectManager.RedirectToCurrentPageWithStatus("The external login was removed.", HttpContext);
+            IdentityStatusMessage = "The external login was removed.";
+            RedirectManager.RedirectToCurrentPage();
         }
     }
 
@@ -76,7 +86,7 @@ public partial class ExternalLogins
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -84,7 +94,8 @@ public partial class ExternalLogins
         ExternalLoginInfo? info = await SignInManager.GetExternalLoginInfoAsync(userId);
         if (info is null)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: Could not load external login info.", HttpContext);
+            IdentityStatusMessage = "Error: Could not load external login info.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
@@ -94,11 +105,13 @@ public partial class ExternalLogins
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-            RedirectManager.RedirectToCurrentPageWithStatus("The external login was added.", HttpContext);
+            IdentityStatusMessage = "The external login was added.";
+            RedirectManager.RedirectToCurrentPage();
         }
         else
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The external login was not added. External logins can only be associated with one account.", HttpContext);
+            IdentityStatusMessage = "Error: The external login was not added. External logins can only be associated with one account.";
+            RedirectManager.RedirectToCurrentPage();
         }
     }
 }

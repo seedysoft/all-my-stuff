@@ -5,7 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:5076",
+      "applicationUrl": "http://localhost:5365",
       "commandLineArgs": "-d 0 -e d",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
@@ -15,7 +15,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:7008;http://localhost:5076",
+      "applicationUrl": "https://localhost:5364;http://localhost:5365",
       "commandLineArgs": "-d 0 -e d",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"

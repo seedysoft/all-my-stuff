@@ -1,6 +1,7 @@
 ﻿@page "/Account/Manage/PersonalData"
 
 @using Seedysoft.Libs.Infrastructure.Identity.Entities
+
 @inject UserManager<AppUser> UserManager
 @inject IdentityRedirectManager RedirectManager
 
@@ -23,7 +24,6 @@
     </MudItem>
     <MudItem md="12">
         <form action="Account/Manage/DownloadPersonalData" method="post">
-            <AntiforgeryToken />
             <MudStaticButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" FormAction="FormAction.Submit">Download</MudStaticButton>
         </form>
     </MudItem>

@@ -75,6 +75,7 @@ public class Program
                 options.SignIn.RequireConfirmedAccount = true;
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
+            .AddRoles<Libs.Infrastructure.Identity.Entities.AppRole>()
             .AddEntityFrameworkStores<Libs.Infrastructure.Identity.Data.IdDbCtx>()
             .AddSignInManager()
             .AddDefaultTokenProviders();

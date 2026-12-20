@@ -1,10 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
+        <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <SelfContained>true</SelfContained>
         <StartupObject>Seedysoft.BlazorWebApp.Server.Program</StartupObject>
         <UserSecretsId>953853f7-9384-457c-a3c0-3492059196ab</UserSecretsId>
         <WasmBuildNative>true</WasmBuildNative>
-        <PlatformTarget>AnyCPU</PlatformTarget>
     </PropertyGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
@@ -29,11 +29,6 @@
         </None>
         <None Include="..\..\..\scripts\update.sh" Link="update.sh">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-        </None>
-        <Content Remove="libman.json" />
-        <None Include="libman.json">
-            <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
         </None>
     </ItemGroup>
 

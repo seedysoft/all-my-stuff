@@ -1,11 +1,6 @@
 ﻿@page "/Account/ExternalLogin"
 
-@using System.ComponentModel.DataAnnotations
-@using System.Security.Claims
-@using System.Text
-@using System.Text.Encodings.Web
 @using Microsoft.AspNetCore.Identity
-@using Microsoft.AspNetCore.WebUtilities
 @using Seedysoft.Libs.Infrastructure.Identity.Entities
 
 @inject SignInManager<AppUser> SignInManager
@@ -23,7 +18,7 @@
 <h2>Associate your @ProviderDisplayName account.</h2>
 <MudDivider />
 
-<div  class="alert alert-info">
+<div class="alert alert-info">
     You've successfully authenticated with <strong>@ProviderDisplayName</strong>.
     Please enter an email address for this site below and click the Register button to finish
     logging in.

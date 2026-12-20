@@ -1,15 +1,9 @@
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Components;
 
 namespace Seedysoft.BlazorWebApp.Server.Components.Account.Shared;
 
 public partial class PasskeySubmit
 {
-    private AntiforgeryTokenSet? tokens;
-
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
-
     [Parameter]
     [EditorRequired]
     public PasskeyOperation Operation { get; set; }
@@ -26,6 +20,4 @@ public partial class PasskeySubmit
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IDictionary<string, object>? AdditionalAttributes { get; set; }
-
-    protected override void OnInitialized() => tokens = Services.GetService<IAntiforgery>()?.GetTokens(HttpContext);
 }

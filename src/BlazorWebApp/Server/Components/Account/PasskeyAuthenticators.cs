@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Seedysoft.BlazorWebApp.Server.Components.Account;
-
 // Maps passkey AAGUIDs to authenticator names.
 // The AAGUID data is sourced from the community-maintained list at
 // https://github.com/passkeydeveloper/passkey-authenticator-aaguids.
@@ -45,10 +44,5 @@ public static class PasskeyAuthenticators
         return false;
     }
 
-    public static string GetDisplayName(UserPasskeyInfo passkey)
-    {
-        return string.IsNullOrEmpty(passkey.Name)
-            ? TryGetDefaultDisplayName(passkey, out string? name) ? name : "Unnamed passkey"
-            : passkey.Name;
-    }
+    public static string GetDisplayName(UserPasskeyInfo passkey) => string.IsNullOrEmpty(passkey.Name) ? TryGetDefaultDisplayName(passkey, out string? name) ? name : "Unnamed passkey" : passkey.Name;
 }

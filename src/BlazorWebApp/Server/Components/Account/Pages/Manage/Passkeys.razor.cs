@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Identity;
 using System.Buffers.Text;
 
@@ -6,13 +7,17 @@ namespace Seedysoft.BlazorWebApp.Server.Components.Account.Pages.Manage;
 
 public partial class Passkeys
 {
-    private const int MaxPasskeyCount = 100;
+    private const int MaxPasskeyCount = 10;
 
+    private string? message;
     private Libs.Infrastructure.Identity.Entities.AppUser? user;
     private IList<UserPasskeyInfo>? currentPasskeys;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
 
     [SupplyParameterFromForm]
     private string? Action { get; set; }
@@ -25,12 +30,14 @@ public partial class Passkeys
 
     protected override async Task OnInitializedAsync()
     {
+        message = IdentityStatusMessage;
+        IdentityStatusMessage = null;
         Input ??= new();
 
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -41,42 +48,62 @@ public partial class Passkeys
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
         if (!string.IsNullOrEmpty(Input.Error))
         {
-            RedirectManager.RedirectToCurrentPageWithStatus($"Error: {Input.Error}", HttpContext);
+            IdentityStatusMessage = $"Error: {Input.Error}";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
         if (string.IsNullOrEmpty(Input.CredentialJson))
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The browser did not provide a passkey.", HttpContext);
+            IdentityStatusMessage = "Error: The browser did not provide a passkey.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
         if (currentPasskeys!.Count >= MaxPasskeyCount)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: You have reached the maximum number of allowed passkeys.", HttpContext);
+            IdentityStatusMessage = "Error: You have reached the maximum number of allowed passkeys.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
         PasskeyAttestationResult attestationResult = await SignInManager.PerformPasskeyAttestationAsync(Input.CredentialJson);
         if (!attestationResult.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus($"Error: Could not add the passkey: {attestationResult.Failure.Message}", HttpContext);
+            IdentityStatusMessage = $"Error: Could not add the passkey: {attestationResult.Failure.Message}";
+            RedirectManager.RedirectToCurrentPage();
             return;
+        }
+
+        // If the authenticator is known, assign the inferred name
+        if (PasskeyAuthenticators.TryGetDefaultDisplayName(attestationResult.Passkey, out string? defaultName))
+        {
+            attestationResult.Passkey.Name = defaultName;
         }
 
         IdentityResult addPasskeyResult = await UserManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
         if (!addPasskeyResult.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be added to your account.", HttpContext);
+            IdentityStatusMessage = "Error: The passkey could not be added to your account.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
+        // If a name was inferred, go back to the passkeys list
+        if (!string.IsNullOrEmpty(attestationResult.Passkey.Name))
+        {
+            IdentityStatusMessage = "Your passkey was added successfully.";
+            RedirectManager.RedirectToCurrentPage();
+            return;
+        }
+
+        // For unknown authenticators, prompt the user to enter a name
         string credentialIdBase64Url = Base64Url.EncodeToString(attestationResult.Passkey.CredentialId);
         RedirectManager.RedirectTo($"Account/Manage/RenamePasskey/{credentialIdBase64Url}");
     }
@@ -92,7 +119,8 @@ public partial class Passkeys
                 await DeletePasskey();
                 break;
             default:
-                RedirectManager.RedirectToCurrentPageWithStatus($"Error: Unknown action '{Action}'.", HttpContext);
+                IdentityStatusMessage = $"Error: Unknown action '{Action}'.";
+                RedirectManager.RedirectToCurrentPage();
                 break;
         }
     }
@@ -101,7 +129,7 @@ public partial class Passkeys
     {
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -112,17 +140,20 @@ public partial class Passkeys
         }
         catch (FormatException)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The specified passkey ID had an invalid format.", HttpContext);
+            IdentityStatusMessage = "Error: The specified passkey ID had an invalid format.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
         IdentityResult result = await UserManager.RemovePasskeyAsync(user, credentialId);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToCurrentPageWithStatus("Error: The passkey could not be deleted.", HttpContext);
+            IdentityStatusMessage = "Error: The passkey could not be deleted.";
+            RedirectManager.RedirectToCurrentPage();
             return;
         }
 
-        RedirectManager.RedirectToCurrentPageWithStatus("Passkey deleted successfully.", HttpContext);
+        IdentityStatusMessage = "Passkey deleted successfully.";
+        RedirectManager.RedirectToCurrentPage();
     }
 }

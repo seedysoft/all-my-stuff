@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Identity;
 using System.Buffers.Text;
 using System.ComponentModel.DataAnnotations;
@@ -13,6 +14,9 @@ public partial class RenamePasskey
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
+    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
+    private string? IdentityStatusMessage { get; set; }
+
     [Parameter]
     public string? Id { get; set; }
 
@@ -21,12 +25,13 @@ public partial class RenamePasskey
 
     protected override async Task OnInitializedAsync()
     {
+        IdentityStatusMessage = null;
         Input ??= new();
 
-        user = await UserManager.GetUserAsync(HttpContext.User);
+        user = (await UserManager.GetUserAsync(HttpContext.User))!;
         if (user is null)
         {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
+            RedirectManager.RedirectTo("Account/InvalidUser");
             return;
         }
 
@@ -37,35 +42,33 @@ public partial class RenamePasskey
         }
         catch (FormatException)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The specified passkey ID had an invalid format.", HttpContext);
+            IdentityStatusMessage = "Error: The specified passkey ID had an invalid format.";
+            RedirectManager.RedirectTo("Account/Manage/Passkeys");
             return;
         }
 
         passkey = await UserManager.GetPasskeyAsync(user, credentialId);
         if (passkey is null)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The specified passkey could not be found.", HttpContext);
+            IdentityStatusMessage = "Error: The specified passkey could not be found.";
+            RedirectManager.RedirectTo("Account/Manage/Passkeys");
             return;
         }
     }
 
     private async Task Rename()
     {
-        if (user is null || passkey is null)
-        {
-            RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
-            return;
-        }
-
-        passkey.Name = Input.Name;
-        IdentityResult result = await UserManager.AddOrUpdatePasskeyAsync(user, passkey);
+        passkey!.Name = Input.Name;
+        IdentityResult result = await UserManager.AddOrUpdatePasskeyAsync(user!, passkey);
         if (!result.Succeeded)
         {
-            RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Error: The passkey could not be updated.", HttpContext);
+            IdentityStatusMessage = "Error: The passkey could not be updated.";
+            RedirectManager.RedirectTo("Account/Manage/Passkeys");
             return;
         }
 
-        RedirectManager.RedirectToWithStatus("Account/Manage/Passkeys", "Passkey updated successfully.", HttpContext);
+        IdentityStatusMessage = "Passkey updated successfully.";
+        RedirectManager.RedirectTo("Account/Manage/Passkeys");
     }
 
     private sealed class InputModel

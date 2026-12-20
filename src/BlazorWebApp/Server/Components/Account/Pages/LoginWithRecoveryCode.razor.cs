@@ -18,6 +18,7 @@ public partial class LoginWithRecoveryCode
     protected override async Task OnInitializedAsync()
     {
         Input ??= new();
+
         // Ensure the user has gone through the username & password screen first
         user = await SignInManager.GetTwoFactorAuthenticationUserAsync() ??
             throw new InvalidOperationException("Unable to load two-factor authentication user.");
@@ -34,19 +35,12 @@ public partial class LoginWithRecoveryCode
         if (result.Succeeded)
         {
             if (Logger.IsEnabled(LogLevel.Information))
-            {
                 Logger.LogInformation("User with ID '{UserId}' logged in with a recovery code.", userId);
-            }
-
             RedirectManager.RedirectTo(ReturnUrl);
         }
         else if (result.IsLockedOut)
         {
-            if (Logger.IsEnabled(LogLevel.Warning))
-            {
-                Logger.LogWarning("User account locked out.");
-            }
-
+            Logger.LogWarning("User account locked out.");
             RedirectManager.RedirectTo("Account/Lockout");
         }
         else
