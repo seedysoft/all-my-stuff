@@ -1,5 +1,9 @@
 @page "/phototags"
 
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+
 @inject HttpClient Http
 @inject NavigationManager Navigation
 @inject ILogger<PhotoTags> Logger

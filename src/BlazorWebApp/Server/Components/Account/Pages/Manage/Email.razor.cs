@@ -71,9 +71,7 @@ public partial class Email
     private async Task OnSendEmailVerificationAsync()
     {
         if (email is null)
-        {
             return;
-        }
 
         if (user is null)
         {

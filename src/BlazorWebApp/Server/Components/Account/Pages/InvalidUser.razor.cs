@@ -4,8 +4,6 @@ namespace Seedysoft.BlazorWebApp.Server.Components.Account.Pages;
 
 public partial class InvalidUser
 {
-    [Inject] private Microsoft.AspNetCore.Identity.UserManager<Libs.Infrastructure.Identity.Entities.AppUser> UserManager { get; set; } = default!;
-
     private string? message;
 
     [CascadingParameter]

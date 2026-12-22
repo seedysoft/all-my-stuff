@@ -107,9 +107,7 @@ public partial class EnableAuthenticator
         }
 
         if (currentPosition < unformattedKey.Length)
-        {
             _ = result.Append(unformattedKey.AsSpan(currentPosition));
-        }
 
         return result.ToString().ToLowerInvariant();
     }

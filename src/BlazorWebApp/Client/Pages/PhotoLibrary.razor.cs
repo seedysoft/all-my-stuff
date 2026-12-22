@@ -33,7 +33,7 @@ public partial class PhotoLibrary
     private int PageCount => Math.Max(1, (int)Math.Ceiling(FilteredPhotos.Count / (double)PageSize));
     private List<Models.PhotoRecord> VisiblePhotos => [.. FilteredPhotos.Skip((_currentPage - 1) * PageSize).Take(PageSize)];
 
-    protected override Task OnInitializedAsync() => LoadPhotosAsync();
+    protected override async Task OnInitializedAsync() => await LoadPhotosAsync();
 
     private async Task LoadPhotosAsync()
     {

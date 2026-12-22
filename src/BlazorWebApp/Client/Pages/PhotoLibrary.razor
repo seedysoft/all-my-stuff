@@ -1,6 +1,9 @@
 @page "/photolibrary"
 
+@using Microsoft.AspNetCore.Authorization
 @using Seedysoft.BlazorWebApp.Client.Models
+
+@attribute [Authorize]
 
 @inject HttpClient Http
 @inject NavigationManager Navigation

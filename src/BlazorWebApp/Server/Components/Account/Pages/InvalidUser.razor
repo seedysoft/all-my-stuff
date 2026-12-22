@@ -1,5 +1,9 @@
 ﻿@page "/Account/InvalidUser"
 
+@using Seedysoft.Libs.Infrastructure.Identity.Entities
+
+@inject UserManager<AppUser> UserManager
+
 <PageTitle>Invalid user</PageTitle>
 
 <h3>Invalid user</h3>

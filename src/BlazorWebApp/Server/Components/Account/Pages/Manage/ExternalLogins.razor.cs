@@ -48,16 +48,12 @@ public partial class ExternalLogins
 
         string? passwordHash = null;
         if (UserStore is IUserPasswordStore<Libs.Infrastructure.Identity.Entities.AppUser> userPasswordStore)
-        {
             passwordHash = await userPasswordStore.GetPasswordHashAsync(user, HttpContext.RequestAborted);
-        }
 
         showRemoveButton = passwordHash is not null || currentLogins.Count > 1;
 
         if (HttpMethods.IsGet(HttpContext.Request.Method) && Action == LinkLoginCallbackAction)
-        {
             await OnGetLinkLoginCallbackAsync();
-        }
     }
 
     private async Task OnSubmitAsync()
@@ -69,15 +65,15 @@ public partial class ExternalLogins
         }
 
         IdentityResult result = await UserManager.RemoveLoginAsync(user, LoginProvider!, ProviderKey!);
-        if (!result.Succeeded)
+        if (result.Succeeded)
         {
-            IdentityStatusMessage = "Error: The external login was not removed.";
+            await SignInManager.RefreshSignInAsync(user);
+            IdentityStatusMessage = "The external login was removed.";
             RedirectManager.RedirectToCurrentPage();
         }
         else
         {
-            await SignInManager.RefreshSignInAsync(user);
-            IdentityStatusMessage = "The external login was removed.";
+            IdentityStatusMessage = "Error: The external login was not removed.";
             RedirectManager.RedirectToCurrentPage();
         }
     }

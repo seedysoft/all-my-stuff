@@ -20,8 +20,6 @@ public partial class PersonalData
 
         Libs.Infrastructure.Identity.Entities.AppUser? user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
-        {
             RedirectManager.RedirectTo("Account/InvalidUser");
-        }
     }
 }

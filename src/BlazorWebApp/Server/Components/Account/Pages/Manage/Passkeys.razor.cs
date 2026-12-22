@@ -83,9 +83,7 @@ public partial class Passkeys
 
         // If the authenticator is known, assign the inferred name
         if (PasskeyAuthenticators.TryGetDefaultDisplayName(attestationResult.Passkey, out string? defaultName))
-        {
             attestationResult.Passkey.Name = defaultName;
-        }
 
         IdentityResult addPasskeyResult = await UserManager.AddOrUpdatePasskeyAsync(user, attestationResult.Passkey);
         if (!addPasskeyResult.Succeeded)

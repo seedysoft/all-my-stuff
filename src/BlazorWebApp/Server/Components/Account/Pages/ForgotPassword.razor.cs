@@ -33,9 +33,7 @@ public partial class ForgotPassword
 
         string? storedEmail = await UserManager.GetEmailAsync(user);
         if (string.IsNullOrEmpty(storedEmail))
-        {
             throw new InvalidOperationException("Users must have an email.");
-        }
 
         await EmailSender.SendPasswordResetLinkAsync(user, storedEmail, HtmlEncoder.Default.Encode(callbackUrl));
 

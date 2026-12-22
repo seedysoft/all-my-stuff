@@ -1,12 +1,8 @@
 ﻿@inherits LayoutComponentBase
 
-@* Required *@
 <MudThemeProvider Theme="_theme" IsDarkMode="@_isDarkMode" />
-
-@* Needed for dialogs *@
 <MudDialogProvider />
-
-@* Needed for snackbars *@
+<MudPopoverProvider />
 <MudSnackbarProvider />
 
 <MudLayout>

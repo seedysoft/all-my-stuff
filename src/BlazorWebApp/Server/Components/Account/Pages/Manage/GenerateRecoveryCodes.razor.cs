@@ -29,9 +29,7 @@ public partial class GenerateRecoveryCodes
 
         bool isTwoFactorEnabled = await UserManager.GetTwoFactorEnabledAsync(user);
         if (!isTwoFactorEnabled)
-        {
             throw new InvalidOperationException("Cannot generate recovery codes for user because they do not have 2FA enabled.");
-        }
     }
 
     private async Task OnSubmitAsync()

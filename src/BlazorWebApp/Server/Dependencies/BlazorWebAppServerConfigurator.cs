@@ -16,6 +16,7 @@ public sealed class BlazorWebAppServerConfigurator
         // Uncomment if needed outside here
         // hostApplicationBuilder.Services.TryAddSingleton(BlazorWebAppServerSettings);
 
+        Libs.Infrastructure.Base.Dependencies.InfrastructureBaseConfigurator.AddMyDependencies(hostApplicationBuilder);
         Libs.Infrastructure.Identity.Dependencies.InfrastructureIdentityConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         Outbox.Lib.Dependencies.OutboxLibConfigurator.AddMyDependencies(hostApplicationBuilder);
@@ -24,6 +25,8 @@ public sealed class BlazorWebAppServerConfigurator
         Libs.TelegramBot.Dependencies.TelegramBotConfigurator.AddMyDependencies(hostApplicationBuilder);
         Libs.Update.Dependencies.UpdateConfigurator.AddMyDependencies(hostApplicationBuilder);
         WebComparer.Lib.Dependencies.WebComparerLibConfigurator.AddMyDependencies(hostApplicationBuilder);
+
+        Libs.MapRazorClassLibrary.Dependencies.MapRazorClassLibraryConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         if (BlazorWebAppServerSettings.UseOutbox)
             _ = hostApplicationBuilder.Services.AddHostedService<Outbox.Lib.Services.OutboxCronBackgroundService>();
