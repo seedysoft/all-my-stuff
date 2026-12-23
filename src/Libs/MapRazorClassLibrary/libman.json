@@ -20,7 +20,7 @@
       ]
     },
     {
-      "library": "dompurify@3.5.1",
+      "library": "dompurify@3.5.2",
       "provider": "unpkg",
       "destination": "wwwroot/lib/DOMPurify",
       "files": [

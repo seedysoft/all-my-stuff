@@ -2,25 +2,38 @@
 
 @attribute [Authorize]
 
-<MudDialog>
-    <DialogContent>
-        <MudText Typo="@Typo.body1" Class="mb-3">Edit photo details and tags.</MudText>
-        <MudNumericField T="int" @bind-Value="_year" Label="Year" Min="1" Variant="@Variant.Outlined" Class="mb-3" />
-        <MudTextField T="string" @bind-Value="_fileName" Label="Filename" Required Variant="@Variant.Outlined" Class="mb-3" />
+<div class="modal-backdrop-custom" role="presentation">
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="edit-photo-title">
+        <h2 id="edit-photo-title">Edit photo</h2>
+        <p>Edit photo details and tags.</p>
+        <div class="mb-3">
+            <label class="form-label" for="edit-photo-year">Year</label>
+            <input id="edit-photo-year" class="form-control" type="number" min="1" @bind="_year" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="edit-photo-filename">Filename</label>
+            <input id="edit-photo-filename" class="form-control" type="text" required @bind="_fileName" />
+        </div>
         @if (AvailableTags.Count == 0)
         {
-            <MudText Typo="@Typo.body2">There are no tags available to assign.</MudText>
+            <p>There are no tags available to assign.</p>
         }
         else
         {
-            @foreach (string tag in AvailableTags)
-            {
-                <MudCheckBox T="bool" Label="@tag" Value="@_selectedTags.Contains(tag)" ValueChanged="@((bool selected) => ToggleTag(tag, selected))" />
-            }
+            <fieldset class="mb-3">
+                <legend class="fs-6">Tags</legend>
+                @foreach (string tag in AvailableTags)
+                {
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" checked="@_selectedTags.Contains(tag)" @onchange="args => ToggleTag(tag, args)" />
+                        <span class="form-check-label">@tag</span>
+                    </label>
+                }
+            </fieldset>
         }
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Primary" Variant="@Variant.Filled" OnClick="Save">Save</MudButton>
-    </DialogActions>
-</MudDialog>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancel</button>
+            <button class="btn btn-primary" type="button" disabled="@(_year < 1 || string.IsNullOrWhiteSpace(_fileName))" @onclick="Save">Save</button>
+        </div>
+    </section>
+</div>

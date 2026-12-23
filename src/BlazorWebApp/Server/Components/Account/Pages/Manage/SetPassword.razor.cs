@@ -34,7 +34,9 @@ public partial class SetPassword
 
         bool hasPassword = await UserManager.HasPasswordAsync(user);
         if (hasPassword)
+        {
             RedirectManager.RedirectTo("Account/Manage/ChangePassword");
+        }
     }
 
     private async Task OnValidSubmitAsync()

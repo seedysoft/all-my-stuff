@@ -1,5 +1,6 @@
 ﻿@page "/Account/InvalidUser"
 
+@using Microsoft.AspNetCore.Identity
 @using Seedysoft.Libs.Infrastructure.Identity.Entities
 
 @inject UserManager<AppUser> UserManager
@@ -10,3 +11,14 @@
 
 <StatusMessage Message="@message" />
 
+@code {
+    private string? message;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        message = $"Error: Unable to load user with ID '{UserManager.GetUserId(HttpContext.User)}'.";
+    }
+}

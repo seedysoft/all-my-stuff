@@ -8,135 +8,138 @@
 @inject HttpClient Http
 @inject NavigationManager Navigation
 @inject ILogger<PhotoLibrary> Logger
-@inject IDialogService DialogService
 
 <PageTitle>Photo Library</PageTitle>
 
-<MudContainer MaxWidth="@MaxWidth.ExtraExtraLarge">
-    <MudText Typo="@Typo.h4" GutterBottom>Photo library</MudText>
-    <MudText Typo="@Typo.body1" Class="mb-4">Browse and filter every photo in the database.</MudText>
+<div class="container-fluid">
+    <h1>Photo library</h1>
+    <p class="mb-4">Browse and filter every photo in the database.</p>
 
     @if (_isLoading)
     {
-        <MudProgressCircular Color="@Color.Primary" Indeterminate />
+        <p role="status">Loading photos…</p>
     }
     else if (_loadError is not null)
     {
-        <MudAlert Severity="@Severity.Error" Class="mb-4">@_loadError</MudAlert>
-        <MudButton Color="@Color.Primary" OnClick="LoadPhotosAsync" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
+        <div class="alert alert-danger" role="alert">@_loadError</div>
+        <button class="btn btn-primary" type="button" @onclick="LoadPhotosAsync">Try again</button>
     }
     else
     {
-        <MudGrid Class="mb-2">
-            <MudItem xs="12" sm="6" md="4">
-                <MudTextField T="string" @bind-Value="_searchText" @bind-Value:after="ResetPage" Adornment="@Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable Immediate Label="Search filenames and tags" Variant="@Variant.Outlined" />
-            </MudItem>
-            <MudItem xs="12" sm="6" md="2">
-                <MudSelect T="int" @bind-Value="_selectedYear" @bind-Value:after="ResetPage" Label="Year" Variant="@Variant.Outlined">
-                    <MudSelectItem Value="0">All years</MudSelectItem>
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6 col-md-4">
+                <label class="form-label" for="photo-search">Search filenames and tags</label>
+                <input id="photo-search" class="form-control" type="search" @bind="_searchText" @bind:event="oninput" @bind:after="ResetPage" />
+            </div>
+            <div class="col-12 col-sm-6 col-md-2">
+                <label class="form-label" for="photo-year">Year</label>
+                <select id="photo-year" class="form-select" @bind="_selectedYear" @bind:after="ResetPage">
+                    <option value="0">All years</option>
                     @foreach (int year in Years)
                     {
-                        <MudSelectItem Value="@year">@year</MudSelectItem>
+                        <option value="@year">@year</option>
                     }
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudSelect T="string" @bind-Value="_selectedTag" @bind-Value:after="ResetPage" Label="Tag" Variant="@Variant.Outlined">
-                    <MudSelectItem Value="@string.Empty">All tags</MudSelectItem>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <label class="form-label" for="photo-tag">Tag</label>
+                <select id="photo-tag" class="form-select" @bind="_selectedTag" @bind:after="ResetPage">
+                    <option value="">All tags</option>
                     @foreach (string tag in Tags)
                     {
-                        <MudSelectItem Value="@tag">@tag</MudSelectItem>
+                        <option value="@tag">@tag</option>
                     }
-                </MudSelect>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudSelect T="string" @bind-Value="_locationFilter" @bind-Value:after="ResetPage" Label="Location" Variant="@Variant.Outlined">
-                    <MudSelectItem Value="@("all")">All photos</MudSelectItem>
-                    <MudSelectItem Value="@("located")">With GPS location</MudSelectItem>
-                    <MudSelectItem Value="@("unlocated")">Without GPS location</MudSelectItem>
-                </MudSelect>
-            </MudItem>
-        </MudGrid>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <label class="form-label" for="photo-location">Location</label>
+                <select id="photo-location" class="form-select" @bind="_locationFilter" @bind:after="ResetPage">
+                    <option value="all">All photos</option>
+                    <option value="located">With GPS location</option>
+                    <option value="unlocated">Without GPS location</option>
+                </select>
+            </div>
+        </div>
 
         @if (_operationError is not null)
         {
-            <MudAlert Severity="@Severity.Error" Class="mb-3">@_operationError</MudAlert>
+            <div class="alert alert-danger mb-3" role="alert">@_operationError</div>
         }
 
-        <MudText Typo="@Typo.body2" Class="mb-3">
+        <p class="mb-3">
             @FilteredPhotos.Count @(FilteredPhotos.Count == 1 ? "photo" : "photos")
             @if (FilteredPhotos.Count != Photos.Count)
             {
                 <span> matching filters out of @Photos.Count</span>
             }
-        </MudText>
+        </p>
 
         @if (FilteredPhotos.Count == 0)
         {
-            <MudText Typo="@Typo.body1">@(Photos.Count == 0 ? "No photos found in the database." : "No photos match these filters.")</MudText>
+            <p>@(Photos.Count == 0 ? "No photos found in the database." : "No photos match these filters.")</p>
         }
         else
         {
-            <MudPaper>
+            <div class="list-group">
                 @foreach (PhotoRecord photo in VisiblePhotos)
                 {
-                    <div class="pa-3" @key="photo.PhotoId">
-                        <MudGrid Spacing="2">
-                            <MudItem xs="12" sm="2" md="1">
-                                <MudText Typo="@Typo.subtitle2">@photo.Year</MudText>
-                                <MudText Typo="@Typo.caption">ID @photo.PhotoId</MudText>
-                            </MudItem>
-                            <MudItem xs="12" sm="5" md="4">
-                                <MudText Typo="@Typo.body1" Style="word-break: break-word">@photo.FileName</MudText>
-                            </MudItem>
-                            <MudItem xs="12" sm="5" md="3">
-                                <MudText Typo="@Typo.body2">@(photo.HasLocation ? "GPS location" : "No GPS location")</MudText>
-                            </MudItem>
-                            <MudItem xs="12" md="4" Class="d-flex flex-wrap justify-end">
-                                <MudTooltip Text="View photo">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Color="@Color.Primary" aria-label="View photo" OnClick="@(() => ViewPhotoAsync(photo))" />
-                                </MudTooltip>
-                                <MudTooltip Text="Show tags">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Label" Color="@Color.Secondary" aria-label="Show tags" OnClick="@(() => ToggleTags(photo.PhotoId))" />
-                                </MudTooltip>
-                                <MudTooltip Text="Edit photo">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="@Color.Primary" aria-label="Edit photo" OnClick="@(() => EditPhotoAsync(photo))" />
-                                </MudTooltip>
-                                <MudTooltip Text="Remove from database">
-                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="@Color.Error" aria-label="Remove from database" OnClick="@(() => DeletePhotoAsync(photo))" />
-                                </MudTooltip>
-                            </MudItem>
-                        </MudGrid>
+                    <div class="list-group-item" @key="photo.PhotoId">
+                        <div class="row align-items-center g-2">
+                            <div class="col-12 col-sm-2 col-md-1">
+                                <strong>@photo.Year</strong>
+                                <div class="small text-muted">ID @photo.PhotoId</div>
+                            </div>
+                            <div class="col-12 col-sm-5 col-md-4 text-break">@photo.FileName</div>
+                            <div class="col-12 col-sm-5 col-md-3">@(photo.HasLocation ? "GPS location" : "No GPS location")</div>
+                            <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
+                                <button class="btn btn-outline-primary" type="button" aria-label="View photo" title="View photo" @onclick="() => ViewPhoto(photo)">View</button>
+                                <button class="btn btn-outline-secondary" type="button" aria-label="Show tags" title="Show tags" @onclick="() => ToggleTags(photo.PhotoId)">Tags</button>
+                                <button class="btn btn-outline-primary" type="button" aria-label="Edit photo" title="Edit photo" @onclick="() => EditPhoto(photo)">Edit</button>
+                                <button class="btn btn-outline-danger" type="button" aria-label="Remove from database" title="Remove from database" @onclick="() => DeletePhoto(photo)">Remove</button>
+                            </div>
+                        </div>
                         @if (_expandedTagPhotoId == photo.PhotoId)
                         {
-                            <MudDivider Class="my-2" />
+                            <hr />
                             @if (photo.Tags.Count == 0)
                             {
-                                <MudText Typo="@Typo.body2">No tags.</MudText>
+                                <p class="mb-0">No tags.</p>
                             }
                             else
                             {
-                                <MudChipSet T="string">
+                                <div class="d-flex flex-wrap gap-2">
                                     @foreach (string tag in photo.Tags)
                                     {
-                                        <MudChip T="string" Color="@Color.Secondary" Variant="@Variant.Outlined">@tag</MudChip>
+                                        <span class="badge text-bg-secondary">@tag</span>
                                     }
-                                </MudChipSet>
+                                </div>
                             }
                         }
                     </div>
-                    <MudDivider />
                 }
-            </MudPaper>
+            </div>
 
             @if (PageCount > 1)
             {
-                <div class="d-flex justify-center align-center mt-4 mb-4">
-                    <MudButton Disabled="@(_currentPage == 1)" OnClick="PreviousPage" StartIcon="@Icons.Material.Filled.ChevronLeft">Previous</MudButton>
-                    <MudText Typo="@Typo.body2" Class="mx-3">Page @_currentPage of @PageCount</MudText>
-                    <MudButton Disabled="@(_currentPage == PageCount)" OnClick="NextPage" EndIcon="@Icons.Material.Filled.ChevronRight">Next</MudButton>
-                </div>
+                <nav class="d-flex justify-content-center align-items-center gap-3 mt-4 mb-4" aria-label="Photo pages">
+                    <button class="btn btn-outline-secondary" type="button" disabled="@(_currentPage == 1)" @onclick="PreviousPage">Previous</button>
+                    <span>Page @_currentPage of @PageCount</span>
+                    <button class="btn btn-outline-secondary" type="button" disabled="@(_currentPage == PageCount)" @onclick="NextPage">Next</button>
+                </nav>
             }
         }
     }
-</MudContainer>
+</div>
+
+@if (_viewingPhoto is not null)
+{
+    <PhotoViewDialog Photo="_viewingPhoto" PhotoUrl="GetPhotoUrl(_viewingPhoto.PhotoId)" OnClose="ClosePhotoView" />
+}
+@if (_editingPhoto is not null)
+{
+    <PhotoEditDialog Photo="_editingPhoto" AvailableTags="Tags" OnCancel="ClosePhotoEditor" OnSave="SavePhotoAsync" />
+}
+@if (_deletingPhoto is not null)
+{
+    <PhotoDeleteDialog Photo="_deletingPhoto" OnCancel="CloseDeleteConfirmation" OnConfirm="ConfirmDeleteAsync" />
+}

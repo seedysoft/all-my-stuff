@@ -21,7 +21,7 @@ public partial class NavMenu
 
     public void Dispose()
     {
-        GC.SuppressFinalize(this);
         NavigationManager.LocationChanged -= OnLocationChanged;
+        GC.SuppressFinalize(this);
     }
 }

@@ -1,7 +1,7 @@
 using ImageMagick;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using MudBlazor.Services;
 using Seedysoft.BlazorWebApp.Server.Components.Account;
 using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
@@ -9,7 +9,6 @@ namespace Seedysoft.BlazorWebApp.Server;
 
 public class Program
 {
-    [STAThread]
     public static async Task Main(string[] args)
     {
         Libs.Infrastructure.Base.ProgramBase.ObtainCommandLineArgs(args);
@@ -42,7 +41,6 @@ public class Program
         //_ = webApplicationBuilder.Configuration.AddInMemoryCollection(Libs.Core.Models.Config.RuntimeSettings.GetValues(Libs.Infrastructure.Base.ProgramBase.Settings));
 
         _ = webApplicationBuilder.Services
-            .AddMudServices()
             .AddSystemd()
         ;
 
@@ -55,7 +53,7 @@ public class Program
         _ = webApplicationBuilder.Services
             .AddCascadingAuthenticationState()
             .AddScoped<IdentityRedirectManager>()
-            .AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+            .AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
         _ = webApplicationBuilder.Services
             .AddAuthentication(options =>

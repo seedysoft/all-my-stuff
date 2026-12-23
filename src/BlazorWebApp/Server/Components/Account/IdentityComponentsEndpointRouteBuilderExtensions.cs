@@ -5,8 +5,6 @@ using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using Seedysoft.BlazorWebApp.Server.Components.Account.Pages;
-using Seedysoft.BlazorWebApp.Server.Components.Account.Pages.Manage;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -31,7 +29,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
         {
             IEnumerable<KeyValuePair<string, StringValues>> query = [
                 new("ReturnUrl", returnUrl),
-                new("Action", ExternalLogin.LoginCallbackAction)];
+                new("Action", Seedysoft.BlazorWebApp.Server.Components.Account.Pages.ExternalLogin.LoginCallbackAction)];
 
             string redirectUrl = UriHelper.BuildRelative(
                 context.Request.PathBase,
@@ -107,7 +105,7 @@ internal static class IdentityComponentsEndpointRouteBuilderExtensions
             string redirectUrl = UriHelper.BuildRelative(
                 context.Request.PathBase,
                 "/Account/Manage/ExternalLogins",
-                QueryString.Create("Action", ExternalLogins.LinkLoginCallbackAction));
+                QueryString.Create("Action", Seedysoft.BlazorWebApp.Server.Components.Account.Pages.Manage.ExternalLogins.LinkLoginCallbackAction));
 
             AuthenticationProperties properties = signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl, signInManager.UserManager.GetUserId(context.User));
 

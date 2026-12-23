@@ -1,4 +1,4 @@
-using MudBlazor.Services;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 namespace Seedysoft.BlazorWebApp.Client;
 
@@ -6,8 +6,7 @@ internal class Program
 {
     private static async Task Main(string[] args)
     {
-        var builder = Microsoft.AspNetCore.Components.WebAssembly.Hosting.WebAssemblyHostBuilder.CreateDefault(args);
-        _ = builder.Services.AddMudServices();
+        var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
         _ = builder.Services.AddAuthorizationCore();
         _ = builder.Services.AddCascadingAuthenticationState();

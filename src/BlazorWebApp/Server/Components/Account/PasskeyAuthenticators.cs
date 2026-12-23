@@ -44,5 +44,10 @@ public static class PasskeyAuthenticators
         return false;
     }
 
-    public static string GetDisplayName(UserPasskeyInfo passkey) => string.IsNullOrEmpty(passkey.Name) ? TryGetDefaultDisplayName(passkey, out string? name) ? name : "Unnamed passkey" : passkey.Name;
+    public static string GetDisplayName(UserPasskeyInfo passkey)
+    {
+        return string.IsNullOrEmpty(passkey.Name)
+            ? TryGetDefaultDisplayName(passkey, out string? name) ? name : "Unnamed passkey"
+            : passkey.Name;
+    }
 }

@@ -1,5 +1,3 @@
-using MudBlazor;
-
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
 public partial class PhotoLibrary
@@ -14,6 +12,9 @@ public partial class PhotoLibrary
     private int _currentPage = 1;
     private long? _expandedTagPhotoId;
     private string? _operationError;
+    private Models.PhotoRecord? _viewingPhoto;
+    private Models.PhotoRecord? _editingPhoto;
+    private Models.PhotoRecord? _deletingPhoto;
 
     private List<Models.PhotoRecord> Photos { get; set; } = [];
     private List<string> Tags { get; set; } = [];
@@ -67,29 +68,26 @@ public partial class PhotoLibrary
     private void NextPage() => _currentPage++;
 
     private void ToggleTags(long photoId) => _expandedTagPhotoId = _expandedTagPhotoId == photoId ? null : photoId;
-
-    private async Task ViewPhotoAsync(Models.PhotoRecord photo)
-    {
-        DialogParameters parameters = new()
-        {
-            [nameof(PhotoViewDialog.Photo)] = photo,
-            [nameof(PhotoViewDialog.PhotoUrl)] = GetPhotoUrl(photo.PhotoId),
-        };
-        DialogOptions options = new() { CloseButton = true, FullWidth = true, MaxWidth = MaxWidth.Large };
-        _ = await DialogService.ShowAsync<PhotoViewDialog>(photo.FileName, parameters, options);
-    }
-
-    private async Task EditPhotoAsync(Models.PhotoRecord photo)
+    private void ViewPhoto(Models.PhotoRecord photo) => _viewingPhoto = photo;
+    private void EditPhoto(Models.PhotoRecord photo)
     {
         _operationError = null;
-        DialogParameters parameters = new()
-        {
-            [nameof(PhotoEditDialog.Photo)] = photo,
-            [nameof(PhotoEditDialog.AvailableTags)] = Tags,
-        };
-        IDialogReference dialog = await DialogService.ShowAsync<PhotoEditDialog>("Edit photo", parameters);
-        DialogResult? result = await dialog.Result;
-        if (result?.Canceled != false || result.Data is not Models.PhotoUpdateRequest request)
+        _editingPhoto = photo;
+    }
+    private void DeletePhoto(Models.PhotoRecord photo)
+    {
+        _operationError = null;
+        _deletingPhoto = photo;
+    }
+    private void ClosePhotoView() => _viewingPhoto = null;
+    private void ClosePhotoEditor() => _editingPhoto = null;
+    private void CloseDeleteConfirmation() => _deletingPhoto = null;
+
+    private async Task SavePhotoAsync(Models.PhotoUpdateRequest request)
+    {
+        Models.PhotoRecord? photo = _editingPhoto;
+        _editingPhoto = null;
+        if (photo is null)
             return;
 
         try
@@ -118,16 +116,11 @@ public partial class PhotoLibrary
         }
     }
 
-    private async Task DeletePhotoAsync(Models.PhotoRecord photo)
+    private async Task ConfirmDeleteAsync()
     {
-        _operationError = null;
-        DialogParameters parameters = new()
-        {
-            [nameof(PhotoDeleteDialog.Photo)] = photo,
-        };
-        IDialogReference dialog = await DialogService.ShowAsync<PhotoDeleteDialog>("Remove photo", parameters);
-        DialogResult? result = await dialog.Result;
-        if (result?.Canceled != false || result.Data is not true)
+        Models.PhotoRecord? photo = _deletingPhoto;
+        _deletingPhoto = null;
+        if (photo is null)
             return;
 
         try

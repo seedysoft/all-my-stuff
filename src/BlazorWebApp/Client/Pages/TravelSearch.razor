@@ -4,93 +4,56 @@
 
 @using Seedysoft.Libs.MapRazorClassLibrary
 
-@{
-    Variant variant = Variant.Outlined;
-}
-
-<MudContainer MaxWidth="@MaxWidth.ExtraExtraLarge">
-
-    <MudGrid Justify="@Justify.SpaceBetween">
-
-        <MudItem xs="12" md="6">
-            <MudAutocomplete @bind-Value="@PageQueryModel.Orig"
-                             AdornmentIcon="@Icons.Material.Filled.Search"
-                             AutoFocus="@(!System.Diagnostics.Debugger.IsAttached)"
-                             Clearable
-                             DebounceInterval="750"
-                             Dense
-                             For="@(() => PageQueryModel.Orig)"
-                             FullWidth
-                             Label="Origin"
-                             MaxItems="8"
-                             MinCharacters="3"
-                             Placeholder="Select an origin place"
-                             RelativeWidth="MudBlazor.DropdownWidth.Adaptive"
-                             Required
-                             ResetValueOnEmptyText
-                             SearchFunc="@FindPlacesAsync"
-                             SelectOnActivation
-                             SelectValueOnTab
-                             ShowProgressIndicator
-                             T="@Libs.Travel.ViewModels.Place"
-                             ToStringFunc="@(x => x.Address)"
-                             Variant="@variant" />
-        </MudItem>
-
-        <MudItem xs="12" md="6">
-            <MudAutocomplete @bind-Value="@PageQueryModel.Dest"
-                             AdornmentIcon="@Icons.Material.Filled.Search"
-                             Clearable
-                             DebounceInterval="750"
-                             Dense
-                             For="@(() => PageQueryModel.Dest)"
-                             FullWidth
-                             Label="Destination"
-                             MaxItems="8"
-                             MinCharacters="3"
-                             Placeholder="Select a destination place"
-                             RelativeWidth="MudBlazor.DropdownWidth.Adaptive"
-                             Required
-                             ResetValueOnEmptyText
-                             SearchFunc="@FindPlacesAsync"
-                             SelectOnActivation
-                             SelectValueOnTab
-                             ShowProgressIndicator
-                             T="@Libs.Travel.ViewModels.Place"
-                             ToStringFunc="@(x => x.Address)"
-                             Variant="@variant" />
-        </MudItem>
-
-        <MudItem xs="2">
-            <MudButton ButtonType="@ButtonType.Button"
-                       Class="flex-grow-all"
-                       IconSize="@Size.Large"
-                       OnClick="@OnSearchMudButtonClick"
-                       Size="@Size.Large"
-                       StartIcon="@Icons.Material.Filled.Search"
-                       Variant="@variant">
-                Search
-            </MudButton>
-        </MudItem>
-
-        <MudItem xs="12">
-            <MapComponent @ref="TravelMap"
-                          Height="calc(50vh)"
-                          Width="100%"
-                          Center="@(new Libs.MapRazorClassLibrary.MapModels.Basic.LatLng(Libs.Travel.Constants.Earth.Burgos.Latitude, Libs.Travel.Constants.Earth.Burgos.Longitude))"
-                          Zoom="18"
-                          MapQueryModel="@PageQueryModel">
-            </MapComponent>
-            @{
-                // OnMapClickAsyncEventCallback="OnMapClickAsyncEventCallback"
-                // OnMapCreatedAsyncEventCallback="OnMapCreatedAsyncEventCallback"
-                // OnMapMoveEndEventCallback="OnMapMoveEndEventCallback"
-                // OnCircleMarkerClicEventCallback="OnCircleMarkerClicEventCallback"
-                // TravelQueryModel="@TravelQueryModel"
-                // GasStationsQueryModel = "@GasStationsQueryModel"
+<div class="container-fluid">
+    <div class="row g-3 align-items-start mb-3">
+        <div class="col-12 col-md-6 position-relative">
+            <label class="form-label" for="origin-place">Origin</label>
+            <input id="origin-place" class="form-control" type="search" value="@_originText" placeholder="Select an origin place" required autofocus="@(!System.Diagnostics.Debugger.IsAttached)" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="@(_originSuggestions.Count > 0)" @oninput="args => OnPlaceInputAsync(args, true)" />
+            @if (_originSuggestions.Count > 0)
+            {
+                <ul class="list-group place-suggestions" role="listbox">
+                    @foreach (Libs.Travel.ViewModels.Place place in _originSuggestions)
+                    {
+                        <li class="list-group-item p-0" role="option" @key="place">
+                            <button class="btn btn-link text-start text-decoration-none w-100" type="button" @onclick="() => SelectPlace(place, true)">@place.Address</button>
+                        </li>
+                    }
+                </ul>
             }
-        </MudItem>
+        </div>
+        <div class="col-12 col-md-6 position-relative">
+            <label class="form-label" for="destination-place">Destination</label>
+            <input id="destination-place" class="form-control" type="search" value="@_destinationText" placeholder="Select a destination place" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="@(_destinationSuggestions.Count > 0)" @oninput="args => OnPlaceInputAsync(args, false)" />
+            @if (_destinationSuggestions.Count > 0)
+            {
+                <ul class="list-group place-suggestions" role="listbox">
+                    @foreach (Libs.Travel.ViewModels.Place place in _destinationSuggestions)
+                    {
+                        <li class="list-group-item p-0" role="option" @key="place">
+                            <button class="btn btn-link text-start text-decoration-none w-100" type="button" @onclick="() => SelectPlace(place, false)">@place.Address</button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary" type="button" @onclick="SearchRoutesAsync">Search</button>
+        </div>
+    </div>
 
-    </MudGrid>
+    @if (_placeSearchError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@_placeSearchError</div>
+    }
+    @if (_routeMessage is not null)
+    {
+        <div class="alert alert-info" role="status">@_routeMessage</div>
+    }
 
-</MudContainer>
+    <MapComponent @ref="TravelMap"
+                  Height="50vh"
+                  Width="100%"
+                  Center="@(new Libs.MapRazorClassLibrary.MapModels.Basic.LatLng(Libs.Travel.Constants.Earth.Burgos.Latitude, Libs.Travel.Constants.Earth.Burgos.Longitude))"
+                  Zoom="18"
+                  MapQueryModel="@PageQueryModel" />
+</div>

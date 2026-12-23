@@ -54,9 +54,9 @@ public partial class MapComponent
 
     [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
 
-    [Inject] private MudBlazor.ISnackbar Snackbar { get; set; } = default!;
-
     [Inject] private ILogger<MapComponent> Logger { get; set; } = default!;
+
+    private string? _mapMessage;
 
     [Inject] private GasPrices.Lib.Services.GasPricesService GasPricesService { get; set; } = default!;
     [Inject] private Travel.Interfaces.IRoutingService RoutingService { get; set; } = default!;
@@ -73,6 +73,24 @@ public partial class MapComponent
 
     private void SetPetroleumProductsSelectedIds(System.Collections.Immutable.ImmutableSortedSet<GasPrices.Lib.Models.Minetur.ProductoPetrolifero>? fromWhat)
         => GasStationsQueryModel.PetroleumProductsSelectedIds = [.. fromWhat?.Select(static x => x.IdProducto) ?? []];
+
+    private bool AreProductsSelected(IEnumerable<GasPrices.Lib.Constants.ProductoPetroliferoId> productIds)
+        => productIds.All(id => GasStationsQueryModel.PetroleumProductsSelectedIds.Contains(id));
+
+    private async Task SelectPetroleumProductsAsync(System.Collections.Immutable.ImmutableSortedSet<GasPrices.Lib.Models.Minetur.ProductoPetrolifero>? products)
+    {
+        SetPetroleumProductsSelectedIds(products);
+        await LoadDataAsync();
+    }
+
+    private async Task TogglePetroleumProductAsync(GasPrices.Lib.Constants.ProductoPetroliferoId productId, ChangeEventArgs args)
+    {
+        HashSet<GasPrices.Lib.Constants.ProductoPetroliferoId> selectedIds = [.. GasStationsQueryModel.PetroleumProductsSelectedIds];
+        _ = args.Value is true ? selectedIds.Add(productId) : selectedIds.Remove(productId);
+
+        GasStationsQueryModel.PetroleumProductsSelectedIds = selectedIds;
+        await LoadDataAsync();
+    }
 
     private async Task<IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel>> LoadGasStationsAsync(CancellationToken cancellationToken)
     {
@@ -165,10 +183,11 @@ public partial class MapComponent
         if (gasStations.Count == 0)
         {
             Array.ForEach(Prices, static x => x.SetPrices(null));
-            _ = Snackbar.Add(new MarkupString($"<span>⚠️ No Gas stations loaded ⚠️</span>"), MudBlazor.Severity.Info);
+            _mapMessage = "No gas stations loaded.";
         }
         else
         {
+            _mapMessage = null;
             await LoadProductsPricesAsync(gasStations);
             StateHasChanged();
         }

@@ -2,13 +2,14 @@
 
 @attribute [Authorize]
 
-<MudDialog>
-    <DialogContent>
-        <MudText Typo="@Typo.body1">Remove <strong>@Photo.FileName</strong> from the photo database?</MudText>
-        <MudText Typo="@Typo.body2" Class="mt-2">This removes its database record and tag links. The image file will not be deleted.</MudText>
-    </DialogContent>
-    <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="@Color.Error" Variant="@Variant.Filled" OnClick="Confirm">Remove from database</MudButton>
-    </DialogActions>
-</MudDialog>
+<div class="modal-backdrop-custom" role="presentation">
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="delete-photo-title">
+        <h2 id="delete-photo-title">Remove photo</h2>
+        <p>Remove <strong>@Photo.FileName</strong> from the photo database?</p>
+        <p>This removes its database record and tag links. The image file will not be deleted.</p>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancel</button>
+            <button class="btn btn-danger" type="button" @onclick="Confirm">Remove from database</button>
+        </div>
+    </section>
+</div>

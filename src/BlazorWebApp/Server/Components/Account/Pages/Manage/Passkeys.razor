@@ -1,8 +1,8 @@
-@page "/Account/Manage/Passkeys"
+﻿@page "/Account/Manage/Passkeys"
 
 @using System.Buffers.Text
-@using Seedysoft.Libs.Infrastructure.Identity.Entities
 @using Microsoft.AspNetCore.Identity
+@using Seedysoft.Libs.Infrastructure.Identity.Entities
 
 @inject UserManager<AppUser> UserManager
 @inject SignInManager<AppUser> SignInManager
@@ -10,7 +10,7 @@
 
 <PageTitle>Manage your passkeys</PageTitle>
 
-<MudText Typo="Typo.h6" GutterBottom="true">Manage your passkeys</MudText>
+<h3>Manage your passkeys</h3>
 
 <StatusMessage Message="@message" />
 
@@ -21,7 +21,10 @@
             @foreach (var passkey in currentPasskeys)
             {
                 <tr>
-                    <td>@(passkey.Name ?? "Unnamed passkey")</td>
+                    <td>
+                        <div>@PasskeyAuthenticators.GetDisplayName(passkey)</div>
+                        <small class="text-muted">Created @passkey.CreatedAt.UtcDateTime.ToString("MMM d, yyyy") (UTC)</small>
+                    </td>
                     <td>
                         @{
                             var credentialId = Base64Url.EncodeToString(passkey.CredentialId);
@@ -41,18 +44,19 @@
 }
 else
 {
-    <MudText Typo="Typo.body1">No passkeys are registered.</MudText>
+    <p>No passkeys are registered.</p>
 }
 
 <form @formname="add-passkey" @onsubmit="AddPasskey" method="post">
     @if (currentPasskeys is { Count: >= MaxPasskeyCount })
     {
-        <MudText Typo="Typo.body2" Color="Color.Error">You have reached the maximum number of allowed passkeys. Please delete one before adding a new one.</MudText>
+        <p class="text-danger">You have reached the maximum number of allowed passkeys. Please delete one before adding a new one.</p>
     }
     else
     {
         <PasskeySubmit Operation="PasskeyOperation.Create" Name="Input" class="btn btn-primary">Add a new passkey</PasskeySubmit>
     }
+
 </form>
 
 

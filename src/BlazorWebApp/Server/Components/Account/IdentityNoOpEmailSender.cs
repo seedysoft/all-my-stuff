@@ -5,7 +5,7 @@ namespace Seedysoft.BlazorWebApp.Server.Components.Account;
 // Remove the "else if (EmailSender is IdentityNoOpEmailSender)" block from RegisterConfirmation.razor after updating with a real implementation.
 internal sealed class IdentityNoOpEmailSender : IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>
 {
-    private readonly NoOpEmailSender emailSender = new ();
+    private readonly NoOpEmailSender emailSender = new();
 
     public Task SendConfirmationLinkAsync(Libs.Infrastructure.Identity.Entities.AppUser user, string email, string confirmationLink) =>
         emailSender.SendEmailAsync(email, "Confirm your email", $"Please confirm your account by <a href='{confirmationLink}'>clicking here</a>. If you didn't request this email confirmation, you can ignore this email.");

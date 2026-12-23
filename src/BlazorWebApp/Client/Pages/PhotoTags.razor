@@ -10,81 +10,81 @@
 
 <PageTitle>Photo Tags</PageTitle>
 
-<MudContainer MaxWidth="@MaxWidth.ExtraExtraLarge">
-    <MudText Typo="@Typo.h4" GutterBottom>Photo tags</MudText>
-    <MudText Typo="@Typo.body1" Class="mb-4">Browse tags used to organize your photos.</MudText>
+<div class="container-fluid">
+    <h1>Photo tags</h1>
+    <p class="mb-4">Browse tags used to organize your photos.</p>
 
     @if (_isLoading)
     {
-        <MudProgressCircular Color="@Color.Primary" Indeterminate />
+        <p role="status">Loading photo tags…</p>
     }
     else if (_loadError is not null)
     {
-        <MudAlert Severity="@Severity.Error" Class="mb-4">@_loadError</MudAlert>
-        <MudButton Color="@Color.Primary" OnClick="LoadTagsAsync" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
+        <div class="alert alert-danger" role="alert">@_loadError</div>
+        <button class="btn btn-primary mb-4" type="button" @onclick="LoadTagsAsync">Try again</button>
     }
     else
     {
-        <MudTextField T="string" @bind-Value="_searchText" Adornment="@Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable Immediate Label="Search tags" Variant="@Variant.Outlined" Class="mb-4" />
+        <div class="mb-4">
+            <label class="form-label" for="tag-search">Search tags</label>
+            <input id="tag-search" class="form-control" type="search" @bind="_searchText" @bind:event="oninput" />
+        </div>
 
         @if (FilteredTags.Count == 0)
         {
-            <MudText Typo="@Typo.body1">@(Tags.Count == 0 ? "No photo tags found." : "No tags match your search.")</MudText>
+            <p>@(Tags.Count == 0 ? "No photo tags found." : "No tags match your search.")</p>
         }
         else
         {
-            <MudGrid>
+            <div class="row g-3">
                 @foreach (PhotoTagSummary tag in FilteredTags)
                 {
-                    <MudItem xs="12" sm="@(_expandedTagId == tag.TagId ? 12 : 6)" md="@(_expandedTagId == tag.TagId ? 12 : 4)" lg="@(_expandedTagId == tag.TagId ? 12 : 3)" xl="@(_expandedTagId == tag.TagId ? 12 : 2)" @key="tag.TagId">
-                        <MudPaper Class="pa-3" Elevation="@(_expandedTagId == tag.TagId ? 4 : 1)">
-                            <MudButton FullWidth
-                                       Class="d-flex justify-space-between"
-                                       EndIcon="@(_expandedTagId == tag.TagId ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
-                                       OnClick="@(() => ToggleTagAsync(tag))">
-                                <MudText Typo="@Typo.h6">@tag.Text</MudText>
-                                <MudText Typo="@Typo.body2" Color="@Color.Secondary">
-                                    @tag.PhotoCount @(tag.PhotoCount == 1 ? "photo" : "photos")
-                                </MudText>
-                            </MudButton>
+                    <div class="col-12 @(_expandedTagId == tag.TagId ? "col-md-12" : "col-sm-6 col-md-4 col-lg-3 col-xl-2")" @key="tag.TagId">
+                        <section class="card h-100">
+                            <div class="card-body">
+                                <button class="btn btn-link text-body text-decoration-none w-100 d-flex justify-content-between align-items-center p-0" type="button" aria-expanded="@(_expandedTagId == tag.TagId)" @onclick="() => ToggleTagAsync(tag)">
+                                    <strong>@tag.Text</strong>
+                                    <span class="text-secondary">@tag.PhotoCount @(tag.PhotoCount == 1 ? "photo" : "photos")</span>
+                                </button>
 
-                            @if (_expandedTagId == tag.TagId)
-                            {
-                                <MudDivider Class="my-3" />
+                                @if (_expandedTagId == tag.TagId)
+                                {
+                                    <hr />
 
-                                @if (_loadingPhotoTagIds.Contains(tag.TagId))
-                                {
-                                    <MudProgressCircular Color="@Color.Primary" Indeterminate />
-                                }
-                                else if (_photoLoadErrors.TryGetValue(tag.TagId, out string? photoLoadError))
-                                {
-                                    <MudAlert Severity="@Severity.Error" Class="mb-2">@photoLoadError</MudAlert>
-                                    <MudButton Color="@Color.Primary" OnClick="@(() => LoadPhotosAsync(tag))" StartIcon="@Icons.Material.Filled.Refresh" Variant="@Variant.Filled">Try again</MudButton>
-                                }
-                                else if (_photosByTag.TryGetValue(tag.TagId, out List<PhotoSummary>? photos))
-                                {
-                                    @if (photos.Count == 0)
+                                    @if (_loadingPhotoTagIds.Contains(tag.TagId))
                                     {
-                                        <MudText Typo="@Typo.body2">No photos in this tag.</MudText>
+                                        <p role="status">Loading photos…</p>
                                     }
-                                    else
+                                    else if (_photoLoadErrors.TryGetValue(tag.TagId, out string? photoLoadError))
                                     {
-                                        <MudGrid>
-                                            @foreach (PhotoSummary photo in photos)
-                                            {
-                                                <MudItem xs="6" sm="3" md="2" lg="2" xl="2" @key="photo.PhotoId">
-                                                    <img class="photo-tag-image" src="@GetPhotoThumbnailUrl(photo.PhotoId)" alt="@photo.FileName" loading="lazy" />
-                                                    <MudText Typo="@Typo.caption">@photo.Year · @photo.FileName</MudText>
-                                                </MudItem>
-                                            }
-                                        </MudGrid>
+                                        <div class="alert alert-danger" role="alert">@photoLoadError</div>
+                                        <button class="btn btn-primary mb-2" type="button" @onclick="() => LoadPhotosAsync(tag)">Try again</button>
+                                    }
+                                    else if (_photosByTag.TryGetValue(tag.TagId, out List<PhotoSummary>? photos))
+                                    {
+                                        @if (photos.Count == 0)
+                                        {
+                                            <p>No photos in this tag.</p>
+                                        }
+                                        else
+                                        {
+                                            <div class="row g-3">
+                                                @foreach (PhotoSummary photo in photos)
+                                                {
+                                                    <div class="col-6 col-sm-3 col-md-2" @key="photo.PhotoId">
+                                                        <img class="photo-tag-image" src="@GetPhotoThumbnailUrl(photo.PhotoId)" alt="@photo.FileName" loading="lazy" />
+                                                        <p class="small mt-1">@photo.Year · @photo.FileName</p>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
                                     }
                                 }
-                            }
-                        </MudPaper>
-                    </MudItem>
+                            </div>
+                        </section>
+                    </div>
                 }
-            </MudGrid>
+            </div>
         }
     }
-</MudContainer>
+</div>
