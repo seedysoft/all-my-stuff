@@ -10,17 +10,6 @@
         </Content>
     </ItemGroup>
 
-    <ItemGroup Condition="'$(Configuration)' == 'Release'">
-        <None Include="appsettings.Serilog.Development.json">
-            <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-            <DependentUpon>appsettings.Serilog.json</DependentUpon>
-        </None>
-        <Content Include="appsettings.Serilog.Production.json">
-            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-            <DependentUpon>appsettings.Serilog.json</DependentUpon>
-        </Content>
-    </ItemGroup>
-
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
         <PackageReference Include="EfCore.SchemaCompare" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
@@ -34,7 +23,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
         <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" />
@@ -42,22 +30,16 @@
         <PackageReference Include="Microsoft.Extensions.DependencyModel" />
         <PackageReference Include="Microsoft.Extensions.Hosting" />
         <PackageReference Include="Microsoft.Extensions.Logging.Console" />
-        <PackageReference Include="Serilog" />
-        <PackageReference Include="Serilog.Extensions.Hosting" />
-        <PackageReference Include="Serilog.Extensions.Logging" />
-        <PackageReference Include="Serilog.Settings.Configuration" />
-        <PackageReference Include="Serilog.Sinks.Console" />
-        <PackageReference Include="Serilog.Sinks.File" />
         <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <InternalsVisibleTo Include="Seedysoft.Libs.Infrastructure.Tests" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\Base\Seedysoft.Libs.Infrastructure.Base.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Seedysoft.Libs.Infrastructure.Tests" />
     </ItemGroup>
 
 </Project>

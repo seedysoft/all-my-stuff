@@ -6,15 +6,9 @@ internal sealed class AppRoleEntityTypeConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<Entities.AppRole> builder)
     {
-        //_ = builder
-        //    .Property(static x => x.AtDateTimeOffset)
-        //    .HasConversion(Base.ValueConverters.DatetimeoffsetString.DatetimeoffsetStringValueConverter);
-
-        //_ = builder
-        //    .Property(static x => x.MWhPriceInEuros);
-
-        //_ = builder
-        //    .ToTable(nameof(Entities.Pvpc))
-        //    .HasKey(static x => x.AtDateTimeOffset);
+        _ = builder
+            .HasMany(static r => r.Claims).WithOne()
+            .HasForeignKey(r => r.RoleId).IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -68,12 +68,11 @@ public class Program
             .AddDatabaseDeveloperPageExceptionFilter();
 
         _ = webApplicationBuilder.Services
-            .AddIdentityCore<Libs.Infrastructure.Identity.Entities.AppUser>(static options =>
+            .AddIdentity<Libs.Infrastructure.Identity.Entities.AppUser, Libs.Infrastructure.Identity.Entities.AppRole>(static options =>
             {
                 options.SignIn.RequireConfirmedAccount = true;
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
             })
-            .AddRoles<Libs.Infrastructure.Identity.Entities.AppRole>()
             .AddEntityFrameworkStores<Libs.Infrastructure.Identity.Data.IdDbCtx>()
             .AddSignInManager()
             .AddDefaultTokenProviders();

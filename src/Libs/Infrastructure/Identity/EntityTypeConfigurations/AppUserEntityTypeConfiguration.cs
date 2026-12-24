@@ -6,15 +6,17 @@ internal sealed class AppUserEntityTypeConfiguration : IEntityTypeConfiguration<
 {
     public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<Entities.AppUser> builder)
     {
-        //_ = builder
-        //    .Property(static x => x.AtDateTimeOffset)
-        //    .HasConversion(Base.ValueConverters.DatetimeoffsetString.DatetimeoffsetStringValueConverter);
+        _ = builder
+            .HasMany(p => p.Roles)
+            .WithOne()
+            .HasForeignKey(p => p.UserId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
 
-        //_ = builder
-        //    .Property(static x => x.MWhPriceInEuros);
-
-        //_ = builder
-        //    .ToTable(nameof(Entities.Pvpc))
-        //    .HasKey(static x => x.AtDateTimeOffset);
+        _ = builder.HasMany(e => e.Claims)
+            .WithOne()
+            .HasForeignKey(e => e.UserId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
