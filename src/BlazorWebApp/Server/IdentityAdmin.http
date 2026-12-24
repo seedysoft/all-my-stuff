@@ -1,0 +1,72 @@
+@baseUrl = http://localhost:5365
+@roleId = 00000000-0000-0000-0000-000000000000
+@userId = 00000000-0000-0000-0000-000000000000
+@adminCookie = replace-with-admin-identity-cookie
+
+### List roles
+GET {{baseUrl}}/api/admin/roles
+Cookie: {{adminCookie}}
+
+### Get a role
+GET {{baseUrl}}/api/admin/roles/{{roleId}}
+Cookie: {{adminCookie}}
+
+### Create a role
+POST {{baseUrl}}/api/admin/roles
+Content-Type: application/json
+Cookie: {{adminCookie}}
+
+{
+  "name": "Support"
+}
+
+### Update a role
+PUT {{baseUrl}}/api/admin/roles/{{roleId}}
+Content-Type: application/json
+Cookie: {{adminCookie}}
+
+{
+  "name": "Support Lead"
+}
+
+### Delete a role
+DELETE {{baseUrl}}/api/admin/roles/{{roleId}}
+Cookie: {{adminCookie}}
+
+### List users
+GET {{baseUrl}}/api/admin/users
+Cookie: {{adminCookie}}
+
+### Get a user
+GET {{baseUrl}}/api/admin/users/{{userId}}
+Cookie: {{adminCookie}}
+
+### Create a user
+POST {{baseUrl}}/api/admin/users
+Content-Type: application/json
+Cookie: {{adminCookie}}
+
+{
+  "userName": "new.user",
+  "email": "new.user@example.com",
+  "password": "Replace-With-A-Strong-Password",
+  "phoneNumber": null,
+  "roles": ["User"]
+}
+
+### Update a user; omit password to keep the current password
+PUT {{baseUrl}}/api/admin/users/{{userId}}
+Content-Type: application/json
+Cookie: {{adminCookie}}
+
+{
+  "userName": "updated.user",
+  "email": "updated.user@example.com",
+  "password": null,
+  "phoneNumber": null,
+  "roles": ["User"]
+}
+
+### Delete a user
+DELETE {{baseUrl}}/api/admin/users/{{userId}}
+Cookie: {{adminCookie}}

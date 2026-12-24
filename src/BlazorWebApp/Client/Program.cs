@@ -8,6 +8,11 @@ internal class Program
     {
         var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
+        _ = builder.Services.AddScoped(_ => new HttpClient
+        {
+            BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
+        });
+
         _ = builder.Services.AddAuthorizationCore();
         _ = builder.Services.AddCascadingAuthenticationState();
         _ = builder.Services.AddAuthenticationStateDeserialization();

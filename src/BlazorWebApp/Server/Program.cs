@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Seedysoft.BlazorWebApp.Server.Components.Account;
+using Seedysoft.BlazorWebApp.Server.Endpoints;
 using Seedysoft.Libs.Infrastructure.Base.Extensions;
 
 namespace Seedysoft.BlazorWebApp.Server;
@@ -60,7 +61,9 @@ public class Program
             {
                 options.DefaultScheme = IdentityConstants.ApplicationScheme;
                 options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-            }).AddIdentityCookies();
+            })
+            /* .AddIdentityCookies() <- 'Scheme already exists: Identity.Application' */
+            ;
 
         Dependencies.BlazorWebAppServerConfigurator.AddMyDependencies(webApplicationBuilder);
 
@@ -106,6 +109,7 @@ public class Program
 
         // Add additional endpoints required by the Identity /Account Razor components.
         _ = webApplication.MapAdditionalIdentityEndpoints();
+        webApplication.MapAdminIdentityEndpoints();
 
         ConfigureMaps(webApplication);
 
@@ -117,7 +121,6 @@ public class Program
         }
 
         await webApplication.RunAsync();
-        //webApplication.Run();
     }
 
     private static void ConfigureMaps(WebApplication webApplication)

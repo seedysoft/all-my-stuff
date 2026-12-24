@@ -1,0 +1,217 @@
+@page "/admin/identity"
+
+@using Microsoft.AspNetCore.Authorization
+@using Seedysoft.BlazorWebApp.Client.Models
+
+@attribute [Authorize(Roles = "Admin")]
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime JS
+@inject ILogger<IdentityAdmin> Logger
+
+<PageTitle>Identity administration</PageTitle>
+
+<div class="container-fluid">
+    <h1>Identity administration</h1>
+    <p class="mb-4">Manage application roles, users, and user role assignments.</p>
+
+    @if (_isLoading)
+    {
+        <p role="status">Loading identity records…</p>
+    }
+    else if (_loadError is not null)
+    {
+        <div class="alert alert-danger" role="alert">@_loadError</div>
+        <button class="btn btn-primary" type="button" @onclick="LoadAsync">Try again</button>
+    }
+    else
+    {
+        @if (_message is not null)
+        {
+            <div class="alert alert-success" role="status">@_message</div>
+        }
+        @if (_operationError is not null)
+        {
+            <div class="alert alert-danger" role="alert">@_operationError</div>
+        }
+
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(_activeTab == "users" ? "active" : null)" type="button" role="tab" aria-selected="@(_activeTab == "users")" @onclick="ShowUsers">Users (@Users.Count)</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(_activeTab == "roles" ? "active" : null)" type="button" role="tab" aria-selected="@(_activeTab == "roles")" @onclick="ShowRoles">Roles (@Roles.Count)</button>
+            </li>
+        </ul>
+
+        @if (_activeTab == "roles")
+        {
+            <section aria-label="Role management">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Application roles</h2>
+                    <button class="btn btn-primary" type="button" @onclick="BeginCreateRole">Add role</button>
+                </div>
+
+                @if (_roleEditor is not null)
+                {
+                    <EditForm Model="_roleEditor" OnValidSubmit="SaveRoleAsync" FormName="identity-role">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h3 class="h5">@(_roleEditor.Id is null ? "Create role" : "Edit role")</h3>
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="role-name">Role name</label>
+                                        <InputText id="role-name" class="form-control" @bind-Value="_roleEditor.Name" maxlength="256" required disabled="@(_roleEditor.Id is not null && IsAdminRole(_roleEditor.Name))" />
+                                        @if (_roleEditor.Id is not null && IsAdminRole(_roleEditor.Name))
+                                        {
+                                            <div class="form-text">The Admin role is protected and cannot be renamed.</div>
+                                        }
+                                    </div>
+                                    <div class="col-auto">
+                                        <button class="btn btn-primary" type="submit" disabled="_isSaving">Save</button>
+                                        <button class="btn btn-outline-secondary ms-2" type="button" @onclick="CancelRoleEdit">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </EditForm>
+                }
+
+                @if (Roles.Count == 0)
+                {
+                    <p>No roles found.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead><tr><th scope="col">Role</th><th scope="col">ID</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                            <tbody>
+                                @foreach (AppRoleRecord role in Roles)
+                                {
+                                    <tr @key="role.Id">
+                                        <td>@role.Name</td>
+                                        <td class="font-monospace small">@role.Id</td>
+                                        <td class="text-end text-nowrap">
+                                            <button class="btn btn-sm btn-outline-primary" type="button" @onclick="() => BeginEditRole(role)">Edit</button>
+                                            <button class="btn btn-sm btn-outline-danger ms-2" type="button" disabled="@(IsAdminRole(role.Name) || _isSaving)" title="The Admin role cannot be deleted." @onclick="() => DeleteRoleAsync(role)">Delete</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+        else
+        {
+            <section aria-label="User management">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h4 mb-0">Application users</h2>
+                    <button class="btn btn-primary" type="button" @onclick="BeginCreateUser">Add user</button>
+                </div>
+
+                @if (_userEditor is not null)
+                {
+                    <EditForm Model="_userEditor" OnValidSubmit="SaveUserAsync" FormName="identity-user">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h3 class="h5">@(_userEditor.Id is null ? "Create user" : "Edit user")</h3>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="user-name">Username</label>
+                                        <InputText id="user-name" class="form-control" @bind-Value="_userEditor.UserName" maxlength="256" required />
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="user-email">Email</label>
+                                        <InputText id="user-email" type="email" class="form-control" @bind-Value="_userEditor.Email" maxlength="256" required />
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="user-phone">Phone number</label>
+                                        <InputText id="user-phone" type="tel" class="form-control" @bind-Value="_userEditor.PhoneNumber" />
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label" for="user-password">@(_userEditor.Id is null ? "Password" : "New password")</label>
+                                        <InputText id="user-password" type="password" class="form-control" @bind-Value="_userEditor.Password" autocomplete="new-password" required="@(_userEditor.Id is null)" />
+                                        @if (_userEditor.Id is not null)
+                                        {
+                                            <div class="form-text">Leave blank to keep the current password.</div>
+                                        }
+                                    </div>
+                                    <div class="col-12">
+                                        <fieldset>
+                                            <legend class="form-label">Roles</legend>
+                                            @if (Roles.Count == 0)
+                                            {
+                                                <p class="text-muted">Create a role before assigning one to a user.</p>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex flex-wrap gap-3">
+                                                    @foreach (AppRoleRecord role in Roles)
+                                                    {
+                                                        <div class="form-check" @key="role.Id">
+                                                            <input id="user-role-@role.Id" class="form-check-input" type="checkbox" checked="@_userEditor.Roles.Contains(role.Name)" @onchange="args => ToggleUserRole(role.Name, args)" />
+                                                            <label class="form-check-label" for="user-role-@role.Id">@role.Name</label>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </fieldset>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-primary" type="submit" disabled="_isSaving">Save user</button>
+                                        <button class="btn btn-outline-secondary ms-2" type="button" @onclick="CancelUserEdit">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </EditForm>
+                }
+
+                @if (Users.Count == 0)
+                {
+                    <p>No users found.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead><tr><th scope="col">User</th><th scope="col">Email</th><th scope="col">Roles</th><th scope="col">Email confirmed</th><th scope="col" class="text-end">Actions</th></tr></thead>
+                            <tbody>
+                                @foreach (AppUserRecord user in Users)
+                                {
+                                    <tr @key="user.Id">
+                                        <td><strong>@user.UserName</strong><div class="small text-muted font-monospace">@user.Id</div></td>
+                                        <td class="text-break">@user.Email</td>
+                                        <td>
+                                            @if (user.Roles.Count == 0)
+                                            {
+                                                <span class="text-muted">None</span>
+                                            }
+                                            else
+                                            {
+                                                @foreach (string role in user.Roles)
+                                                {
+                                                    <span class="badge text-bg-secondary me-1">@role</span>
+                                                }
+                                            }
+                                        </td>
+                                        <td>@(user.EmailConfirmed ? "Yes" : "No")</td>
+                                        <td class="text-end text-nowrap">
+                                            <button class="btn btn-sm btn-outline-primary" type="button" @onclick="() => BeginEditUser(user)">Edit</button>
+                                            <button class="btn btn-sm btn-outline-danger ms-2" type="button" disabled="@(_isSaving || user.Id == _currentUserId)" title="You cannot delete your own account." @onclick="() => DeleteUserAsync(user)">Delete</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    }
+</div>

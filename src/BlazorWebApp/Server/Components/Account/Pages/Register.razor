@@ -1,14 +1,13 @@
 ﻿@page "/Account/Register"
 
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = $"{AppRole.Names.Admin}")]
+
 @using System.ComponentModel.DataAnnotations
 @using System.Text
 @using System.Text.Encodings.Web
-@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using Seedysoft.Libs.Infrastructure.Identity.Entities
-
-@attribute [Authorize(Roles = $"{AppRole.AdminRoleName}")]
 
 @inject UserManager<AppUser> UserManager
 @inject IUserStore<AppUser> UserStore
