@@ -6,8 +6,10 @@
 
 <div class="container-fluid">
     <div class="row g-3 align-items-start mb-3">
-        <div class="col-12 col-md-6 position-relative">
-            <label class="form-label" for="origin-place">Origin</label>
+        <div class="col-12 col-md-5 position-relative field">
+            <svg class="feather field__icon" aria-hidden="true">
+                <use href="@Assets["lib/feather/dist/feather-sprite.svg"]#play-circle" />
+            </svg>
             <input id="origin-place" class="form-control" type="search" value="@_originText" placeholder="Select an origin place" required autofocus="@(!System.Diagnostics.Debugger.IsAttached)" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="@(_originSuggestions.Count > 0)" @oninput="args => OnPlaceInputAsync(args, true)" />
             @if (_originSuggestions.Count > 0)
             {
@@ -21,8 +23,10 @@
                 </ul>
             }
         </div>
-        <div class="col-12 col-md-6 position-relative">
-            <label class="form-label" for="destination-place">Destination</label>
+        <div class="col-12 col-md-5 position-relative field">
+            <svg class="feather field__icon" aria-hidden="true">
+                <use href="@Assets["lib/feather/dist/feather-sprite.svg"]#stop-circle" />
+            </svg>
             <input id="destination-place" class="form-control" type="search" value="@_destinationText" placeholder="Select a destination place" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="@(_destinationSuggestions.Count > 0)" @oninput="args => OnPlaceInputAsync(args, false)" />
             @if (_destinationSuggestions.Count > 0)
             {
@@ -36,7 +40,7 @@
                 </ul>
             }
         </div>
-        <div class="col-12">
+        <div class="col-12 col-md-2">
             <button class="btn btn-primary" type="button" @onclick="SearchRoutesAsync">Search</button>
         </div>
     </div>

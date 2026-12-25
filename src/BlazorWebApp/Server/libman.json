@@ -15,6 +15,23 @@
       "files": [
         "font/bootstrap-icons.min.css"
       ]
+    },
+    {
+      "library": "feather-icons@4.29.2",
+      "provider": "jsdelivr",
+      "destination": "wwwroot/lib/feather",
+      "files": [
+        "dist/feather-sprite.svg"
+      ]
     }
+    //,
+    //{
+    //  "library": "octicons@8.5.0",
+    //  "provider": "cdnjs",
+    //  "destination": "wwwroot/lib/octicons",
+    //  "files": [
+    //    " "
+    //  ]
+    //}
   ]
 }

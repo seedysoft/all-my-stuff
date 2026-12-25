@@ -7,6 +7,10 @@ public sealed class TravelConfigurator
 {
     public static void AddMyDependencies(Microsoft.Extensions.Hosting.IHostApplicationBuilder hostApplicationBuilder)
     {
+        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IGeocodingService, Services.NominatimService>();
+        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IReverseService, Services.NominatimService>();
+        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IRoutingService, Services.OsrmService>();
+
         IHttpClientBuilder httpClientBuilder;
         httpClientBuilder = hostApplicationBuilder.Services.AddHttpClient<Interfaces.IGeocodingService, Services.NominatimService>();
         ConfigHttpClient(httpClientBuilder);
@@ -14,10 +18,6 @@ public sealed class TravelConfigurator
         ConfigHttpClient(httpClientBuilder);
         httpClientBuilder = hostApplicationBuilder.Services.AddHttpClient<Interfaces.IRoutingService, Services.OsrmService>();
         ConfigHttpClient(httpClientBuilder);
-
-        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IGeocodingService, Services.NominatimService>();
-        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IReverseService, Services.NominatimService>();
-        hostApplicationBuilder.Services.TryAddSingleton<Interfaces.IRoutingService, Services.OsrmService>();
 
         static void ConfigHttpClient(IHttpClientBuilder httpClientBuilder)
         {
