@@ -5,8 +5,8 @@
 @using Seedysoft.Libs.MapRazorClassLibrary
 
 <div class="container-fluid">
-    <div class="row g-3 align-items-start mb-3">
-        <div class="col-12 col-md-5 position-relative field">
+    <div class="row g-3 align-items-center mb-3">
+        <div class="col-12 col-lg-5 position-relative field">
             <svg class="feather field__icon" aria-hidden="true">
                 <use href="@Assets["lib/feather/dist/feather-sprite.svg"]#play-circle" />
             </svg>
@@ -23,7 +23,7 @@
                 </ul>
             }
         </div>
-        <div class="col-12 col-md-5 position-relative field">
+        <div class="col-12 col-lg-5 position-relative field">
             <svg class="feather field__icon" aria-hidden="true">
                 <use href="@Assets["lib/feather/dist/feather-sprite.svg"]#stop-circle" />
             </svg>
@@ -40,8 +40,13 @@
                 </ul>
             }
         </div>
-        <div class="col-12 col-md-2">
-            <button class="btn btn-primary" type="button" @onclick="SearchRoutesAsync">Search</button>
+        <div class="col-12 col-lg-2 text-nowrap">
+            <button class="btn btn-primary" type="button" @onclick="SearchRoutesAsync">
+                Search
+                <svg class="feather ms-2" aria-hidden="true">
+                    <use href="@Assets["lib/feather/dist/feather-sprite.svg"]#search" />
+                </svg>
+            </button>
         </div>
     </div>
 
