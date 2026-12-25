@@ -53,7 +53,10 @@ public sealed class Program : Libs.Infrastructure.Base.ProgramBase
                     new Libs.Core.Models.Location(Libs.Travel.Constants.Earth.Brazuelo.Latitude, Libs.Travel.Constants.Earth.Brazuelo.Longitude));
 
                 IReadOnlyList<Lib.ViewModels.GasStationModel> Result =
-                    await gasPricesService.GetNearGasStationsAsync(bounds, CancelTokenSource.Token);
+                    await gasPricesService.GetNearGasStationsAsync(
+                        bounds,
+                        Lib.Models.Minetur.ProductoPetrolifero.Gasoline.Select(static x => x.IdProducto),
+                        CancelTokenSource.Token);
 
                 await Task.Delay(TimeSpan.FromMinutes(3));
             }

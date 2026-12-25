@@ -20,7 +20,7 @@ public sealed class GasPricesConfigurator
         Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddMyDependencies(hostApplicationBuilder);
 
         IHttpClientBuilder httpClientBuilder = hostApplicationBuilder.Services.AddHttpClient(nameof(GasPrices),
-            client =>
+            static client =>
             {
                 client.DefaultRequestHeaders.Accept.Clear();
                 client.DefaultRequestHeaders.Accept.ParseAdd("application/json, text/plain, */*");

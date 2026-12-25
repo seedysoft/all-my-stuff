@@ -97,7 +97,7 @@ public partial class MapComponent
         await ShowLoaderAsync();
 
         IReadOnlyList<GasPrices.Lib.ViewModels.GasStationModel> gasStations = await
-            GasPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds(), cancellationToken);
+            GasPricesService.GetNearGasStationsAsync(CurrentLatLngBounds.ToBounds(), GasStationsQueryModel.PetroleumProductsSelectedIds, cancellationToken);
 
         if (gasStations.Count == 0)
         {

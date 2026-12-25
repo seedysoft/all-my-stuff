@@ -12,7 +12,7 @@ public class IdDbCtxDesignTimeDbContextFactory : Microsoft.EntityFrameworkCore.D
 
         // Configure identity schema version
         _ = optionsBuilder.UseApplicationServiceProvider(new ServiceCollection()
-            .Configure<Microsoft.AspNetCore.Identity.IdentityOptions>(options => options.Stores.SchemaVersion = Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3)
+            .Configure<Microsoft.AspNetCore.Identity.IdentityOptions>(static options => options.Stores.SchemaVersion = Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3)
             .BuildServiceProvider());
 
         return new IdDbCtx(optionsBuilder.Options);

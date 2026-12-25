@@ -8,7 +8,7 @@ internal sealed class AppRoleEntityTypeConfiguration : IEntityTypeConfiguration<
     {
         _ = builder
             .HasMany(static r => r.Claims).WithOne()
-            .HasForeignKey(r => r.RoleId).IsRequired()
+            .HasForeignKey(static r => r.RoleId).IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

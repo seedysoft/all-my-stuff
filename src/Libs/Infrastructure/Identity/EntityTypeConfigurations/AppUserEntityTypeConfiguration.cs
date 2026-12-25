@@ -7,15 +7,15 @@ internal sealed class AppUserEntityTypeConfiguration : IEntityTypeConfiguration<
     public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<Entities.AppUser> builder)
     {
         _ = builder
-            .HasMany(p => p.Roles)
+            .HasMany(static p => p.Roles)
             .WithOne()
-            .HasForeignKey(p => p.UserId)
+            .HasForeignKey(static p => p.UserId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
 
-        _ = builder.HasMany(e => e.Claims)
+        _ = builder.HasMany(static e => e.Claims)
             .WithOne()
-            .HasForeignKey(e => e.UserId)
+            .HasForeignKey(static e => e.UserId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
     }

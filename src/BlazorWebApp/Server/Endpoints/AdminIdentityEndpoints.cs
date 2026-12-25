@@ -10,7 +10,7 @@ internal static class AdminIdentityEndpoints
     public static void MapAdminIdentityEndpoints(this WebApplication app)
     {
         RouteGroupBuilder admin = app.MapGroup("/api/admin")
-            .RequireAuthorization(policy => policy.RequireRole(AppRole.Names.Admin));
+            .RequireAuthorization(static policy => policy.RequireRole(AppRole.Names.Admin));
 
         RouteGroupBuilder roles = admin.MapGroup("/roles");
         _ = roles.MapGet("", GetRolesAsync).WithSummary("List application roles");

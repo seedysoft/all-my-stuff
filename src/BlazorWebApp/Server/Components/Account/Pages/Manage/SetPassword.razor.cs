@@ -50,7 +50,7 @@ public partial class SetPassword
         IdentityResult addPasswordResult = await UserManager.AddPasswordAsync(user, Input.NewPassword!);
         if (!addPasswordResult.Succeeded)
         {
-            message = $"Error: {string.Join(",", addPasswordResult.Errors.Select(error => error.Description))}";
+            message = $"Error: {string.Join(",", addPasswordResult.Errors.Select(static error => error.Description))}";
             return;
         }
 

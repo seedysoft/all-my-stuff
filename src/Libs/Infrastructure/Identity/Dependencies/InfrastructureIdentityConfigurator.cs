@@ -34,7 +34,7 @@ public sealed class InfrastructureIdentityConfigurator
     {
         _ = dbContextOptionsBuilder
             .ConfigureDebugOptions()
-            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
+            .ConfigureWarnings(static w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning))
             .UseAsyncSeeding(static async (context, _, cancellationToken) =>
             {
                 if (!await context.Set<Entities.AppRole>().AnyAsync(static r => r.Id == Entities.AppRole.AdminRole.Id, cancellationToken))

@@ -36,11 +36,23 @@ public sealed class GasPricesService
             : null;
     }
 
-    public async Task<IReadOnlyList<ViewModels.GasStationModel>> GetNearGasStationsAsync(Libs.Travel.Models.Bounds bounds, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ViewModels.GasStationModel>> GetNearGasStationsAsync(
+        Libs.Travel.Models.Bounds bounds,
+        IEnumerable<Constants.ProductoPetroliferoId> productoPetroliferoIds,
+        CancellationToken cancellationToken)
     {
-        return await LoadGasStationsAsync(cancellationToken) && MineturResponse.EstacionesTerrestres is not null && MineturResponse.EstacionesTerrestres.Length > 0
-            ? [.. MineturResponse.EstacionesTerrestres.Where(x => bounds.IsInside(x.LatLng)).Select(x => x.ToGasStationModel()!) ?? []]
-            : [];
+        if (await LoadGasStationsAsync(cancellationToken) && MineturResponse.EstacionesTerrestres is not null && MineturResponse.EstacionesTerrestres.Length > 0)
+        {
+            IEnumerable<Models.Minetur.EstacionTerrestre> estacionTerrestres = MineturResponse.EstacionesTerrestres
+                .Where(x => productoPetroliferoIds.Any(y => x.GetProdById(y).HasValue))
+                .Where(x => bounds.IsInside(x.LatLng));
+
+            return [.. estacionTerrestres.Select(x => x.ToGasStationModel()!) ?? []];
+        }
+        else
+        {
+            return [];
+        }
     }
 
     /// <summary>
