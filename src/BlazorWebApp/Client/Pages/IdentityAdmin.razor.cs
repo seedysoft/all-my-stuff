@@ -109,7 +109,7 @@ public partial class IdentityAdmin
 
     private async Task DeleteRoleAsync(AppRoleRecord role)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete the role '{role.Name}'? Roles assigned to users cannot be deleted."))
+        if (!await ConfirmAsync($"Delete the role '{role.Name}'? Roles assigned to users cannot be deleted."))
             return;
 
         await RunOperationAsync(async () =>
@@ -185,7 +185,7 @@ public partial class IdentityAdmin
 
     private async Task DeleteUserAsync(AppUserRecord user)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete user '{user.UserName}'? This cannot be undone."))
+        if (!await ConfirmAsync($"Delete user '{user.UserName}'? This cannot be undone."))
             return;
 
         await RunOperationAsync(async () =>
@@ -195,6 +195,25 @@ public partial class IdentityAdmin
             _message = $"User '{user.UserName}' deleted.";
             await RefreshAsync();
         }, $"Unable to delete user '{user.UserName}'.");
+    }
+
+    private async Task<bool> ConfirmAsync(string message)
+    {
+        try
+        {
+            return await JS.InvokeAsync<bool>("confirm", message);
+        }
+        catch (JSDisconnectedException exception)
+        {
+            Logger.LogDebug(exception, "Unable to display confirmation while the circuit is disconnected.");
+            return false;
+        }
+        catch (JSException exception)
+        {
+            Logger.LogError(exception, "Unable to display confirmation.");
+            _operationError = "Unable to display the confirmation. Please try again.";
+            return false;
+        }
     }
 
     private async Task RunOperationAsync(Func<Task> operation, string fallbackMessage)
