@@ -52,14 +52,7 @@ public partial class MapComponent
     private readonly string[] ColorsForRoutes =
         ["#007FFF", "#0074EA", "#0069D5", "#005EC0", "#0053AB", "#004896", "#003D81", "#00326C"];
 
-    [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
-
-    [Inject] private ILogger<MapComponent> Logger { get; set; } = default!;
-
     private string? _mapMessage;
-
-    [Inject] private GasPrices.Lib.Services.GasPricesService GasPricesService { get; set; } = default!;
-    [Inject] private Travel.Interfaces.IRoutingService RoutingService { get; set; } = default!;
 
     private readonly Travel.ViewModels.TravelQueryModelFluentValidator TravelQueryModelFluentValidator = new();
 

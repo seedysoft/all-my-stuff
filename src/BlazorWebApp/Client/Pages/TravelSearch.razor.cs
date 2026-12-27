@@ -1,15 +1,10 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
-// TODO                 Add button to switch between Origin and Destination
-// TODO                 Add button for obtain current location
-
 public partial class TravelSearch : IDisposable
 {
-    [Inject] private ILogger<TravelSearch> Logger { get; set; } = default!;
-    [Inject] private Libs.Travel.Interfaces.IGeocodingService GeocodingService { get; set; } = default!;
-
     private Libs.MapRazorClassLibrary.MapComponent TravelMap { get; set; } = default!;
     private Libs.Travel.ViewModels.TravelQueryModel PageQueryModel { get; set; }
         = Libs.Travel.ViewModels.TravelQueryModel.CreateDefault();
@@ -94,6 +89,70 @@ public partial class TravelSearch : IDisposable
 
     private async Task SearchRoutesAsync() => _routeMessage = await TravelMap.LoadRoutesAsync(default);
 
+    private async Task SetMyLocationAsOriginAsync()
+    {
+        try
+        {
+            await InjectJSHelper();
+
+            GeolocationCoordinates geolocationCoordinates = await JsRuntime.InvokeAsync<GeolocationCoordinates>("getGeolocation");
+
+            Libs.Core.Models.Location geolocation = new(geolocationCoordinates.Latitude, geolocationCoordinates.Longitude);
+
+            string[] placeDescriptions = await ReverseService.ReverseAsync(geolocation, CancellationToken.None);
+
+            _originText = string.Join(" ", placeDescriptions);
+        }
+        catch (JSDisconnectedException exception)
+        {
+            _routeMessage = "Unable to display confirmation while the circuit is disconnected.";
+            Logger.LogDebug(exception, _routeMessage);
+        }
+        catch (JSException exception)
+        {
+            _routeMessage = "Unable to display the confirmation. Please try again.";
+            Logger.LogError(exception, "Unable to display confirmation.");
+        }
+    }
+    /// <summary>
+    /// Creates a JavaScript object with helper methods
+    /// </summary>
+    protected ValueTask InjectJSHelper()
+    {
+        try
+        {
+            return JsRuntime.InvokeVoidAsync("eval", @"
+                // debugger
+                window.getGeolocation = async () => {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(resolve, reject);
+                    });
+
+                    return {
+                        altitude: position.coords.altitude,
+                        accuracy: position.coords.accuracy,
+                        altitudeAccuracy: position.coords.altitudeAccuracy,
+                        heading: position.coords.heading,
+                        speed: position.coords.speed,
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude
+                    };
+                }");
+        }
+        catch (JSDisconnectedException exception)
+        {
+            _routeMessage = "Unable to display confirmation while the circuit is disconnected.";
+            Logger.LogDebug(exception, _routeMessage);
+        }
+        catch (JSException exception)
+        {
+            _routeMessage = "Unable to display the confirmation. Please try again.";
+            Logger.LogError(exception, "Unable to display confirmation.");
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
     public void Dispose()
     {
         _originSearchCancellation?.Cancel();
@@ -102,5 +161,16 @@ public partial class TravelSearch : IDisposable
         _destinationSearchCancellation?.Dispose();
 
         GC.SuppressFinalize(this);
+    }
+
+    public class GeolocationCoordinates
+    {
+        //public double Accuracy { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        //public double? Altitude { get; set; }
+        //public double? AltitudeAccuracy { get; set; }
+        //public double? Heading { get; set; }
+        //public double? Speed { get; set; }
     }
 }

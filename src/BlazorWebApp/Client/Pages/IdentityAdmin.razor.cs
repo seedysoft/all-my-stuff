@@ -225,7 +225,7 @@ public partial class IdentityAdmin : IDisposable
     {
         try
         {
-            return await JS.InvokeAsync<bool>("confirm", message);
+            return await JsRuntime.InvokeAsync<bool>("confirm", message);
         }
         catch (JSDisconnectedException exception)
         {

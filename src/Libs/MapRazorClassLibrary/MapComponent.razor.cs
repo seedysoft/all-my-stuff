@@ -102,9 +102,7 @@ public partial class MapComponent
                 identifier: "import",
                 args: $"./{Assets["_content/Seedysoft.Libs.MapRazorClassLibrary/js/MapComponent.js"]}");
             }
-            catch (Exception)
-            {
-            }
+            catch (Exception) { }
 
             await CreateMapAsync();
         }

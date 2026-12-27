@@ -1,4 +1,10 @@
-﻿<HeadContent>
+﻿@inject Microsoft.JSInterop.IJSRuntime JsRuntime
+@inject Microsoft.Extensions.Logging.ILogger<MapComponent> Logger
+
+@inject GasPrices.Lib.Services.GasPricesService GasPricesService
+@inject Travel.Interfaces.IRoutingService RoutingService
+
+<HeadContent>
     <link rel="stylesheet" href="@Assets["_content/Seedysoft.Libs.MapRazorClassLibrary/lib/leaflet/leaflet.min.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Seedysoft.Libs.MapRazorClassLibrary/css/leaflet-loader.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Seedysoft.Libs.MapRazorClassLibrary/css/map-style-sheet.css"]" />
