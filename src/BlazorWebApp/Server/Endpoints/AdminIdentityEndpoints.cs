@@ -13,16 +13,16 @@ internal static class AdminIdentityEndpoints
             .RequireAuthorization(static policy => policy.RequireRole(AppRole.Names.Admin));
 
         RouteGroupBuilder roles = admin.MapGroup("/roles");
-        _ = roles.MapGet("", GetRolesAsync).WithSummary("List application roles");
+        _ = roles.MapGet(string.Empty, GetRolesAsync).WithSummary("List application roles");
         _ = roles.MapGet("/{id:guid}", GetRoleAsync).WithSummary("Get an application role");
-        _ = roles.MapPost("", CreateRoleAsync).WithSummary("Create an application role");
+        _ = roles.MapPost(string.Empty, CreateRoleAsync).WithSummary("Create an application role");
         _ = roles.MapPut("/{id:guid}", UpdateRoleAsync).WithSummary("Update an application role");
         _ = roles.MapDelete("/{id:guid}", DeleteRoleAsync).WithSummary("Delete an application role");
 
         RouteGroupBuilder users = admin.MapGroup("/users");
-        _ = users.MapGet("", GetUsersAsync).WithSummary("List application users");
+        _ = users.MapGet(string.Empty, GetUsersAsync).WithSummary("List application users");
         _ = users.MapGet("/{id:guid}", GetUserAsync).WithSummary("Get an application user");
-        _ = users.MapPost("", CreateUserAsync).WithSummary("Create an application user");
+        _ = users.MapPost(string.Empty, CreateUserAsync).WithSummary("Create an application user");
         _ = users.MapPut("/{id:guid}", UpdateUserAsync).WithSummary("Update an application user");
         _ = users.MapDelete("/{id:guid}", DeleteUserAsync).WithSummary("Delete an application user");
     }

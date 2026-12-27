@@ -91,7 +91,7 @@ public sealed class OutboxCronBackgroundService : Libs.BackgroundServices.Cron
                                 _ => throw new ApplicationException($"Unexpected SubscriptionName: '{PendingMessage.SubscriptionName}'"),
                             };
 
-                            await smtpService.SendMailAsync(
+                            await smtpService.SendEmailAsync(
                                 to: subscriber.MailAddress,
                                 subject: PendingMessage.SubscriptionName.ToString(),
                                 body: Message,

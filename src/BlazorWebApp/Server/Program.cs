@@ -80,7 +80,7 @@ public class Program
             .AddSignInManager()
             .AddDefaultTokenProviders();
 
-        _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityNoOpEmailSender>();
+        _ = webApplicationBuilder.Services.AddSingleton<IEmailSender<Libs.Infrastructure.Identity.Entities.AppUser>, IdentityEmailSender>();
 
         //_ = webApplicationBuilder.Services
         //    .ConfigureHttpJsonOptions(static configureOptions =>

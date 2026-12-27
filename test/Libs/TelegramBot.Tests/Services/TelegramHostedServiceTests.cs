@@ -124,7 +124,7 @@ public sealed class TelegramHostedServiceTests : Infrastructure.Base.Tests.Infra
     public async Task MessageSendTextAsyncWithEmptyTextThrowsApiRequestExceptionTest()
     {
         // Arrange
-        const string text = "";
+        string text = string.Empty;
         CancellationToken cancellationToken = CancellationToken.None;
 
         // Act & Assert (Bad Request: message text is empty)

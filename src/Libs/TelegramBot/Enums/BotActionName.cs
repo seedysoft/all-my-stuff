@@ -34,6 +34,6 @@ public enum BotActionName
     [Description("{IdSuscripcion} Te da de baja de la suscripción.")]
     subs_quit = 420,
 
-    //[System.ComponentModel.Description("")]
+    //[System.ComponentModel.Description(string.Empty)]
     //baja = 500,
 }

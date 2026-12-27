@@ -7,7 +7,7 @@ using Seedysoft.BlazorWebApp.Client.Models;
 
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
-public partial class IdentityAdmin
+public partial class IdentityAdmin : IDisposable
 {
     private bool _isLoading = true;
     private bool _isSaving;
@@ -24,11 +24,35 @@ public partial class IdentityAdmin
 
     protected override async Task OnInitializedAsync()
     {
+        AuthenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+
         AuthenticationState state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        if (Guid.TryParse(state.User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId))
-            _currentUserId = userId;
+        SetCurrentUserId(state);
 
         await LoadAsync();
+    }
+
+    private async void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        AuthenticationState state = await task;
+        await InvokeAsync(async () =>
+        {
+            SetCurrentUserId(state);
+            await LoadAsync();
+        });
+    }
+
+    private void SetCurrentUserId(AuthenticationState state)
+    {
+        _currentUserId = Guid.TryParse(state.User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId)
+            ? userId
+            : null;
+    }
+
+    public void Dispose()
+    {
+        AuthenticationStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        GC.SuppressFinalize(this);
     }
 
     private async Task LoadAsync()

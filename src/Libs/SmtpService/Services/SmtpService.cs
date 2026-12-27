@@ -11,7 +11,10 @@ public sealed class SmtpService(IServiceProvider serviceProvider, IConfiguration
 
     private readonly ILogger<SmtpService> Logger = serviceProvider.GetRequiredService<ILogger<SmtpService>>();
 
-    public async Task SendMailAsync(
+    public async Task SendEmailAsync(string? to, string subject, string body)
+        => await SendEmailAsync(to, subject, body, true);
+
+    public async Task SendEmailAsync(
         string? to,
         string subject,
         string body,

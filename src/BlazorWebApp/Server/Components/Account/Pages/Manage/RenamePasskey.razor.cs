@@ -75,6 +75,6 @@ public partial class RenamePasskey
     {
         [Required]
         [StringLength(200, ErrorMessage = "Passkey names must be no longer than {1} characters.")]
-        public string Name { get; set; } = "";
+        public string Name { get; set; } = string.Empty;
     }
 }
