@@ -66,6 +66,6 @@ public partial class DeletePersonalData
     private sealed class InputModel
     {
         [DataType(DataType.Password)]
-        public string Password { get; set; } = "";
+        public string Password { get; set; } = string.Empty;
     }
 }

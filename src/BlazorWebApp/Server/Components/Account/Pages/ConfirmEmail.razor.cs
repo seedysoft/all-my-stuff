@@ -22,7 +22,7 @@ public partial class ConfirmEmail
     {
         if (UserId is null || Code is null)
         {
-            RedirectManager.RedirectTo("");
+            RedirectManager.RedirectTo(string.Empty);
             return;
         }
 

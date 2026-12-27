@@ -94,9 +94,9 @@ public partial class ExternalLogin
             if (Logger.IsEnabled(LogLevel.Information))
             {
                 Logger.LogInformation(
-                "{Name} logged in with {LoginProvider} provider.",
-                externalLoginInfo.Principal.Identity?.Name,
-                externalLoginInfo.LoginProvider);
+                    "{Name} logged in with {LoginProvider} provider.",
+                    externalLoginInfo.Principal.Identity?.Name,
+                    externalLoginInfo.LoginProvider);
             }
 
             RedirectManager.RedirectTo(ReturnUrl);
@@ -111,7 +111,7 @@ public partial class ExternalLogin
         // If the user does not have an account, then ask the user to create an account.
         if (externalLoginInfo.Principal.HasClaim(c => c.Type == ClaimTypes.Email))
         {
-            Input.Email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email) ?? "";
+            Input.Email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
         }
     }
 
@@ -190,6 +190,6 @@ public partial class ExternalLogin
     {
         [Required]
         [EmailAddress]
-        public string Email { get; set; } = "";
+        public string Email { get; set; } = string.Empty;
     }
 }

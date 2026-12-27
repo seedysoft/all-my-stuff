@@ -1,9 +1,9 @@
-using System.Security.Claims;
-using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 using Seedysoft.BlazorWebApp.Client.Models;
+using System.Security.Claims;
+using System.Text.Json;
 
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
