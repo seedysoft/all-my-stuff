@@ -14,5 +14,7 @@ public sealed class TelegramBotConfigurator
             .AddJsonFile($"appsettings.{nameof(Settings.TelegramBotSettings)}.{CurrentEnvironmentName}.json", optional: false, reloadOnChange: true);
 
         hostApplicationBuilder.Services.TryAddSingleton<Services.TelegramHostedService>();
+
+        SmtpService.Dependencies.SmtpServiceConfigurator.AddMyDependencies(hostApplicationBuilder);
     }
 }

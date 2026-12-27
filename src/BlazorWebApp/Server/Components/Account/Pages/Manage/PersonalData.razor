@@ -26,24 +26,4 @@
     </div>
 </div>
 
-@code {
-    private string? message;
 
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
-
-    [SupplyParameterFromTempData(Name = IdentityRedirectManager.StatusMessageKey)]
-    private string? IdentityStatusMessage { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        message = IdentityStatusMessage;
-        IdentityStatusMessage = null;
-
-        var user = await UserManager.GetUserAsync(HttpContext.User);
-        if (user is null)
-        {
-            RedirectManager.RedirectTo("Account/InvalidUser");
-        }
-    }
-}

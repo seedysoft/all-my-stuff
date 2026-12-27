@@ -43,6 +43,7 @@
         <ProjectReference Include="..\Core\Seedysoft.Libs.Core.csproj" />
         <ProjectReference Include="..\Cryptography\Seedysoft.Libs.Cryptography.csproj" />
         <ProjectReference Include="..\Infrastructure\Shared\Seedysoft.Libs.Infrastructure.Shared.csproj" />
+        <ProjectReference Include="..\SmtpService\Seedysoft.Libs.SmtpService.csproj" />
     </ItemGroup>
 
     <ItemGroup>

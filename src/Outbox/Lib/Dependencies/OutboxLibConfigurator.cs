@@ -16,5 +16,7 @@ public sealed class OutboxLibConfigurator
         hostApplicationBuilder.Services.TryAddSingleton<Services.OutboxCronBackgroundService>();
 
         Libs.Infrastructure.Shared.Dependencies.InfrastructureSharedConfigurator.AddMyDependencies(hostApplicationBuilder);
+
+        Libs.SmtpService.Dependencies.SmtpServiceConfigurator.AddMyDependencies(hostApplicationBuilder);
     }
 }

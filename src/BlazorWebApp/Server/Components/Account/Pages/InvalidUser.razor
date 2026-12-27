@@ -11,14 +11,4 @@
 
 <StatusMessage Message="@message" />
 
-@code {
-    private string? message;
 
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
-
-    protected override void OnInitialized()
-    {
-        message = $"Error: Unable to load user with ID '{UserManager.GetUserId(HttpContext.User)}'.";
-    }
-}
