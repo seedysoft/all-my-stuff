@@ -1,5 +1,7 @@
 namespace Seedysoft.BlazorWebApp.Client.Pages;
 
+//              TODO: See https://getbootstrap.com/docs/5.3/content/figures/
+
 public partial class PhotoTags
 {
     private bool _isLoading = true;
