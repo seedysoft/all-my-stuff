@@ -1,0 +1,9 @@
+.place-suggestions {
+    left: .75rem;
+    max-height: 18rem;
+    overflow-y: auto;
+    position: absolute;
+    right: .75rem;
+    top: 100%;
+    z-index: 10;
+}

@@ -89,7 +89,9 @@ public partial class TravelSearch : IDisposable
 
     private async Task SearchRoutesAsync() => _routeMessage = await TravelMap.LoadRoutesAsync(default);
 
-    private async Task SetMyLocationAsOriginAsync()
+    private async Task SetMyLocationAsOriginAsync() => _originText = await GetMyLocationAsync();
+    private async Task SetMyLocationAsDestinationAsync() => _destinationText = await GetMyLocationAsync();
+    private async Task<string> GetMyLocationAsync()
     {
         try
         {
@@ -101,7 +103,7 @@ public partial class TravelSearch : IDisposable
 
             string[] placeDescriptions = await ReverseService.ReverseAsync(geolocation, CancellationToken.None);
 
-            _originText = string.Join(" ", placeDescriptions);
+            return string.Join(" ", placeDescriptions);
         }
         catch (JSDisconnectedException exception)
         {
@@ -113,7 +115,10 @@ public partial class TravelSearch : IDisposable
             _routeMessage = "Unable to display the confirmation. Please try again.";
             Logger.LogError(exception, "Unable to display confirmation.");
         }
+
+        return string.Empty;
     }
+
     /// <summary>
     /// Creates a JavaScript object with helper methods
     /// </summary>

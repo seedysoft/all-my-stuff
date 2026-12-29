@@ -33,7 +33,7 @@ public readonly record struct ProductoPetrolifero : IComparable<ProductoPetrolif
     public static readonly ProductoPetrolifero G95E10 = new() { IdProducto = ProductoPetroliferoId.G95E10, Nombre = "Gasolina 95 E10", Abreviatura = nameof(G95E10).ToLowerInvariant() };
     public static readonly ProductoPetrolifero G95E25 = new() { IdProducto = ProductoPetroliferoId.G95E25, Nombre = "Gasolina 95 E25", Abreviatura = nameof(G95E25).ToLowerInvariant() };
     public static readonly ProductoPetrolifero G95E5 = new() { IdProducto = ProductoPetroliferoId.G95E5, Nombre = "Gasolina 95 E5", Abreviatura = nameof(G95E5).ToLowerInvariant() };
-    public static readonly ProductoPetrolifero G95E5Plus = new() { IdProducto = ProductoPetroliferoId.G95E5Plus, Nombre = "Gasolina 95 E5 Premium", Abreviatura = nameof(G95E5Plus).ToLowerInvariant() };
+    public static readonly ProductoPetrolifero G95E5Plus = new() { IdProducto = ProductoPetroliferoId.G95E5Plus, Nombre = "Gasolina 95 E5 Premium", Abreviatura = "G95E5+".ToLowerInvariant() };
     public static readonly ProductoPetrolifero G95E85 = new() { IdProducto = ProductoPetroliferoId.G95E85, Nombre = "Gasolina 95 E85", Abreviatura = nameof(G95E85).ToLowerInvariant() };
     public static readonly ProductoPetrolifero G98E10 = new() { IdProducto = ProductoPetroliferoId.G98E10, Nombre = "Gasolina 98 E10", Abreviatura = nameof(G98E10).ToLowerInvariant() };
     public static readonly ProductoPetrolifero G98E5 = new() { IdProducto = ProductoPetroliferoId.G98E5, Nombre = "Gasolina 98 E5", Abreviatura = nameof(G98E5).ToLowerInvariant() };
@@ -42,7 +42,7 @@ public readonly record struct ProductoPetrolifero : IComparable<ProductoPetrolif
     public static readonly ProductoPetrolifero GNC = new() { IdProducto = ProductoPetroliferoId.GNC, Nombre = "Gas natural comprimido", Abreviatura = nameof(GNC).ToLowerInvariant() };
     public static readonly ProductoPetrolifero GNL = new() { IdProducto = ProductoPetroliferoId.GNL, Nombre = "Gas natural licuado", Abreviatura = nameof(GNL).ToLowerInvariant() };
     public static readonly ProductoPetrolifero GOA = new() { IdProducto = ProductoPetroliferoId.GOA, Nombre = "Gasóleo A habitual", Abreviatura = nameof(GOA).ToLowerInvariant() };
-    public static readonly ProductoPetrolifero GOAPlus = new() { IdProducto = ProductoPetroliferoId.GOAPlus, Nombre = "Gasóleo Premium", Abreviatura = nameof(GOAPlus).ToLowerInvariant() };
+    public static readonly ProductoPetrolifero GOAPlus = new() { IdProducto = ProductoPetroliferoId.GOAPlus, Nombre = "Gasóleo Premium", Abreviatura = "GOA+".ToLowerInvariant() };
     public static readonly ProductoPetrolifero GOB = new() { IdProducto = ProductoPetroliferoId.GOB, Nombre = "Gasóleo B", Abreviatura = nameof(GOB).ToLowerInvariant() };
     public static readonly ProductoPetrolifero GOC = new() { IdProducto = ProductoPetroliferoId.GOC, Nombre = "Gasóleo C", Abreviatura = nameof(GOC).ToLowerInvariant() };
     public static readonly ProductoPetrolifero GREN = new() { IdProducto = ProductoPetroliferoId.GREN, Nombre = "Gasolina renovable", Abreviatura = nameof(GREN).ToLowerInvariant() };

@@ -15,31 +15,39 @@
 <script type="module" src="@Assets[LeafletJavascriptFile]"></script>
 <script type="module" src="@Assets["_content/Seedysoft.Libs.MapRazorClassLibrary/js/leaflet-loader.js"]"></script>
 
-<div class="container-fluid px-0">
-    <div class="d-flex flex-wrap gap-2 p-3">
-        <button class="btn @(AreProductsSelected(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available.Select(static item => item.IdProducto)) ? "btn-primary" : "btn-outline-primary")" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available)">Select all</button>
-        <button class="btn @(AreProductsSelected(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Gasoline.Select(static item => item.IdProducto)) ? "btn-primary" : "btn-outline-primary")" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Gasoline)">Gasoline</button>
-        <button class="btn @(AreProductsSelected(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Diesel.Select(static item => item.IdProducto)) ? "btn-primary" : "btn-outline-primary")" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Diesel)">Diesel</button>
-        <button class="btn btn-outline-secondary" type="button" @onclick="() => SelectPetroleumProductsAsync(null)">None</button>
+<div class="container-fluid">
+    <div class="row">
+        <div class="btn-group gap-3 mb-3 justify-content-between" role="group">
+            <button class="col-auto btn btn-outline-primary" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available)">All</button>
+            <button class="col-auto btn btn-outline-primary" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Gasoline)">Only Gasoline</button>
+            <button class="col-auto btn btn-outline-primary" type="button" @onclick="() => SelectPetroleumProductsAsync(Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Diesel)">Only Diesel</button>
+            <button class="col-auto btn btn-outline-primary" type="button" @onclick="() => SelectPetroleumProductsAsync(null)">None</button>
+        </div>
     </div>
 
-    <div class="row g-2 mb-3">
-        @foreach (Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero item in Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available)
-        {
-            GasPrices.Lib.Models.ProductLimits price = Prices.First(x => x.IdP == item.IdProducto);
-            <div class="col-auto">
-                <label class="fuel-product-option w-100 h-100" title="@item.Nombre">
-                    <input class="form-check-input" type="checkbox" checked="@(GasStationsQueryModel.PetroleumProductsSelectedIds.Contains(item.IdProducto))" @onchange="args => TogglePetroleumProductAsync(item.IdProducto, args)" />
-                    <span class="fw-bold">@item.Abreviatura.ToUpperInvariant()</span>
-                    <span class="small d-block">⬇ @price.MinOrNull</span>
-                    <span class="small d-block">~ @price.AvgOrNull</span>
-                    <span class="small d-block">⬆ @price.MaxOrNull</span>
-                </label>
-            </div>
-        }
+    <div class="row">
+        <div class="row btn-group gap-1 mb-3 justify-content-between" role="group">
+            @foreach (Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero item in Seedysoft.GasPrices.Lib.Models.Minetur.ProductoPetrolifero.Available)
+            {
+                GasPrices.Lib.Models.ProductLimits price = Prices.First(x => x.IdP == item.IdProducto);
+                <div class="col-auto fuel-product-option">
+                    <input type="checkbox" class="btn-check" id="btn-check-@price.IdP" autocomplete="off" checked="@(GasStationsQueryModel.PetroleumProductsSelectedIds.Contains(item.IdProducto))" @onchange="args => TogglePetroleumProductAsync(item.IdProducto, args)">
+                    <label class="btn btn-outline-primary" for="btn-check-@price.IdP" title="@item.Nombre">@item.Abreviatura.ToUpperInvariant()</label>
+
+                    <!-- Force next columns to break to new line -->
+                    <div class="w-100"></div>
+
+                    <label class="d-block mt-3 h-100" title="@item.Nombre">
+                        <span class="small d-block">⬇ @price.MinOrNull</span>
+                        <span class="small d-block">~ @price.AvgOrNull</span>
+                        <span class="small d-block">⬆ @price.MaxOrNull</span>
+                    </label>
+                </div>
+            }
+        </div>
     </div>
 
-    <div class="mb-3">
+    <div class="row gap-3 mb-3">
         <label class="form-label" for="max-distance">Maximum distance: @GasStationsQueryModel.MaxDistanceInKm km</label>
         <input id="max-distance" class="form-range" type="range" min="1" max="50" step="1" list="distance-ticks" @bind="GasStationsQueryModel.MaxDistanceInKm" @bind:after="LoadDataAsync" />
         <datalist id="distance-ticks">

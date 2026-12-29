@@ -87,32 +87,6 @@ h1:focus {
     max-width: 75rem;
 }
 
-.place-suggestions {
-    left: .75rem;
-    max-height: 18rem;
-    overflow-y: auto;
-    position: absolute;
-    right: .75rem;
-    top: 100%;
-    z-index: 10;
-}
-
-.fuel-product-option {
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
-    cursor: pointer;
-    display: block;
-    padding: .75rem;
-}
-
-.photo-tag-image {
-    aspect-ratio: 4 / 3;
-    border-radius: 4px;
-    height: 140px;
-    object-fit: cover;
-    width: 100%;
-}
-
 .feather {
     width: 24px;
     height: 24px;
