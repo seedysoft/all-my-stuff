@@ -3,7 +3,6 @@
     <PropertyGroup>
         <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
-        <RuntimeIdentifiers></RuntimeIdentifiers>
         <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
         <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
         <UseMonoRuntime>false</UseMonoRuntime>
@@ -17,9 +16,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
-      <ProjectReference Include="..\..\Libs\MapRazorClassLibrary\Seedysoft.Libs.MapRazorClassLibrary.csproj" />
-      <ProjectReference Include="..\..\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
+        <ProjectReference Include="..\..\Libs\Core\Seedysoft.Libs.Core.csproj" />
+        <ProjectReference Include="..\..\Libs\MapRazorClassLibrary\Seedysoft.Libs.MapRazorClassLibrary.csproj" />
+        <ProjectReference Include="..\..\Libs\Travel\Seedysoft.Libs.Travel.csproj" />
     </ItemGroup>
 
 </Project>

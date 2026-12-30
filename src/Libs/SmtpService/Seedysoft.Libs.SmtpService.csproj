@@ -1,9 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
-
     <ItemGroup>
         <Content Include="appsettings.SmtpServiceSettings.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

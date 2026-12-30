@@ -1,4 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <OutputType>Exe</OutputType>
     </PropertyGroup>
@@ -17,4 +18,5 @@
     <ItemGroup>
         <ProjectReference Include="..\Lib\Seedysoft.Photo.Lib.csproj" />
     </ItemGroup>
+
 </Project>

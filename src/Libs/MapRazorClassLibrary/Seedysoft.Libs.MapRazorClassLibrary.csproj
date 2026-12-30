@@ -1,8 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
-    
-    <ItemGroup>
-        <Compile Include="..\..\Usings.cs" Link="Usings.cs" />
-    </ItemGroup>
 
     <ItemGroup>
         <SupportedPlatform Include="browser" />
@@ -28,5 +24,9 @@
             <CopyToPublishDirectory>Never</CopyToPublishDirectory>
         </None>
     </ItemGroup>
-    
+
+    <ItemGroup>
+        <Compile Include="..\..\Usings.cs" Link="Usings.cs" />
+    </ItemGroup>
+
 </Project>

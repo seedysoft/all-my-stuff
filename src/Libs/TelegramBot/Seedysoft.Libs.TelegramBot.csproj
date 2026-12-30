@@ -1,7 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
 
     <ItemGroup>
         <None Remove="appsettings.TelegramBotSettings.Development.json" />
@@ -49,4 +46,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.TelegramBot.Tests" />
     </ItemGroup>
+
 </Project>

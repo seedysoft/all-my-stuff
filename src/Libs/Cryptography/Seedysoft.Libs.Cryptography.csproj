@@ -1,9 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
 
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.Cryptography.Tests" />
     </ItemGroup>
+
 </Project>

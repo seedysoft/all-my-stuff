@@ -6,11 +6,18 @@ dotnet package update
 
 # THEN SET VARIABLES (PS>):
 
-$PublishDirectory="$env:OneDriveCommercial\_Syncthing\Seedysoft\linux-arm64\"
+$BasePublishDirectory="$env:OneDriveCommercial\"
+$PublishDirectory="$BasePublishDirectory\_Syncthing\Seedysoft\linux-arm64\"
 
-$PublishDirectory="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\publish\linux-arm64\"
-$PublishDirectory="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\publish\win-arm64\"
-$PublishDirectory="$env:USERPROFILE\_prog\seedysoft\Test\linux-x64\"
+$BasePublishDirectory="$env:USERPROFILE\_prog\seedysoft"
+$PublishDirectory="$BasePublishDirectory\all-my-stuff\publish\linux-arm64\"
+$PublishDirectory="$BasePublishDirectory\all-my-stuff\publish\win-arm64\"
+$PublishDirectory="$BasePublishDirectory\Test\linux-x64\"
+
+$BasePublishDirectory="$env:USERPROFILE\_prog\seedysoft\all-my-stuff-worktrees"
+$PublishDirectory="$BasePublishDirectory\Test\linux-x64\"
+
+mkdir -p $PublishDirectory
 
 $Configuration="Debug"
 $Configuration="Release"
@@ -27,15 +34,25 @@ $version=(Get-Date).ToUniversalTime().ToString("yy.Mdd.Hmm.ss")
 
 Remove-Item -Path "$PublishDirectory*" -Recurse
 
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\GasPrices\ConsoleApp\Seedysoft.GasPrices.ConsoleApp.csproj"
+$ProjectBaseDirectory="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src"
+$ProjectBaseDirectory="$env:USERPROFILE\_prog\seedysoft\all-my-stuff-worktrees\authentication\src"
+
+$ProjectOrSolution="$ProjectBaseDirectory\GasPrices\ConsoleApp\Seedysoft.GasPrices.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\Outbox\ConsoleApp\Seedysoft.Outbox.ConsoleApp.csproj"
+
+$ProjectOrSolution="$ProjectBaseDirectory\Outbox\ConsoleApp\Seedysoft.Outbox.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\Pvpc\ConsoleApp\Seedysoft.Pvpc.ConsoleApp.csproj"
+
+$ProjectOrSolution="$ProjectBaseDirectory\Photo\ConsoleApp\Seedysoft.Photo.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\WebComparer\ConsoleApp\Seedysoft.WebComparer.ConsoleApp.csproj"
+
+$ProjectOrSolution="$ProjectBaseDirectory\Pvpc\ConsoleApp\Seedysoft.Pvpc.ConsoleApp.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
-$ProjectOrSolution="$env:USERPROFILE\_prog\seedysoft\all-my-stuff\src\BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server.csproj"
+
+$ProjectOrSolution="$ProjectBaseDirectory\WebComparer\ConsoleApp\Seedysoft.WebComparer.ConsoleApp.csproj"
+dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:AssemblyVersion=$version --sc ;
+
+$ProjectOrSolution="$ProjectBaseDirectory\BlazorWebApp\Server\Seedysoft.BlazorWebApp.Server.csproj"
 dotnet publish $ProjectOrSolution -p:PublishDir=$PublishDirectory -c $Configuration -r $Runtime -p:BlazorCacheBootResources=false -p:PublishReadyToRun -p:PublishReadyToRunShowWarnings=true -p:AssemblyVersion=$version --sc ;
 
 robocopy $PublishDirectory \\raspberrypi4\rp_st\linux-x64 /MIR /MT /NFL /NDL /NJH /NC /NS /NP

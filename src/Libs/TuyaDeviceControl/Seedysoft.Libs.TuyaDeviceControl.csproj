@@ -1,7 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="System.IO.Hashing" />
@@ -10,4 +7,5 @@
     <ItemGroup>
         <ProjectReference Include="..\Core\Seedysoft.Libs.Core.csproj" />
     </ItemGroup>
+
 </Project>

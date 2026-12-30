@@ -1,9 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
-
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
         <PublishChromeDriver>true</PublishChromeDriver>
     </PropertyGroup>

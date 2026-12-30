@@ -1,7 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
 
     <ItemGroup>
         <Content Include="appsettings.photoConnectionString.json">
@@ -64,4 +61,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Photo.Lib.Tests" />
     </ItemGroup>
+
 </Project>

@@ -1,7 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsPublishable>False</IsPublishable>
-    </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="FluentValidation" />
@@ -22,4 +19,5 @@
     <ItemGroup>
         <InternalsVisibleTo Include="Seedysoft.Libs.Travel.Tests" />
     </ItemGroup>
+
 </Project>
