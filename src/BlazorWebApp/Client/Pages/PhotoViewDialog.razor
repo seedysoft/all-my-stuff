@@ -3,11 +3,15 @@
 @attribute [Authorize]
 
 <div class="modal-backdrop-custom" role="presentation">
-    <section class="modal-panel modal-panel-wide" role="dialog" aria-modal="true" aria-labelledby="view-photo-title">
-        <img class="img-fluid d-block mx-auto" src="@PhotoUrl" alt="@Photo.FileName" style="max-height: 75vh;" />
-        <h2 id="view-photo-title" class="fs-5 mt-3">@Photo.Year · @Photo.FileName</h2>
-        <div class="d-flex justify-content-end">
-            <button class="btn btn-secondary" type="button" @onclick="Close">Close</button>
-        </div>
-    </section>
+    <div class="align-items-center">
+        <section class="modal-panel modal-panel-wide" role="dialog" aria-modal="true" aria-labelledby="view-photo-title" >
+            <figure class="figure">
+                <img src="@PhotoUrl" class="figure-img img-fluid rounded" alt="@Photo.FileName" style="max-height: 90vh; max-width: 90vw;">
+                <figcaption class="figure-caption">@Photo.Year · @Photo.FileName</figcaption>
+            </figure>
+            <div class="d-flex justify-content-end">
+                <button class="btn btn-secondary" type="button" @onclick="Close">Close</button>
+            </div>
+        </section>
+    </div>
 </div>

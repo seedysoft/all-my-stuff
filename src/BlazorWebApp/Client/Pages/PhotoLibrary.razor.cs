@@ -6,11 +6,10 @@ public partial class PhotoLibrary
     private bool _isLoading = true;
     private string? _loadError;
     private string _searchText = string.Empty;
-    private string _selectedTag = string.Empty;
+    private string[] _selectedTags = [];
+    private int[] _selectedYears = [];
     private string _locationFilter = "all";
-    private int _selectedYear;
     private int _currentPage = 1;
-    private long? _expandedTagPhotoId;
     private string? _operationError;
     private Models.PhotoRecord? _viewingPhoto;
     private Models.PhotoRecord? _editingPhoto;
@@ -21,8 +20,8 @@ public partial class PhotoLibrary
     private List<int> Years => [.. Photos.Select(static photo => photo.Year).Distinct().OrderDescending()];
 
     private List<Models.PhotoRecord> FilteredPhotos => [.. Photos.Where(photo =>
-        (_selectedYear == 0 || photo.Year == _selectedYear)
-        && (_selectedTag.Length == 0 || photo.Tags.Contains(_selectedTag, StringComparer.OrdinalIgnoreCase))
+        (_selectedYears.Length == 0 || _selectedYears.Contains( photo.Year ))
+        && (_selectedTags.Length == 0 || _selectedTags.Any(x=> photo.Tags.Contains(x)))
         && (_searchText.Length == 0
             || photo.FileName.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
             || photo.Tags.Any(tag => tag.Contains(_searchText, StringComparison.OrdinalIgnoreCase)))
@@ -50,6 +49,12 @@ public partial class PhotoLibrary
                 ?? throw new System.Text.Json.JsonException("The photos response was empty.");
             Tags = [.. (await tagsTask
                 ?? throw new System.Text.Json.JsonException("The photo tags response was empty.")).Select(static tag => tag.Text)];
+
+            _selectedYears = [.. Photos.Select(static x => x.Year).Distinct()];
+            _selectedTags = [.. Tags];
+
+            //                                      TODO: allow filtering years and tags
+
             ResetPage();
         }
         catch (Exception exception) when (exception is HttpRequestException or System.Text.Json.JsonException)
@@ -67,7 +72,6 @@ public partial class PhotoLibrary
     private void PreviousPage() => _currentPage--;
     private void NextPage() => _currentPage++;
 
-    private void ToggleTags(long photoId) => _expandedTagPhotoId = _expandedTagPhotoId == photoId ? null : photoId;
     private void ViewPhoto(Models.PhotoRecord photo) => _viewingPhoto = photo;
     private void EditPhoto(Models.PhotoRecord photo)
     {
@@ -129,7 +133,7 @@ public partial class PhotoLibrary
                 new Uri(new Uri(Navigation.BaseUri), $"get-photos/{photo.PhotoId}"));
             _ = response.EnsureSuccessStatusCode();
             _ = Photos.RemoveAll(item => item.PhotoId == photo.PhotoId);
-            _expandedTagPhotoId = null;
+
             if (_currentPage > PageCount)
                 _currentPage = PageCount;
         }

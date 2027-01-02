@@ -32,9 +32,9 @@
                 <input id="photo-search" class="form-control" type="search" @bind="_searchText" @bind:event="oninput" @bind:after="ResetPage" />
             </div>
             <div class="col-12 col-sm-6 col-md-2">
-                <label class="form-label" for="photo-year">Year</label>
-                <select id="photo-year" class="form-select" @bind="_selectedYear" @bind:after="ResetPage">
-                    <option value="0">All years</option>
+                <label class="form-label" for="photo-year">Year/s</label>
+                <select id="photo-year" class="form-select" multiple size="1" @bind="_selectedYears" @bind:after="ResetPage">
+                    @* <option value="0">All years</option> *@
                     @foreach (int year in Years)
                     {
                         <option value="@year">@year</option>
@@ -42,9 +42,9 @@
                 </select>
             </div>
             <div class="col-12 col-sm-6 col-md-3">
-                <label class="form-label" for="photo-tag">Tag</label>
-                <select id="photo-tag" class="form-select" @bind="_selectedTag" @bind:after="ResetPage">
-                    <option value="">All tags</option>
+                <label class="form-label" for="photo-tag">Tag/s</label>
+                <select id="photo-tag" class="form-select" multiple size="1" @bind="_selectedTags" @bind:after="ResetPage">
+                    @* <option value="">All tags</option> *@
                     @foreach (string tag in Tags)
                     {
                         <option value="@tag">@tag</option>
@@ -55,8 +55,8 @@
                 <label class="form-label" for="photo-location">Location</label>
                 <select id="photo-location" class="form-select" @bind="_locationFilter" @bind:after="ResetPage">
                     <option value="all">All photos</option>
-                    <option value="located">With GPS location</option>
-                    <option value="unlocated">Without GPS location</option>
+                    <option value="located">With GPS</option>
+                    <option value="unlocated">Without GPS</option>
                 </select>
             </div>
         </div>
@@ -89,31 +89,46 @@
                                 <strong>@photo.Year</strong>
                                 <div class="small text-muted">ID @photo.PhotoId</div>
                             </div>
-                            <div class="col-12 col-sm-5 col-md-4 text-break">@photo.FileName</div>
-                            <div class="col-12 col-sm-5 col-md-3">@(photo.HasLocation ? "GPS location" : "No GPS location")</div>
+                            <div class="col-12 col-sm-8 col-md-7 text-break">@photo.FileName</div>
+                            @*
+                            <div class="col-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="@(photo.HasLocation ? "green" : "grey")" class="bi bi-pin-map-fill" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M3.1 11.2a.5.5 0 0 1 .4-.2H6a.5.5 0 0 1 0 1H3.75L1.5 15h13l-2.25-3H10a.5.5 0 0 1 0-1h2.5a.5.5 0 0 1 .4.2l3 4a.5.5 0 0 1-.4.8H.5a.5.5 0 0 1-.4-.8z" />
+                                    <path fill-rule="evenodd" d="M4 4a4 4 0 1 1 4.5 3.969V13.5a.5.5 0 0 1-1 0V7.97A4 4 0 0 1 4 3.999z" />
+                                </svg>
+                            </div>
+                            *@
                             <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
-                                <button class="btn btn-outline-primary" type="button" aria-label="View photo" title="View photo" @onclick="() => ViewPhoto(photo)">View</button>
-                                <button class="btn btn-outline-secondary" type="button" aria-label="Show tags" title="Show tags" @onclick="() => ToggleTags(photo.PhotoId)">Tags</button>
-                                <button class="btn btn-outline-primary" type="button" aria-label="Edit photo" title="Edit photo" @onclick="() => EditPhoto(photo)">Edit</button>
-                                <button class="btn btn-outline-danger" type="button" aria-label="Remove from database" title="Remove from database" @onclick="() => DeletePhoto(photo)">Remove</button>
+                                <button class="btn btn-outline-primary" type="button" aria-label="View photo" title="View photo" @onclick="() => ViewPhoto(photo)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+                                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                                    </svg>
+                                </button>
+                                <button class="btn btn-outline-secondary" type="button" aria-label="Edit photo" title="Edit photo" @onclick="() => EditPhoto(photo)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="currentColor" class="bi bi-pen" viewBox="0 0 16 16">
+                                        <path d="m13.498.795.149-.149a1.207 1.207 0 1 1 1.707 1.708l-.149.148a1.5 1.5 0 0 1-.059 2.059L4.854 14.854a.5.5 0 0 1-.233.131l-4 1a.5.5 0 0 1-.606-.606l1-4a.5.5 0 0 1 .131-.232l9.642-9.642a.5.5 0 0 0-.642.056L6.854 4.854a.5.5 0 1 1-.708-.708L9.44.854A1.5 1.5 0 0 1 11.5.796a1.5 1.5 0 0 1 1.998-.001m-.644.766a.5.5 0 0 0-.707 0L1.95 11.756l-.764 3.057 3.057-.764L14.44 3.854a.5.5 0 0 0 0-.708z" />
+                                    </svg>
+                                </button>
+                                <button class="btn btn-outline-danger" type="button" aria-label="Remove from database" title="Remove from database" @onclick="() => DeletePhoto(photo)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                                        <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
+                                    </svg>
+                                </button>
                             </div>
                         </div>
-                        @if (_expandedTagPhotoId == photo.PhotoId)
+                        <hr />
+                        @if (photo.Tags.Count == 0)
                         {
-                            <hr />
-                            @if (photo.Tags.Count == 0)
-                            {
-                                <p class="mb-0">No tags.</p>
-                            }
-                            else
-                            {
-                                <div class="d-flex flex-wrap gap-2">
-                                    @foreach (string tag in photo.Tags)
-                                    {
-                                        <span class="badge text-bg-secondary">@tag</span>
-                                    }
-                                </div>
-                            }
+                            <p class="mb-0">No tags.</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (string tag in photo.Tags)
+                                {
+                                    <span class="badge text-bg-secondary">@tag</span>
+                                }
+                            </div>
                         }
                     </div>
                 }
@@ -133,7 +148,7 @@
 
 @if (_viewingPhoto is not null)
 {
-    <PhotoViewDialog Photo="_viewingPhoto" PhotoUrl="GetPhotoUrl(_viewingPhoto.PhotoId)" OnClose="ClosePhotoView" />
+    <PhotoViewDialog Photo="_viewingPhoto" PhotoUrl="@GetPhotoUrl(_viewingPhoto.PhotoId)" OnClose="ClosePhotoView" />
 }
 @if (_editingPhoto is not null)
 {
